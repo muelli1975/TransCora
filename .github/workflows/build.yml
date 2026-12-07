@@ -243,7 +243,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish_release) ||
-       (github.event_name == 'push' && github.event.head_commit.message == 'Update TransCora 1.1: add fixed-size image fitting'))
+       (github.event_name == 'push' && (github.event.head_commit.message == 'Release TransCora 1.2' ||
+        github.event.head_commit.message == 'Update TransCora 1.1: add fixed-size image fitting')))
     runs-on: ubuntu-24.04
     permissions:
       contents: write

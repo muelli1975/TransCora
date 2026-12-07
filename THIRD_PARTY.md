@@ -14,7 +14,7 @@ JPEG encoding use Pillow 11.3.0. FFmpeg performs the stereo/layout/matrix transf
 The portable package retains Pillow's license and bundled library notices under
 `licenses/Pillow/`. Source: https://github.com/python-pillow/Pillow/tree/11.3.0
 
-Metadata copying uses official ExifTool 13.59 as a separate process. Its pinned
+Metadata copying uses official ExifTool 13.66 as a separate process. Its pinned
 Windows executable, all `exiftool_files` support files, original source archive,
 license notices and checksum record are included. The Windows package contains
 its own Perl runtime; it does not require the user to install Perl.
