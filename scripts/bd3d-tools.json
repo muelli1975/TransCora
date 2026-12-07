@@ -10,6 +10,11 @@
     "version": "2.6.12",
     "download_page": "https://digital-digest.com/software/download_cont.php?sid=1666&ssid=0&did=1",
     "size": 2825369,
-    "sha256": "28291042ade38829999587f2e88f079634c1b9ed36f3491f53367f32ee9c946f"
+    "sha256": "28291042ade38829999587f2e88f079634c1b9ed36f3491f53367f32ee9c946f",
+    "release_fallback": {
+      "url": "https://github.com/muelli1975/TransCora/releases/download/v1.1/TransCora_1.1_Windows_x64.zip",
+      "size": 168645191,
+      "sha256": "f8b577aa213f787ea4deb9119fa14f01f4626bbd24fdb56e1bccb34158040c49"
+    }
   }
 }
