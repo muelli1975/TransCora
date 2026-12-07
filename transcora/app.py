@@ -37,6 +37,10 @@ def main():
             from transcora.core.images import exiftool
             from transcora.core.engine import capture
             image_tools = bool(capture(exiftool()+['-ver']).strip())
+            from PIL import Image, features
+            Image.init()
+            if not features.check('avif') or 'AVIF' not in Image.SAVE:
+                raise ValueError('AVIF encoder is missing')
             from transcora.core.cielab import verify_tool
             cielab_tool = verify_tool()
             from transcora.core.heif import response
