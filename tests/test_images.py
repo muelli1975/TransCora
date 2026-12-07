@@ -171,12 +171,12 @@ class ImageTests(unittest.TestCase):
         converted = self.run_job(source, ImageOptions(target='full_ou', format='png', metadata=False))
         with Image.open(converted.outputs[0]) as image: self.assertEqual(image.size, (72, 256))
 
-    def test_orientation_dates_icc_jpeg_sampling_and_lossless_formats(self):
+    def test_orientation_dates_icc_and_jpeg_sampling_across_formats(self):
         source = self.folder/'photo.jpg'; exif = Image.Exif(); exif[274] = 6; exif[36867] = '2016:08:19 22:10:11'
         self.left.save(source, exif=exif, quality=95)
         capture(exiftool()+['-overwrite_original', '-EXIF:ColorSpace#=65535',
                             '-EXIF:ExifImageWidth=128', '-EXIF:ExifImageHeight=72', str(source)])
-        for format in ('jpeg', 'png', 'tiff', 'webp'):
+        for format in ('jpeg', 'png', 'tiff', 'webp', 'avif'):
             plan = self.run_job(source, ImageOptions(format=format, layout='mono', long_edge=64))
             with Image.open(plan.outputs[0]) as image:
                 self.assertEqual(image.size, (36, 64)); self.assertTrue(image.info.get('icc_profile'))
@@ -192,6 +192,19 @@ class ImageTests(unittest.TestCase):
             self.assertEqual(dimensions['ColorSpace'], 1)
             self.assertEqual((dimensions['ExifImageWidth'], dimensions['ExifImageHeight']), (36, 64))
             self.assertEqual(plan.outputs[0].stat().st_mtime_ns, source.stat().st_mtime_ns)
+
+    def test_avif_preserves_alpha_when_keeping_layout(self):
+        source = self.folder/'transparent.png'
+        image = Image.new('RGBA', (128, 72), (200, 30, 80, 255))
+        image.paste((30, 100, 200, 0), (0, 0, 64, 72))
+        image.save(source)
+        plan = self.run_job(source, ImageOptions(format='avif', layout='mono', metadata=False))
+        self.assertEqual(plan.outputs[0].suffix, '.avif')
+        with Image.open(plan.outputs[0]) as result:
+            self.assertEqual(result.format, 'AVIF')
+            self.assertEqual(result.size, image.size)
+            self.assertEqual(result.getchannel('A').tobytes(), image.getchannel('A').tobytes())
+            self.assertTrue(result.info.get('icc_profile'))
 
     def test_image_lists_collision_and_cancel(self):
         options = ImageOptions(target='keep', format='png', metadata=False)

@@ -29,13 +29,13 @@ TARGETS = {'keep': 'Layout beibehalten', 'full_sbs': 'Full-SBS', 'full_ou': 'Ful
            'row_interleaved': 'Zeilenverschachtelt (Polfilter)',
            'half_sbs': 'Half-SBS', 'half_ou': 'Half-OU', 'anaglyph': 'Anaglyph',
            'left': 'Linkes Halbbild', 'right': 'Rechtes Halbbild', 'split': 'Beide Halbbilder teilen'}
-FORMATS = {'jpeg': 'JPEG', 'png': 'PNG', 'tiff': 'TIFF', 'webp': 'WebP (verlustfrei)'}
+FORMATS = {'jpeg': 'JPEG', 'png': 'PNG', 'tiff': 'TIFF', 'webp': 'WebP (verlustfrei)', 'avif': 'AVIF'}
 SIZES = {'original': 'Original', '1080p': '1080p', '2160p': '2160p',
          '2048': '2048 lange Seite', 'custom': 'Benutzerdefiniert'}
 SIZE_EDGES = {'long': 'lange Seite', 'short': 'kurze Seite'}
 SIZE_FITS = {'scale': 'Proportional skalieren', 'pad': 'Mit schwarzen Balken auffüllen',
              'crop': 'Bildfüllend zuschneiden'}
-SUFFIX = {'jpeg': '.jpg', 'png': '.png', 'tiff': '.tif', 'webp': '.webp'}
+SUFFIX = {'jpeg': '.jpg', 'png': '.png', 'tiff': '.tif', 'webp': '.webp', 'avif': '.avif'}
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 
 
@@ -563,6 +563,9 @@ def execute_image(tools, plan, cancel, emit, log_path):
                         # One JPEG pass; Huffman optimisation changes file size,
                         # not decoded pixels, and needlessly delays the preview.
                         pixels.convert('RGB').save(target, quality=opts.quality, subsampling=0, icc_profile=SRGB)
+                    elif opts.format == 'avif':
+                        pixels.save(target, quality=60, subsampling='4:4:4', speed=6, codec='aom',
+                                    icc_profile=SRGB)
                     elif opts.format == 'webp':
                         pixels.save(target, lossless=True, method=6, icc_profile=SRGB)
                     elif opts.format == 'tiff':
