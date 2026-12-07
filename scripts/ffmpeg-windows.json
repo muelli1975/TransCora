@@ -1,9 +1,9 @@
 {
-  "build": "7.1.1-full_build-shared",
-  "url": "https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-full_build-shared.zip",
-  "sha256": "9f28727e8b472a04c1d2e520aaa425dca82721b995139b35710091130ea6e699",
-  "size": 71806900,
-  "upstream_source_commit": "db69d06eeeab4f46da15030a80d539efb4503ca8",
+  "build": "9.1-full_build-shared",
+  "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build-shared.zip",
+  "sha256": "d010a19b78d5eae62dca8d4c7f195acd56dae8ed6fb85f72821edd9437da2898",
+  "size": 104990867,
+  "upstream_source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
   "upstream_build_information": "https://www.gyan.dev/ffmpeg/builds/",
   "license_note": "This full GPL-enabled FFmpeg build is a separate executable toolchain. Preserve upstream LICENSE, docs and source/build references."
 }
