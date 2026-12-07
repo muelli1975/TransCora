@@ -29,13 +29,15 @@ TARGETS = {'keep': 'Layout beibehalten', 'full_sbs': 'Full-SBS', 'full_ou': 'Ful
            'row_interleaved': 'Zeilenverschachtelt (Polfilter)',
            'half_sbs': 'Half-SBS', 'half_ou': 'Half-OU', 'anaglyph': 'Anaglyph',
            'left': 'Linkes Halbbild', 'right': 'Rechtes Halbbild', 'split': 'Beide Halbbilder teilen'}
-FORMATS = {'jpeg': 'JPEG', 'png': 'PNG', 'tiff': 'TIFF', 'webp': 'WebP (verlustfrei)', 'avif': 'AVIF'}
+FORMATS = {'jpeg': 'JPEG', 'png': 'PNG', 'tiff': 'TIFF', 'avif': 'AVIF',
+           'webp_standard': 'WebP Standard', 'webp': 'WebP verlustfrei'}
 SIZES = {'original': 'Original', '1080p': '1080p', '2160p': '2160p',
          '2048': '2048 lange Seite', 'custom': 'Benutzerdefiniert'}
 SIZE_EDGES = {'long': 'lange Seite', 'short': 'kurze Seite'}
 SIZE_FITS = {'scale': 'Proportional skalieren', 'pad': 'Mit schwarzen Balken auffüllen',
              'crop': 'Bildfüllend zuschneiden'}
-SUFFIX = {'jpeg': '.jpg', 'png': '.png', 'tiff': '.tif', 'webp': '.webp', 'avif': '.avif'}
+SUFFIX = {'jpeg': '.jpg', 'png': '.png', 'tiff': '.tif', 'avif': '.avif',
+          'webp_standard': '.webp', 'webp': '.webp'}
 SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 
 
@@ -566,6 +568,8 @@ def execute_image(tools, plan, cancel, emit, log_path):
                     elif opts.format == 'avif':
                         pixels.save(target, quality=60, subsampling='4:4:4', speed=6, codec='aom',
                                     icc_profile=SRGB)
+                    elif opts.format == 'webp_standard':
+                        pixels.save(target, quality=75, method=4, alpha_quality=100, icc_profile=SRGB)
                     elif opts.format == 'webp':
                         pixels.save(target, lossless=True, method=6, icc_profile=SRGB)
                     elif opts.format == 'tiff':

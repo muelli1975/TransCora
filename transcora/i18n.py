@@ -943,7 +943,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Voreinstellungen: {0}': 'Presets: {0}',
  'Voreinstellungsdatei ist zu groß.': 'Preset file is too large.',
  'Wartet': 'Queued',
- 'WebP (verlustfrei)': 'WebP (lossless)',
+ 'WebP verlustfrei': 'WebP lossless',
  'Widersprüchliche Stereo-Kürzel im Dateinamen.': 'Conflicting stereo flags in the filename.',
  'Widersprüchliche Stereo-Kürzel im Dateinamen. Namen beziehungsweise Quelllayout klären.': 'Conflicting '
                                                                                             'stereo flags in '
