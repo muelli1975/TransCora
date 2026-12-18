@@ -73,7 +73,7 @@ class VideoOutputTests(unittest.TestCase):
                         self.assertEqual(metadata_layout(video), ('sbs',True) if container=='mkv' else None)
                         decoded = capture([str(tools.ffmpeg), '-v', 'error', '-i', str(plan.output),
                                            '-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe', '-'])
-                        # Check decoded eye shape, rather than only the stored raster.
+                        # Check decoded view shape, rather than only the stored raster.
                         with Image.open(io.BytesIO(decoded)) as frame:
                             eye_width = expected[0]//2
                             for x, blue in ((0, True), (eye_width, False)):

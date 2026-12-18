@@ -53,7 +53,7 @@ def main():
             fields = rate == '50' and mode == '1080p'
             tones = '|'.join(f'0.1*sin(2*PI*{997+i*173}*t)' for i in range(channels))
             audio_fixture = f"aevalsrc={tones}:s=48000:c="+{2:'stereo', 6:'5.1', 8:'7.1'}[channels]
-            # Distinct animated eyes; include 997 Hz on every audio channel.
+            # Distinct animated views; include 997 Hz on every audio channel.
             capture([str(tools.ffmpeg), '-hide_banner', '-y', '-filter_complex_threads', '1',
                 '-f', 'lavfi', '-i', f'testsrc2=size=1920x1080:rate={rate}', '-f', 'lavfi', '-i',
                 audio_fixture, '-filter_complex',
@@ -97,7 +97,7 @@ def main():
             video = base_tracks[0]
             if (video['width'],video['height']) != (width,height) or Fraction(video['r_frame_rate']) != output_rate:
                 raise ValueError('Muxed BD dimensions/frame rate mismatch')
-            # Independently compare each eye with the prepared source. This catches
+            # Independently compare each view with the prepared source. This catches
             # a swapped/duplicated view or planar-SBS stdin error despite roundtrip equality.
             raw = OUT/f'raw-{case}'
             raw.mkdir(exist_ok=True)
@@ -125,7 +125,7 @@ def main():
                     '-f', 'null', '-'], capture_output=True, encoding='utf-8', timeout=120, check=True)
                 score = re.search(r'average:([0-9.]+)', result.stderr)
                 if not score or float(score[1]) < 40:
-                    raise ValueError('Source eye identity/quality failed: '+eye)
+                    raise ValueError('Source view identity/quality failed: '+eye)
             frames = (raw/'left.yuv').stat().st_size//eye_bytes
             if (raw/'decoded-left.yuv').stat().st_size != frames*eye_bytes:
                 raise ValueError('Converted output frame count differs from prepared stereo source')

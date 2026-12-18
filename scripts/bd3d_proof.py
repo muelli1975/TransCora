@@ -89,7 +89,7 @@ def main():
                                 '-i', OUT/('decoded-'+eye+'.yuv'), '-lavfi', 'psnr', '-f', 'null', '-'])
             score = re.search(r'average:([0-9.]+)', quality)
             if not score or float(score[1]) < 40:
-                raise ValueError('MVC quality or eye/frame identity check failed')
+                raise ValueError('MVC quality or view/frame identity check failed')
         report['base_probe'] = json.loads(run('base-probe', [FFPROBE, '-v', 'error', '-count_frames',
                                                           '-show_streams', '-of', 'json', OUT/'base.avc']))
         samples = round(report['frames']/float(BD_RATE)*48000)

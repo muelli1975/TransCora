@@ -35,11 +35,11 @@ def validate_screen(options):
            for v in (options.screen_width, options.screen_height)):
         raise ValueError('Monitorauflösung: Gerade Pixelzahlen von 2 bis 16384 verwenden.')
     if options.row_first not in {'left', 'right'}:
-        raise ValueError('Ungültige Augenzuordnung der ersten Zeile.')
+        raise ValueError('Ungültige Zuordnung der ersten Zeile zum Halbbild.')
 
 
 def row_interleave_graph(options, display_width, display_height):
-    """Resample once to the per-eye screen grid, then weave without filtering."""
+    """Resample once to the per-view screen grid, then weave without filtering."""
     w, h = options.screen_width, options.screen_height
     factor = min(Fraction(w, display_width), Fraction(h, display_height))
     fw = max(2, min(w, 2*round(display_width*factor/2)))
@@ -82,8 +82,8 @@ def output_dimensions(options, eye_width, eye_height):
         return options.video_width, options.video_height
     height = 1080 if mode == '1080p' else 2160
     if half or options.target == 'cross_sbs':
-        # Cross-view presets specify a standard screen raster per eye.
+        # Cross-view presets specify a standard screen raster per view.
         # Letterboxing in build_graph preserves the original picture shape.
         return height*16//9, height
-    # Full layouts, mono and anaglyph keep the source eye's aspect ratio.
+    # Full layouts, mono and anaglyph keep the source view's aspect ratio.
     return max(2, 2*round(Fraction(eye_width*height, 2*eye_height))), height

@@ -957,7 +957,7 @@ class Window:
         if options.target == "cross_sbs":
             text = "Kreuzblick: Full-SBS mit rechtem Halbbild zuerst."
         if rows:
-            text = 'Polfilter: Vollbild ohne Skalierung. 4:4:4 erhält getrennte Farbzeilen; 4:2:0 würde die Farben beider Augen vermischen.'
+            text = 'Polfilter: Vollbild ohne Skalierung. 4:4:4 erhält getrennte Farbzeilen; 4:2:0 würde die Farben beider Halbbilder vermischen.'
         if dual:
             text = "Dual: Zwei eigenständige Videospuren; Ausgabegröße gilt je Halbbild. Links ist die erste Spur, rechts die zweite."
         if options.codec == "h265":

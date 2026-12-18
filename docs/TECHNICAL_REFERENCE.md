@@ -95,7 +95,7 @@ Durchläufen erstellen. Fertige Jobs laufen erst nach bewusster Einstellungsänd
 | Dual | Zwei unabhängige L/R-Videospuren in MP4 oder MKV, Größe je Halbbild |
 | BD-3D · 1080p | AVC/MVC, 1920 × 1080 pro Halbbild, 23,976 fps; ISO oder M2TS |
 | Layout beibehalten | Gepacktes Layout, Halbbildreihenfolge, Auflösung und YUV-Farbaufteilung erhalten; Bildrate optional ändern |
-| Zeilenverschachtelt (Polfilter) | Exakte Monitorauflösung, abwechselnde Zeilen für linkes/rechtes Auge, 4:4:4 |
+| Zeilenverschachtelt (Polfilter) | Exakte Monitorauflösung, abwechselnde Zeilen für linkes/rechtes Halbbild, 4:4:4 |
 
 Standardmäßig passen Half-SBS/OU jedes Halbbild unter Erhalt seines Seitenverhältnisses in 1920 × 1080
 ein, ergänzen bei Bedarf schwarze Ränder und halbieren danach die Packachse.
@@ -154,7 +154,7 @@ nummeriert, z. B. `Film_2_dubois_lcd.mkv`; auch nachträglich angelegte Ziele si
   `24000/1001`, `30000/1001` und `60000/1001`; `24`, `30`, `60` bleiben ganze Raten.
   Andere Zahlen und Brüche sind frei eingebbar (1–240 fps).
 - Eine Halbierung wie 60 → 30 oder 59,94 → 29,97 behält jedes zweite ganze Bild,
-  beide Augen bleiben zeitlich zusammen. Andere Änderungen lassen Bilder aus oder
+  beide Halbbilder bleiben zeitlich zusammen. Andere Änderungen lassen Bilder aus oder
   wiederholen sie; keine Überblendung, Bewegungsinterpolation oder Tonverlangsamung.
   Wiedergabegeschwindigkeit und Audio-/Video-Versatz bleiben erhalten; die Enddauer
   kann um höchstens die Rasterung eines Zielbildes abweichen.
@@ -393,11 +393,11 @@ Quelle wird zuerst korrekt interpretiert; „L/R tauschen“ ändert die Quellzu
 
 ## Polfilter-Ausgabe für Bilder und Videos
 
-**Zeilenverschachtelt (Polfilter)** legt linkes und rechtes Auge auf abwechselnde
+**Zeilenverschachtelt (Polfilter)** legt linkes und rechtes Halbbild auf abwechselnde
 Bildschirmzeilen. Monitorbreite und -höhe sind unabhängig von den sonstigen
 Größenoptionen frei wählbar; voreingestellt sind 1920 × 1080. Die erste Zeile kann
-dem linken oder rechten Auge zugeordnet werden. L/R tauschen bleibt die getrennte
-Quellinterpretation. Jedes Auge wird vor der Verschachtelung mit Lanczos auf sein
+dem linken oder rechten Halbbild zugeordnet werden. L/R tauschen bleibt die getrennte
+Quellinterpretation. Jedes Halbbild wird vor der Verschachtelung mit Lanczos auf sein
 Zielraster eingepasst; passende Half-OU/abq-Quellen werden nur zeilenweise umgeordnet.
 Ein 1920 × 1080 großes abq-Bild liefert dabei unverändert 1920 × 540 Zeilen je Halbbild.
 Bei abweichendem Seitenverhältnis bleiben schwarze Ränder innerhalb der exakten
@@ -406,7 +406,7 @@ Bildschirmmaße. Die fertigen Zeilen werden nicht nachträglich skaliert.
 Bilder verwenden beim Wählen des Ziels zunächst verlustfreies PNG. JPEG bleibt mit
 4:4:4 wählbar, kann aber durch seine verlustbehaftete Kompression Zeilen beeinflussen.
 Videos verwenden 4:4:4, auch beim sonstigen Kompatibilitätsprofil, damit keine
-vertikale Farbabtastung verschiedene Augen mischt. Den Zielplayer auf 4:4:4-Unterstützung
+vertikale Farbabtastung Farbinformationen der beiden Halbbilder vermischt. Den Zielplayer auf 4:4:4-Unterstützung
 prüfen. MKV erhält den passenden nativen Row-Interleaved-StereoMode; linke erste Zeile
 bei H.264 zusätzlich Frame-Packing 2. MP4 wird als normales Bildraster ohne unpassende
 SBS/OU-Containerkennzeichnung ausgegeben. Dateizusätze sind `_rows_lr` oder `_rows_rl`.

@@ -36,7 +36,7 @@ def check(folder):
             png=capture([str(tools.ffmpeg),'-v','error','-i',str(plan.output),'-map',f'0:v:{index}',
                          '-frames:v','1','-c:v','png','-f','image2pipe','-'])
             with Image.open(io.BytesIO(png)) as decoded:
-                if decoded.size!=(64,32):raise ValueError('Dual eye geometry differs')
+                if decoded.size!=(64,32):raise ValueError('Dual view geometry differs')
                 red,_,blue=decoded.convert('RGB').getpixel((32,16))
                 expected_blue=swap if index==0 else not swap
                 if (blue if expected_blue else red)<180 or (red if expected_blue else blue)>50:

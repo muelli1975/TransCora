@@ -68,7 +68,7 @@ class SDRColorTests(unittest.TestCase):
         w,h=image.size
         ew,eh=(w//2,h) if target=="full_sbs" else (w,h//2)
         if bd:
-            # Original eye is 16:9, matching the BD output, with no padding.
+            # Original view is 16:9, matching the BD output, with no padding.
             pass
         return [[image.getpixel((round((i+.5)*ew/8),round(y*eh))) for i in range(8)] for y in (.25,.75)]
 

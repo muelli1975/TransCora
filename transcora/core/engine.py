@@ -200,7 +200,7 @@ class Plan:
     @property
     def stereo(self) -> tuple[str, bool] | None:
         layout = self.layout if self.options.target == "framerate" else self.options.target
-        # MP4 st3d cannot represent right-eye-first packing. Its physical R/L
+        # MP4 st3d cannot represent packing with the right view first. Its physical R/L
         # raster stays intact; omit misleading stereo tags rather than claim L/R.
         if layout == "cross_sbs": return ("sbs", True) if self.options.container == "mkv" else None
         if layout == "row_interleaved":
@@ -219,7 +219,7 @@ class Plan:
         if self.options.target == 'cross_sbs' and self.options.container == 'mp4':
             return 'Kreuzblick: R/L-Anordnung; MP4 ohne Stereo-Kennzeichnung.'
         if self.options.target == 'framerate' and self.swap and self.options.container == 'mp4':
-            return 'Umgekehrte Augenreihenfolge bleibt erhalten; MP4 ohne Stereo-Kennzeichnung.'
+            return 'Die umgekehrte Reihenfolge der Halbbilder bleibt erhalten; MP4 ohne Stereo-Kennzeichnung.'
         if self.options.target == "dual":
             return "Dual: Zwei eigenständige Videospuren · Links, dann rechts"
         if self.options.target == "bd3d":
@@ -320,8 +320,8 @@ def build_graph(video: dict, options: Options, layout: str, swap: bool, colors: 
     display_h = eye_h * (2 if layout == "half_ou" else 1)
     # Keep conventional SDR display values; method-specific linearization stays below.
     rgb = rgb_input(colors)
-    # Crop before chroma reconstruction when the eye boundaries match the
-    # source subsampling grid, so neighbouring eyes do not share interpolation.
+    # Crop before chroma reconstruction when the view boundaries match the
+    # source subsampling grid, so neighbouring views do not share interpolation.
     separate_colour = eye_w % 2 == 0 and eye_h % 2 == 0
     graph = [f"[0:{video['index']}]sidedata=mode=delete:type=STEREO3D,"
              'sidedata=mode=delete:type=SPHERICAL,' + ('' if separate_colour else rgb+',') + 'split[a][b]']
@@ -339,7 +339,7 @@ def build_graph(video: dict, options: Options, layout: str, swap: bool, colors: 
         graph.extend(row_interleave_graph(options, display_w, display_h))
         size = options.screen_width, options.screen_height
     elif options.target in {"half_sbs", "half_ou"}:
-        # Letterbox each eye at full display geometry before halving one axis.
+        # Letterbox each view at full display geometry before halving one axis.
         for label in ("l", "r"):
             packed_w, packed_h = (out_w//2, out_h) if options.target == "half_sbs" else (out_w, out_h//2)
             graph.append(f"[{label}]scale={out_w}:{out_h}:force_original_aspect_ratio=decrease:"
@@ -523,7 +523,7 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
                 raise ValueError("Stereo-Kennzeichnung an einer als Mono/2D gewählten Quelle; Quelllayout prüfen.")
             swap = False
         if swap and options.container == "mp4":
-            warnings.append('Umgekehrte Augenreihenfolge bleibt erhalten; MP4 ohne Stereo-Kennzeichnung.')
+            warnings.append('Die umgekehrte Reihenfolge der Halbbilder bleibt erhalten; MP4 ohne Stereo-Kennzeichnung.')
     if requested_rate(options):
         warnings.append("Ganze Bilder werden ausgelassen/wiederholt; keine Überblendung oder Bewegungsinterpolation. "
                         "Video wird neu kodiert; Ton und Wiedergabegeschwindigkeit bleiben erhalten.")

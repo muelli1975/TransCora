@@ -68,7 +68,7 @@ class FFmpegTests(unittest.TestCase):
         cls.folder = Path(cls.temp.name).resolve()
         cls.source = cls.folder/'Test-lr.mkv'
         cls.ppm = cls.folder/'stereo.ppm'
-        # Distinct eye colors and gradations reveal swaps and LUT/order differences.
+        # Distinct view colors and gradations reveal swaps and LUT/order differences.
         pixels = bytearray()
         for y in range(32):
             for x in range(128):
@@ -308,7 +308,7 @@ class FFmpegTests(unittest.TestCase):
                 self.assertTrue(all(abs((b-a)-(6 if expected_count == 30 else 3)) <= 2
                                     for a,b in zip(luminance, luminance[1:])), luminance)
                 for i in range(expected_count):
-                    # Both eye regions retain their distinct source chroma on the same frame.
+                    # Both view regions retain their distinct source chroma on the same frame.
                     self.assertAlmostEqual(raw[i*size*3+size], 64, delta=2)
                     self.assertAlmostEqual(raw[i*size*3+size+128*40], 192, delta=2)
 

@@ -140,7 +140,7 @@ class BdPreparationTests(unittest.TestCase):
         tools = Toolchain.find()
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp)/'variable_full_sbs.mkv'
-            # Every source pair has a unique luminance per eye. Long holds must
+            # Every source pair has a unique luminance per view. Long holds must
             # repeat the same pair, rather than compressing time to frame count.
             raw = b''.join(bytes([40+n*10])*64*64 + bytes([180-n*10])*64*64
                            for n in range(8))
