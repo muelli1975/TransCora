@@ -273,7 +273,7 @@ jobs:
             exit 0
           fi
           tag="v$version"
-          notes="docs/RELEASE_NOTES_$version.md"
+          notes="docs/releases/$version.md"
           test -f "$notes"
           # Update the existing 1.1 only for this explicitly requested revision.
           if [ "$version" = "1.1" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
