@@ -1,5 +1,6 @@
 """Keyboard and modal results for application-owned dialogs."""
 from pathlib import Path
+import gc
 import sys
 import tkinter as tk
 import unittest
@@ -16,8 +17,13 @@ class DialogTest(unittest.TestCase):
             self.window = tk.Tk()
         except tk.TclError as exc:
             self.skipTest(str(exc))
-        self.addCleanup(self.window.destroy)
+        self.addCleanup(self.close_window)
         self.window.update()
+
+    def close_window(self):
+        self.window.destroy()
+        del self.window
+        gc.collect()
 
     def drive(self, callback):
         def interact(dialog, window=None):
