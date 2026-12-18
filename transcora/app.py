@@ -1,6 +1,6 @@
 """Desktop entry point; no network operations or package installation."""
 import tkinter as tk
-from tkinter import messagebox
+from transcora import app_dialogs as messagebox
 import json
 from pathlib import Path
 import sys

@@ -7,7 +7,8 @@ import tempfile
 import threading
 import time
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, font
+from tkinter import ttk, filedialog, font
+from transcora import app_dialogs as messagebox
 from PIL import Image
 
 from transcora.core.images import (ImageJob, ImageOptions, EXTENSIONS, TASKS, LAYOUTS, TARGETS, FORMATS,
@@ -491,7 +492,7 @@ class ImagePanel:
     def show_details(self):
         selected = self.selected()
         if not selected: return
-        dialog = tk.Toplevel(self.root); dialog.title('Bilddetails'); dialog.geometry('720x420')
+        dialog = tk.Toplevel(self.root, background=APP_BG); dialog.title(self.t('Bilddetails')); dialog.geometry('720x420')
         text = tk.Text(dialog, wrap='word', background=SECONDARY_BG, foreground=TEXT, insertbackground=TEXT)
         scroll = ttk.Scrollbar(dialog, command=text.yview); scroll.pack(side='right', fill='y')
         text.pack(fill='both', expand=True); text.configure(yscrollcommand=scroll.set)

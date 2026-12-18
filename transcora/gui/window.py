@@ -12,7 +12,8 @@ import tempfile
 import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
+from transcora import app_dialogs as messagebox
 
 from transcora import __version__
 from transcora.i18n import LANGUAGES
@@ -1690,7 +1691,7 @@ class Window:
 
     def close(self):
         if self.busy or self.images.busy:
-            if messagebox.askyesno(self.t("TransCora"), self.t("Laufende Arbeit abbrechen und TransCora schließen?"), parent=self.root):
+            if messagebox.askyesno(self.t("TransCora"), self.t("Laufende Arbeit abbrechen und TransCora schließen?"), parent=self.root, language=self.language, action=('Beenden und schließen', 'Stop and close')):
                 self.closing = True
                 self.abort()
                 self.images.abort()
