@@ -127,7 +127,7 @@ Download a package from [Releases](https://github.com/muelli1975/TransCora/relea
 | macOS Apple Silicon | [TransCora_1.2_macOS_AppleSilicon.tar.gz](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_macOS_AppleSilicon.tar.gz) | `TransCora.app` |
 | macOS Intel | [TransCora_1.2_macOS_Intel.tar.gz](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_macOS_Intel.tar.gz) | `TransCora.app` |
 
-Windows includes Python, FFmpeg and the BD-3D tools. Linux and macOS include the application runtime and image tools; **FFmpeg with ffprobe and system Perl must be installed separately**. On Ubuntu/Debian: `sudo apt install ffmpeg perl`. On macOS with Homebrew: `brew install ffmpeg@7`. macOS packages are ad-hoc signed and not notarised.
+Windows includes Python, FFmpeg and the BD-3D tools. Linux and macOS include the application runtime and image tools; **FFmpeg with ffprobe and system Perl must be installed separately**. On Ubuntu/Debian: `sudo apt install ffmpeg perl`. On macOS with Homebrew: `brew install ffmpeg@7`. Intel Mac users can also install the Intel builds of FFmpeg and ffprobe from [Evermeet](https://evermeet.cx/ffmpeg/) in `/usr/local/bin`. macOS packages are ad-hoc signed and not notarised.
 
 Keep the supplied application files and tools together. No separate Python installation is needed for these packages. Blu-ray 3D encoding is available in the Windows package. The Linux package also includes the MVC reader; the macOS packages currently support packed stereo and ordinary video input, without an MVC reader.
 

@@ -199,8 +199,33 @@ jobs:
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ffmpeg xvfb perl
       - name: Install macOS video tools
-        if: runner.os == 'macOS'
+        if: matrix.label == 'macOS_AppleSilicon'
         run: brew install ffmpeg@7
+      - name: Install pinned native Intel FFmpeg and ffprobe for package tests
+        if: matrix.label == 'macOS_Intel'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          prefix="$RUNNER_TEMP/transcora-ffmpeg-7"
+          mkdir -p "$prefix/bin"
+          for tool in ffmpeg ffprobe; do
+            curl --fail --location --retry 3 "https://evermeet.cx/ffmpeg/$tool-7.1.1.zip" -o "$tool.zip"
+          done
+          shasum -a 256 -c <<'HASHES'
+          8d7917c1cebd7a29e68c0a0a6cc4ecc3fe05c7fffed958636c7018b319afdda4  ffmpeg.zip
+          5a0a77d5e0c689f7b577788e286dd46b2c6120babd14301cce7a79fcfd3f7d28  ffprobe.zip
+          HASHES
+          for tool in ffmpeg ffprobe; do
+            unzip -q "$tool.zip" "$tool" -d "$prefix/bin"
+            lipo "$prefix/bin/$tool" -verify_arch x86_64
+            "$prefix/bin/$tool" -version
+          done
+          # Toolchain.find prefers this standard macOS location over PATH.
+          sudo mkdir -p /usr/local/opt
+          test ! -e /usr/local/opt/ffmpeg@7
+          sudo ln -s "$prefix" /usr/local/opt/ffmpeg@7
+          echo "$prefix/bin" >> "$GITHUB_PATH"
       - name: Prepare image tools
         run: |
           python scripts/build_cielab.py
@@ -252,7 +277,7 @@ jobs:
           codesign --verify --deep --strict "$app/TransCora.app"
           "$app/TransCora" --self-test smoke.json
           "$app/TransCora.app/Contents/MacOS/TransCora" --self-test smoke-app.json
-          python "$GITHUB_WORKSPACE/scripts/probe_1_1_heif.py" --ffmpeg "$(brew --prefix ffmpeg@7)/bin/ffmpeg" --reader "$app/tools/heif/TransCora-HEIF" --application "$app/TransCora" --folder "$work/heif-test" --report "$work/heif-test/report.json"
+          python "$GITHUB_WORKSPACE/scripts/probe_1_1_heif.py" --ffmpeg "$(command -v ffmpeg)" --reader "$app/tools/heif/TransCora-HEIF" --application "$app/TransCora" --folder "$work/heif-test" --report "$work/heif-test/report.json"
           python "$GITHUB_WORKSPACE/scripts/check_dual_package.py" --application "$app/TransCora" --folder "$work/dual-test"
       - uses: actions/upload-artifact@v4
         with:
