@@ -130,10 +130,11 @@ Ein Paket unter [Releases](https://github.com/muelli1975/TransCora/releases/late
 | Windows x64 | [TransCora_1.2_Windows_x64.zip](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_Windows_x64.zip) | `TransCora.exe` |
 | Linux x64 | [TransCora_1.2_Linux_x64.tar.gz](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_Linux_x64.tar.gz) | `./TransCora` |
 | macOS Apple Silicon | [TransCora_1.2_macOS_AppleSilicon.tar.gz](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_macOS_AppleSilicon.tar.gz) | `TransCora.app` |
+| macOS Intel | [TransCora_1.2_macOS_Intel.tar.gz](https://github.com/muelli1975/TransCora/releases/download/v1.2/TransCora_1.2_macOS_Intel.tar.gz) | `TransCora.app` |
 
 Windows enthält Python, FFmpeg und die BD-3D-Werkzeuge. Linux und macOS enthalten die Programmlaufzeit und Bildwerkzeuge; **FFmpeg einschließlich ffprobe und System-Perl müssen separat installiert sein**. Unter Ubuntu/Debian: `sudo apt install ffmpeg perl`. Mit Homebrew unter macOS: `brew install ffmpeg@7`. Das macOS-Paket ist ad-hoc signiert und nicht notarisiert.
 
-Den gesamten Programmordner zusammenhalten. Eine eigene Python-Installation ist für diese Pakete nicht nötig. BD-3D-Kodierung ist im Windows-Paket verfügbar. Das Linux-Paket enthält zusätzlich den MVC-Decoder; das Apple-Silicon-Paket unterstützt derzeit gepacktes Stereo und normale Videos, ohne MVC-Decoder.
+Den gesamten Programmordner zusammenhalten. Eine eigene Python-Installation ist für diese Pakete nicht nötig. BD-3D-Kodierung ist im Windows-Paket verfügbar. Das Linux-Paket enthält zusätzlich den MVC-Decoder; die macOS-Pakete unterstützen derzeit gepacktes Stereo und normale Videos, ohne MVC-Decoder.
 
 Die Pakete enthalten den zugehörigen Programmquellcode. Bauanleitung: [BUILD.md](BUILD.md). Ausführliche Formathinweise: [technische Referenz](docs/TECHNICAL_REFERENCE.md).
 

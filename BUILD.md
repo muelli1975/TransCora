@@ -44,5 +44,5 @@ geeignete Systempakete; unter macOS FFmpeg über Homebrew und Xcode Command Line
 Linux/macOS-Pakete enthalten Python/Tk, CIELAB und ExifTool. FFmpeg wird auf diesen
 Systemen extern verwendet; ExifTool benötigt System-Perl. BD-3D-Kodierung verwendet
 derzeit Windows-FRIM und ist im nativen Linux/macOS-Paket nicht freigegeben.
-Der Linux-x64-Build enthält den unabhängigen MVC-Decoder; Apple Silicon nicht.
+Der Linux-x64-Build enthält den unabhängigen MVC-Decoder; die macOS-Pakete für Intel und Apple Silicon enthalten ihn nicht.
 
