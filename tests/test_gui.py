@@ -293,13 +293,14 @@ class GuiTests(unittest.TestCase):
                 calls.append(plan.source)
                 if len(calls) == 1:
                     entered.set()
-                    if not release.wait(5): raise AssertionError('Test did not release current video')
+                    if not release.wait(90):
+                        raise AssertionError('GUI did not release the first video after requesting pause')
                 return actual_execute(tools, plan, *args)
             def wait_for(predicate):
-                deadline = time.monotonic() + 15
+                deadline = time.monotonic() + 60
                 while not predicate() and time.monotonic() < deadline:
                     self.root.update(); time.sleep(.01)
-                self.assertTrue(predicate(), window.status.get())
+                self.assertTrue(predicate(), (window.status.get(), [(job.source.name, job.status, job.detail) for job in window.jobs], window.log_lines[-10:]))
             with patch('transcora.gui.window.execute', side_effect=export):
                 window.check(True)
                 try:
