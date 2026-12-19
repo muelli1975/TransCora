@@ -298,9 +298,18 @@ class GuiTests(unittest.TestCase):
                 return actual_execute(tools, plan, *args)
             def wait_for(predicate):
                 deadline = time.monotonic() + 60
-                while not predicate() and time.monotonic() < deadline:
-                    self.root.update(); time.sleep(.01)
-                self.assertTrue(predicate(), (window.status.get(), [(job.source.name, job.status, job.detail) for job in window.jobs], window.log_lines[-10:]))
+                finished = tk.BooleanVar(self.root)
+                def check():
+                    if predicate() or time.monotonic() >= deadline:
+                        finished.set(True)
+                    else:
+                        self.root.after(10, check)
+                # The animated progress bar can keep update() busy on Aqua.
+                # Yield to the same event loop that handles a user's pause click.
+                self.root.after(0, check)
+                self.root.wait_variable(finished)
+                self.assertTrue(predicate(), (window.status.get(),
+                                              [(job.source.name, job.status, job.detail) for job in window.jobs]))
             with patch('transcora.gui.window.execute', side_effect=export):
                 window.check(True)
                 try:
