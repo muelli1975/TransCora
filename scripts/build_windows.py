@@ -16,7 +16,8 @@ def main():
     subprocess.run([sys.executable, str(root/'scripts/prepare_heif.py')], cwd=root, check=True)
     icon_args = ['--icon', str(root/'assets/transcora.ico')] if sys.platform == 'win32' else []
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
-                    '--onedir', '--name', 'TransCora', '--collect-all=customtkinter', *icon_args,
+                    '--onedir', '--name', 'TransCora', '--collect-all=customtkinter',
+                    '--hidden-import=PIL._tkinter_finder', *icon_args,
                     str(root/'run_transcora.py')], cwd=root, check=True)
     output = root/'dist/TransCora'
     for name in ('assets', 'presets', 'tools', 'licenses'):
