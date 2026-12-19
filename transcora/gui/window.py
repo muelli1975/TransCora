@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 import tkinter as tk
+from transcora.gui.app_window import AppWindow
 from tkinter import filedialog, ttk
 from transcora import app_dialogs as messagebox
 
@@ -495,7 +496,7 @@ class Window:
         self.format_audio_button.grid(row=0,column=2,sticky='sw',padx=(0,8),pady=3)
         # Keep the main window usable at its minimum height. Audio controls live
         # in a reusable dialog so their values and state follow the same selection.
-        self.audio_dialog = tk.Toplevel(self.root, background=APP_BG)
+        self.audio_dialog = AppWindow(self.root, background=APP_BG)
         self.audio_dialog.withdraw()
         self.audio_dialog.title('Tonoptionen')
         self.audio_dialog.transient(self.root)
@@ -614,7 +615,7 @@ class Window:
         if not (self.images.commit_entries() if store else self.commit_entries()):
             return
         store = store or self.store_preset
-        dialog = tk.Toplevel(self.root, background=APP_BG)
+        dialog = AppWindow(self.root, background=APP_BG)
         dialog.title(title)
         dialog.transient(self.root)
         frame = ttk.Frame(dialog, padding=12)
@@ -1516,7 +1517,7 @@ class Window:
         dialog.destroy()
 
     def show_log(self):
-        dialog = tk.Toplevel(self.root)
+        dialog = AppWindow(self.root)
         dialog.title("TransCora · Log")
         dialog.configure(background=APP_BG)
         holder = ttk.Frame(dialog, padding=8)

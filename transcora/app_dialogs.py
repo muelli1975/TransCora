@@ -1,6 +1,7 @@
 """Small application dialogs with explicit actions and native modal keyboard handling."""
 import tkinter as tk
 from tkinter import font, simpledialog, ttk
+from .gui.app_window import set_dialog_icon
 from .gui.native import restyle_tk_titlebar
 
 PANEL = '#202020'
@@ -25,6 +26,7 @@ class ActionDialog(simpledialog.Dialog):
                 previous.grab_set()
 
     def body(self, master):
+        set_dialog_icon(self)
         self.configure(background=PANEL)
         self.bind('<Map>', lambda event: restyle_tk_titlebar(self) if event.widget is self else None)
         master.configure(background=PANEL)

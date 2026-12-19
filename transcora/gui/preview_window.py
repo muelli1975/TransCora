@@ -2,6 +2,7 @@
 from fractions import Fraction
 import math
 import tkinter as tk
+from transcora.gui.app_window import AppWindow
 from tkinter import ttk
 
 from transcora.gui.slider import Timeline
@@ -14,7 +15,7 @@ class PreviewWindow:
         self.duration = 0.0
         self.localizer = parent.localizer
         self.t = self.localizer.t
-        self.dialog = tk.Toplevel(parent)
+        self.dialog = AppWindow(parent)
         self.dialog.title("Kontrollbild · vor der Kodierung")
         self.dialog.configure(background="#181818")
         self.dialog.geometry("820x600")

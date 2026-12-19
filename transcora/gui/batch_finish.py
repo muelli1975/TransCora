@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import tkinter as tk
+from transcora.gui.app_window import AppWindow
 from tkinter import ttk
 from transcora import app_dialogs as messagebox
 
@@ -83,7 +84,7 @@ class BatchFinish:
         return False
 
     def countdown(self):
-        dialog = self.dialog = tk.Toplevel(self.owner.root, background=APP_BG)
+        dialog = self.dialog = AppWindow(self.owner.root, background=APP_BG)
         dialog.title(self.owner.t('Computer herunterfahren'))
         dialog.transient(self.owner.root)
         dialog.resizable(False, False)
