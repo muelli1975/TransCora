@@ -2,15 +2,15 @@
   "repository": "muelli1975/TransCora",
   "tag": "v1.2",
   "branch": "main",
-  "previous_tag": "2004041a1c19fa3526a4702c0a18cf35716cb6fd",
+  "previous_tag": "8a0dc35b8a2752f719bec1f27f616d6db0981b72",
   "release_id": 472101363,
   "assets": {
-    "TransCora_1.2_Linux_x64.tar.gz": "sha256:c217fe2df9c4cce467f66f541ce6b20ad4d5b3936ea6fff4ec9f9bd809fd1d57",
-    "TransCora_1.2_Linux_x64.tar.gz.sha256": "sha256:3af9663822e88fe6a78f3e31d71486536d7bda40214a319726c8881135a8912b",
-    "TransCora_1.2_macOS_AppleSilicon.tar.gz": "sha256:82ea844dd16f4e330e7f70e54e802f80550851e3e59502bf4666c32ce88ea13e",
-    "TransCora_1.2_macOS_AppleSilicon.tar.gz.sha256": "sha256:4aca751dbb998187e82fecdd70e11dd464b3bc15a953207564198f41a7c9abd7",
-    "TransCora_1.2_Windows_x64.zip": "sha256:85fcb391887027f1a7ae184a49f562064edabfd55ecbaf844a32cb01f444a2b6",
-    "TransCora_1.2_Windows_x64.zip.sha256": "sha256:a17d66a0b2ace43d388e055cfb137fff7b25de8742e01768149499779365f4e3"
+    "TransCora_1.2_Linux_x64.tar.gz": "sha256:70d6fef7219bfc34d1240eaf4f7092b4286a71c1b1b9098e5ee861a2841e0497",
+    "TransCora_1.2_Linux_x64.tar.gz.sha256": "sha256:2f2a3bba595584bc4e5598acc38fab8a1eb42e3f2eb724541b5d8fc691cd1b9f",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz": "sha256:1d6b3f7ec95c6353e78ede71bf6139607e35a761908c3d3b1fe3a5a8da21787f",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz.sha256": "sha256:8e2e7f9d59057ad3a7a3da39a37da2c543344a4b4469396164d84a33c6168b0e",
+    "TransCora_1.2_Windows_x64.zip": "sha256:06eac26797e8f5019c39ae8b79816dba7321d7444df23467e8686e811cd2dad0",
+    "TransCora_1.2_Windows_x64.zip.sha256": "sha256:26074376e0a45f31f0dad68761c0921ddc9e0c120226d110360423e1c847dd24"
   },
   "replace": [
     "TransCora_1.2_Linux_x64.tar.gz",
@@ -20,5 +20,6 @@
     "TransCora_1.2_Windows_x64.zip",
     "TransCora_1.2_Windows_x64.zip.sha256"
   ],
-  "release_note": ""
+  "release_note": "",
+  "notes_file": "docs/releases/1.2.md"
 }

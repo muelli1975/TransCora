@@ -152,7 +152,16 @@ class Window:
         self.root.minsize(780, 680)
         self.root.option_add("*Font", ("Segoe UI", 9))
         try:
-            self.root.iconbitmap(str(app_root() / "assets" / "transcora.ico"))
+            icon = app_root() / "assets" / "transcora.ico"
+            system = self.root.tk.call("tk", "windowingsystem")
+            if system == "win32":
+                self.root.iconbitmap(default=str(icon))
+                self.root.iconbitmap(str(icon))
+            elif system == "x11":
+                from PIL import Image, ImageTk
+                with Image.open(icon) as source:
+                    self.program_icon = ImageTk.PhotoImage(source, master=self.root)
+                self.root.iconphoto(True, self.program_icon)
         except tk.TclError:
             pass
         apply_theme(self.root)

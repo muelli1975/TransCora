@@ -18,6 +18,15 @@ from tkinter import ttk
 
 
 class GuiTests(unittest.TestCase):
+    def test_default_dialog_icon(self):
+        from transcora.core.model import app_root
+        icon = app_root() / "assets/transcora.ico"
+        system = self.root.tk.call("tk", "windowingsystem")
+        if system == "win32":
+            self.assertEqual(Path(self.root.iconbitmap()), icon)
+        elif system == "x11":
+            self.assertGreater(self.window.program_icon.width(), 0)
+
     def test_image_fitting_control_fits_and_applies_only_to_fixed_image_sizes(self):
         from tkinter import font
         from transcora.core.images import ImageOptions, SIZE_FITS
