@@ -247,7 +247,7 @@ jobs:
           app="$work/TransCora"
           cd "$work"
           for binary in "$app/TransCora" "$app/TransCora.app/Contents/MacOS/TransCora" "$app/tools/cielab/cielab" "$app/tools/heif/TransCora-HEIF"; do
-            lipo -verify_arch x86_64 "$binary"
+            lipo "$binary" -verify_arch x86_64
           done
           codesign --verify --deep --strict "$app/TransCora.app"
           "$app/TransCora" --self-test smoke.json
