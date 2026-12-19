@@ -327,7 +327,7 @@ jobs:
 
   publish-dialog-update:
     needs: [windows-portable, unix-packages]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Refresh TransCora 1.2 application dialogs'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(fromJSON('["Refresh TransCora 1.2 application dialogs","Refresh TransCora 1.2 release packages"]'), github.event.head_commit.message)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
