@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ..dialog_buttons import DialogButton, window_button
 from .remaining import RemainingTime
 from .batch_finish import BatchFinish
 
@@ -168,7 +169,7 @@ class Window:
         apply_theme(self.root)
 
     def button(self, parent, text, command, **kwargs):
-        button = ttk.Button(parent, text=text, command=command, **kwargs)
+        button = window_button(parent, text=text, command=command, **kwargs)
         self.controls.append((button, "normal"))
         return button
 
@@ -525,7 +526,7 @@ class Window:
             row=1, column=1, columnspan=2, sticky='w', pady=3)
         ttk.Label(audio_fields, text='Einstellungen werden sofort übernommen.', foreground=MUTED).grid(
             row=2, column=0, columnspan=2, sticky='w', pady=(12, 0))
-        ttk.Button(audio_fields, text='Schließen', command=self.close_audio_options).grid(
+        DialogButton(audio_fields, text='Schließen', command=self.close_audio_options).grid(
             row=2, column=2, sticky='e', pady=(12, 0))
         self.status = TextVar(self.localizer, value="Bereit")
         progress_info = ttk.Frame(outer)
@@ -634,8 +635,8 @@ class Window:
                 note.configure(text=str(error))
         buttons = ttk.Frame(frame)
         buttons.pack(fill='x', pady=(10, 0))
-        cancel_button = ttk.Button(buttons, text='Abbrechen', command=dialog.destroy)
-        accept_button = ttk.Button(buttons, text='Speichern', command=save, style='Primary.TButton')
+        cancel_button = DialogButton(buttons, text='Abbrechen', command=dialog.destroy)
+        accept_button = DialogButton(buttons, text='Speichern', command=save, style='Primary.TButton')
         accept_button.pack(side='right')
         cancel_button.pack(side='right', padx=(0, 8))
         def activate(event):
