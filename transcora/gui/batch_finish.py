@@ -1,4 +1,5 @@
 """Optional session-only action after a completely successful batch."""
+from transcora.gui.app_window import AppWindow
 import math
 import os
 import subprocess
@@ -6,7 +7,8 @@ import sys
 import threading
 import time
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
+from transcora import app_dialogs as messagebox
 
 from .localization import TextVar
 from .theme import APP_BG
@@ -82,7 +84,7 @@ class BatchFinish:
         return False
 
     def countdown(self):
-        dialog = self.dialog = tk.Toplevel(self.owner.root, background=APP_BG)
+        dialog = self.dialog = AppWindow(self.owner.root, background=APP_BG)
         dialog.title(self.owner.t('Computer herunterfahren'))
         dialog.transient(self.owner.root)
         dialog.resizable(False, False)

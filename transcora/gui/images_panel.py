@@ -1,4 +1,5 @@
 """Independent still-image job list sharing the application's operation guard."""
+from transcora.gui.app_window import AppWindow
 from dataclasses import asdict, replace
 from pathlib import Path
 import json
@@ -7,7 +8,8 @@ import tempfile
 import threading
 import time
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, font
+from tkinter import ttk, filedialog, font
+from transcora import app_dialogs as messagebox
 from PIL import Image
 
 from transcora.core.images import (ImageJob, ImageOptions, EXTENSIONS, TASKS, LAYOUTS, TARGETS, FORMATS,
@@ -491,7 +493,7 @@ class ImagePanel:
     def show_details(self):
         selected = self.selected()
         if not selected: return
-        dialog = tk.Toplevel(self.root); dialog.title('Bilddetails'); dialog.geometry('720x420')
+        dialog = AppWindow(self.root); dialog.title('Bilddetails'); dialog.geometry('720x420')
         text = tk.Text(dialog, wrap='word', background=SECONDARY_BG, foreground=TEXT, insertbackground=TEXT)
         scroll = ttk.Scrollbar(dialog, command=text.yview); scroll.pack(side='right', fill='y')
         text.pack(fill='both', expand=True); text.configure(yscrollcommand=scroll.set)
@@ -661,7 +663,7 @@ class ImagePanel:
                     from .image_view import ImageView
                     if self.preview_dialog is not None and self.preview_dialog.winfo_exists():
                         self.preview_dialog.destroy()
-                    dialog = tk.Toplevel(self.root, background=SECONDARY_BG)
+                    dialog = AppWindow(self.root, background=SECONDARY_BG)
                     self.preview_dialog = dialog
                     dialog.title('Bildkontrolle · L/R-Reihenfolge und Details prüfen')
                     dialog.geometry('820x600'); dialog.minsize(500, 360)
