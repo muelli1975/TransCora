@@ -1,4 +1,5 @@
 """Optional session-only action after a completely successful batch."""
+from ..dialog_buttons import DialogButton
 from transcora.gui.app_window import AppWindow
 import math
 import os
@@ -92,7 +93,7 @@ class BatchFinish:
         body.pack(fill='both', expand=True)
         self.note = ttk.Label(body, wraplength=380)
         self.note.pack(anchor='w', pady=(0, 12))
-        self.cancel_button = ttk.Button(body, text=self.owner.t('Abbrechen'), command=self.cancel)
+        self.cancel_button = DialogButton(body, text=self.owner.t('Abbrechen'), command=self.cancel)
         self.cancel_button.pack(anchor='e')
         dialog.protocol('WM_DELETE_WINDOW', self.cancel)
         dialog.bind('<Escape>', lambda event: self.cancel())
