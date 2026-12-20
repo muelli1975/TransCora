@@ -1,4 +1,5 @@
 from __future__ import annotations
+from transcora.gui.app_window import AppWindow
 from .remaining import RemainingTime
 
 from dataclasses import asdict, replace
@@ -11,7 +12,8 @@ import tempfile
 import threading
 import time
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
+from transcora import app_dialogs as messagebox
 
 from transcora import __version__
 from transcora.i18n import LANGUAGES
@@ -449,7 +451,7 @@ class Window:
         self.format_audio_button.grid(row=0,column=2,sticky='sw',padx=(0,8),pady=3)
         # Keep the main window usable at its minimum height. Audio controls live
         # in a reusable dialog so their values and state follow the same selection.
-        self.audio_dialog = tk.Toplevel(self.root, background=APP_BG)
+        self.audio_dialog = AppWindow(self.root, background=APP_BG)
         self.audio_dialog.withdraw()
         self.audio_dialog.title('Tonoptionen')
         self.audio_dialog.transient(self.root)
@@ -568,7 +570,7 @@ class Window:
         if not (self.images.commit_entries() if store else self.commit_entries()):
             return
         store = store or self.store_preset
-        dialog = tk.Toplevel(self.root, background=APP_BG)
+        dialog = AppWindow(self.root, background=APP_BG)
         dialog.title(title)
         dialog.transient(self.root)
         schedule_dark_titlebar(dialog)
@@ -588,8 +590,17 @@ class Window:
                 note.configure(text=str(error))
         buttons = ttk.Frame(frame)
         buttons.pack(fill='x', pady=(10, 0))
-        ttk.Button(buttons, text='Abbrechen', command=dialog.destroy).pack(side='right')
-        ttk.Button(buttons, text='Speichern', command=save, style='Primary.TButton').pack(side='right', padx=5)
+        cancel_button = ttk.Button(buttons, text='Abbrechen', command=dialog.destroy)
+        accept_button = ttk.Button(buttons, text='Speichern', command=save, style='Primary.TButton')
+        accept_button.pack(side='right')
+        cancel_button.pack(side='right', padx=(0, 8))
+        def activate(event):
+            event.widget.invoke()
+            return 'break'
+        for button in (cancel_button, accept_button):
+            for key in ('<Return>', '<KP_Enter>'):
+                button.bind(key, activate)
+        entry.bind('<KP_Enter>', save)
         entry.bind('<Return>', save)
         dialog.bind('<Escape>', lambda e: dialog.destroy())
         self.localizer.apply()
@@ -1350,7 +1361,7 @@ class Window:
         dialog.destroy()
 
     def show_log(self):
-        dialog = tk.Toplevel(self.root)
+        dialog = AppWindow(self.root)
         dialog.title("TransCora · Log")
         dialog.configure(background=APP_BG)
         schedule_dark_titlebar(dialog)
@@ -1512,7 +1523,7 @@ class Window:
 
     def close(self):
         if self.busy or self.images.busy:
-            if messagebox.askyesno(self.t("TransCora"), self.t("Laufende Arbeit abbrechen und TransCora schließen?"), parent=self.root):
+            if messagebox.askyesno(self.t("TransCora"), self.t("Laufende Arbeit abbrechen und TransCora schließen?"), parent=self.root, language=self.language, action=('Beenden und schließen', 'Stop and close')):
                 self.closing = True
                 self.abort()
                 self.images.abort()

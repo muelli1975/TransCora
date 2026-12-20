@@ -1,0 +1,19 @@
+{
+  "id": 409812311,
+  "assets": {
+    "TransCora_1.0_Linux_x64.tar.gz": "sha256:0a5377ec56fc2d15eafadcc51f2f76e5509b881b209388f3a240da5c0f5962bf",
+    "TransCora_1.0_Linux_x64.tar.gz.sha256": "sha256:7e734ba484c07715aa1e60f2ab184bfa35cd20ac8e109ef8d146b6e02b37b393",
+    "TransCora_1.0_macOS_AppleSilicon.tar.gz": "sha256:2ebefdff3a20c3af6910d578b8b3eb2ef55a3adfa65b3d4792e6d30db98f8857",
+    "TransCora_1.0_macOS_AppleSilicon.tar.gz.sha256": "sha256:f4245918b0d3494d3563c1a4cf5d169575f7152816b6fa2f2721acfcb49602ef",
+    "TransCora_1.0_Windows_x64.zip": "sha256:0e42ca3c3d7d38ba08c79f1405036507b3fbd9adae2d15bc2128e4dcac4d7ada",
+    "TransCora_1.0_Windows_x64.zip.sha256": "sha256:1571cf05b7115dd4960df9df1fec102c3774ffab337c2a5e1ec061600bf8d3c2"
+  },
+  "replace": [
+    "TransCora_1.0_Linux_x64.tar.gz",
+    "TransCora_1.0_Linux_x64.tar.gz.sha256",
+    "TransCora_1.0_macOS_AppleSilicon.tar.gz",
+    "TransCora_1.0_macOS_AppleSilicon.tar.gz.sha256",
+    "TransCora_1.0_Windows_x64.zip",
+    "TransCora_1.0_Windows_x64.zip.sha256"
+  ]
+}
