@@ -12,4 +12,6 @@ def set_dialog_icon(window):
 class AppWindow(tk.Toplevel):
     def __init__(self, master, **options):
         super().__init__(master, **options)
+        from transcora.app_dialogs import install_dialog_caption
         set_dialog_icon(self)
+        install_dialog_caption(self)

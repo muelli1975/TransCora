@@ -15,5 +15,30 @@
     "TransCora_1.0_macOS_AppleSilicon.tar.gz.sha256",
     "TransCora_1.0_Windows_x64.zip",
     "TransCora_1.0_Windows_x64.zip.sha256"
+  ],
+  "program": "TransCora",
+  "tag": "v1.0",
+  "modules": {
+    "transcora.app_dialogs": "transcora/app_dialogs.py",
+    "transcora.gui.app_window": "transcora/gui/app_window.py",
+    "transcora.app": "transcora/app.py",
+    "transcora.gui.preview_window": "transcora/gui/preview_window.py",
+    "transcora.gui.images_panel": "transcora/gui/images_panel.py",
+    "transcora.gui.window": "transcora/gui/window.py"
+  },
+  "source_updates": [
+    ".github/dialog-maintenance/collect.py",
+    ".github/dialog-maintenance/dialog_release.spec",
+    ".github/dialog-maintenance/plan.json",
+    ".github/dialog-maintenance/publish.py",
+    ".github/dialog-maintenance/refreeze.py",
+    ".github/workflows/dialog-maintenance.yml",
+    "tests/windows_dialog_maintenance.py",
+    "transcora/app.py",
+    "transcora/app_dialogs.py",
+    "transcora/gui/app_window.py",
+    "transcora/gui/images_panel.py",
+    "transcora/gui/preview_window.py",
+    "transcora/gui/window.py"
   ]
 }
