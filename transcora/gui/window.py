@@ -634,8 +634,17 @@ class Window:
                 note.configure(text=str(error))
         buttons = ttk.Frame(frame)
         buttons.pack(fill='x', pady=(10, 0))
-        ttk.Button(buttons, text='Abbrechen', command=dialog.destroy).pack(side='right')
-        ttk.Button(buttons, text='Speichern', command=save, style='Primary.TButton').pack(side='right', padx=5)
+        cancel_button = ttk.Button(buttons, text='Abbrechen', command=dialog.destroy)
+        accept_button = ttk.Button(buttons, text='Speichern', command=save, style='Primary.TButton')
+        accept_button.pack(side='right')
+        cancel_button.pack(side='right', padx=(0, 8))
+        def activate(event):
+            event.widget.invoke()
+            return 'break'
+        for button in (cancel_button, accept_button):
+            for key in ('<Return>', '<KP_Enter>'):
+                button.bind(key, activate)
+        entry.bind('<KP_Enter>', save)
         entry.bind('<Return>', save)
         dialog.bind('<Escape>', lambda e: dialog.destroy())
         self.localizer.apply()
