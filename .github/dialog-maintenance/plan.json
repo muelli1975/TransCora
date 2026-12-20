@@ -24,7 +24,9 @@
   "tag": "v1.2",
   "modules": {
     "transcora.gui.window": "transcora/gui/window.py",
-    "transcora.app_dialogs": "transcora/app_dialogs.py"
+    "transcora.app_dialogs": "transcora/app_dialogs.py",
+    "transcora.gui.app_window": "transcora/gui/app_window.py",
+    "transcora.gui.native": "transcora/gui/native.py"
   },
   "source_updates": [
     ".github/dialog-maintenance/collect.py",
@@ -35,6 +37,8 @@
     ".github/workflows/dialog-maintenance.yml",
     "tests/windows_dialog_maintenance.py",
     "transcora/app_dialogs.py",
-    "transcora/gui/window.py"
+    "transcora/gui/window.py",
+    "transcora/gui/app_window.py",
+    "transcora/gui/native.py"
   ]
 }
