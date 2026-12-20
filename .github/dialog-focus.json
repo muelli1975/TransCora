@@ -2,18 +2,15 @@
   "program": "TransCora",
   "version": "1.1",
   "modules": {
-    "transcora.dialog_buttons": "transcora/dialog_buttons.py",
-    "transcora.app_dialogs": "transcora/app_dialogs.py",
-    "transcora.gui.batch_finish": "transcora/gui/batch_finish.py",
-    "transcora.gui.window": "transcora/gui/window.py"
+    "transcora.dialog_buttons": "transcora/dialog_buttons.py"
   },
   "assets": {
-    "TransCora_1.1_Linux_x64.tar.gz": "sha256:43db1cbbcf06a20cdd87507acb1329a157f12746d84de28bd9399ea0bd9c7c2a",
-    "TransCora_1.1_Linux_x64.tar.gz.sha256": "sha256:7757fc39817c30f13c393d910df86b01eb64a978d20dd5235761c37d0e91fcea",
-    "TransCora_1.1_macOS_AppleSilicon.tar.gz": "sha256:0d91647b4c34fcb87de50965daf1a4a1a2a1dea866c6b7b126077045b2de41ff",
-    "TransCora_1.1_macOS_AppleSilicon.tar.gz.sha256": "sha256:28c4e418cbf53b913867cf032876e3d38c61f4b51fd7c7c7001b27e261a1c92f",
-    "TransCora_1.1_Windows_x64.zip": "sha256:4d557ee29d44551f8d45e47e16a26ddf70ba047bc8a7c4e2f33e82bb31080f1c",
-    "TransCora_1.1_Windows_x64.zip.sha256": "sha256:41ed9446be8386b8d1b41cd1ec021fed46c8e954dea210c04975b9c1c6e81ba3"
+    "TransCora_1.1_Linux_x64.tar.gz": "sha256:5436df38c777e806b0d0e33d7b53a20f8820b6852b3d3beba9f8cb250343bd57",
+    "TransCora_1.1_Linux_x64.tar.gz.sha256": "sha256:5461ee670b96ad9ece4f432ad84401737c3fd7676e069658dfbbf796afe93614",
+    "TransCora_1.1_macOS_AppleSilicon.tar.gz": "sha256:0abb465e4e3c4fe492ddb24999a76d2f0aa18006fc270c88b9e455313f9350b5",
+    "TransCora_1.1_macOS_AppleSilicon.tar.gz.sha256": "sha256:6f330b0a763108d10042a662fcc651007f386c7efbf11794797bf857e376b352",
+    "TransCora_1.1_Windows_x64.zip": "sha256:7904cce4cb753bcdca260f8d6f1aaad8dba15a3a7a5021fd5be5323aa2bbad4a",
+    "TransCora_1.1_Windows_x64.zip.sha256": "sha256:f4c087fb3ef10b7248f7b8adac100e9da5f59d828206f9bb613f207251453b62"
   },
   "archives": [
     "TransCora_1.1_Linux_x64.tar.gz",
@@ -22,14 +19,8 @@
   ],
   "windows": "TransCora_1.1_Windows_x64.zip",
   "baseline": {
-    "transcora.app_dialogs": [
-      "570116ae530756d6bd44ff8b0ec0144d41bbc7979932b05bfa8ab89ead88223d"
-    ],
-    "transcora.gui.batch_finish": [
-      "edaca74bcf8a9c0556687da51023fc43e9cda9cb9415243224def40f79bfbcc6"
-    ],
-    "transcora.gui.window": [
-      "d0f57648d92acd524eee09460b236df531295e0cdf15f42038a89d3b998e38ac"
+    "transcora.dialog_buttons": [
+      "5fd78f04b6c430aed265199eb1c39801a8f22f151ec5a838dfb55d47af7061ca"
     ]
   }
 }
