@@ -288,114 +288,431 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  publish:
-    needs: [windows-portable, unix-packages]
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.publish_release) ||
+  publish-archives:
+    needs:
+    - windows-portable
+    - unix-packages
+    if: |-
+      github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish_release) ||
        (github.event_name == 'push' && (github.event.head_commit.message == 'Release TransCora 1.2' ||
         github.event.head_commit.message == 'Update TransCora 1.1: add fixed-size image fitting')))
     runs-on: ubuntu-24.04
     permissions:
-      contents: write
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-publish-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: TransCora-Release-*
-          path: release-files
-          merge-multiple: true
-      - name: Publish a tested stable version without replacing existing releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(python -c "from transcora import __version__; print(__version__)")
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ || "$version" == "1.0" ]]; then
-            echo 'Development or legacy build; keeping release publication disabled.'
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: TransCora-Release-*
+        path: release-files
+        merge-multiple: true
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: TransCora
+        packages: release-files
+        roots: release-files
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-publish-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  publish-desktop:
+    needs: publish-archives
+    if: needs.publish-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.publish-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: TransCora
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.publish-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-publish-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
+  publish:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    needs:
+    - windows-portable
+    - unix-packages
+    - publish-archives
+    - publish-desktop
+    if: success() && needs.publish-desktop.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: TransCora
+        sha256: ${{ needs.publish-archives.outputs.sha256 }}
+    - name: Publish a tested stable version without replacing existing releases
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=$(python -c "from transcora import __version__; print(__version__)")
+        if [[ ! "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ || "$version" == "1.0" ]]; then
+          echo 'Development or legacy build; keeping release publication disabled.'
+          exit 0
+        fi
+        current_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+        if [ "$current_head" != "$GITHUB_SHA" ]; then
+          echo 'A newer revision is being tested; skipping this superseded publication.'
+          exit 0
+        fi
+        tag="v$version"
+        notes="docs/releases/$version.md"
+        test -f "$notes"
+        # Update the existing 1.1 only for this explicitly requested revision.
+        if [ "$version" = "1.1" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
+          release_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1" --jq '.object.sha')
+          case "$release_head" in
+            6895841fe5d98ff6935943bc0421b029c61f5f53|"$GITHUB_SHA") ;;
+            *) echo 'Release 1.1 changed independently; leaving it unchanged.'; exit 1 ;;
+          esac
+          gh release upload v1.1 release-files/* --clobber
+          if [ "$release_head" != "$GITHUB_SHA" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.1" -f sha="$GITHUB_SHA" -F force=false
+          fi
+          gh release edit v1.1 --title 'TransCora 1.1' --notes-file "$notes" --latest
+          exit 0
+        fi
+        if gh release view "$tag" >/dev/null 2>&1; then
+          draft=$(gh release view "$tag" --json isDraft --jq '.isDraft')
+          if [ "$draft" != "true" ]; then
+            echo 'This stable release already exists; leaving its tag and assets unchanged.'
             exit 0
           fi
-          current_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [ "$current_head" != "$GITHUB_SHA" ]; then
-            echo 'A newer revision is being tested; skipping this superseded publication.'
-            exit 0
+          release_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
+          if [ "$release_head" != "$GITHUB_SHA" ]; then
+            echo 'The existing draft belongs to another revision; leaving it unchanged.'
+            exit 1
           fi
-          tag="v$version"
-          notes="docs/releases/$version.md"
-          test -f "$notes"
-          # Update the existing 1.1 only for this explicitly requested revision.
-          if [ "$version" = "1.1" ] && [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            release_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.1" --jq '.object.sha')
-            case "$release_head" in
-              6895841fe5d98ff6935943bc0421b029c61f5f53|"$GITHUB_SHA") ;;
-              *) echo 'Release 1.1 changed independently; leaving it unchanged.'; exit 1 ;;
-            esac
-            gh release upload v1.1 release-files/* --clobber
-            if [ "$release_head" != "$GITHUB_SHA" ]; then
-              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.1" -f sha="$GITHUB_SHA" -F force=false
-            fi
-            gh release edit v1.1 --title 'TransCora 1.1' --notes-file "$notes" --latest
-            exit 0
-          fi
-          if gh release view "$tag" >/dev/null 2>&1; then
-            draft=$(gh release view "$tag" --json isDraft --jq '.isDraft')
-            if [ "$draft" != "true" ]; then
-              echo 'This stable release already exists; leaving its tag and assets unchanged.'
-              exit 0
-            fi
-            release_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
-            if [ "$release_head" != "$GITHUB_SHA" ]; then
-              echo 'The existing draft belongs to another revision; leaving it unchanged.'
-              exit 1
-            fi
-          else
-            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "TransCora $version" --notes-file "$notes"
-          fi
-          gh release upload "$tag" release-files/* --clobber
-          gh release edit "$tag" --draft=false --latest
+        else
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "TransCora $version" --notes-file "$notes"
+        fi
+        gh release upload "$tag" release-files/* --clobber
+        gh release edit "$tag" --draft=false --latest
 
-  publish-color-update:
-    needs: [windows-portable, unix-packages]
+  publish-color-update-archives:
+    needs:
+    - windows-portable
+    - unix-packages
     if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Fix SDR color handling and refresh TransCora 1.1 packages'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
-      contents: write
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-publish-color-update-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: TransCora-Release-*
-          path: release-files
-          merge-multiple: true
-      - name: Refresh the authorized existing packages after all tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/publish_color_update.py --root release-files --config .github/color-update.json
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: TransCora-Release-*
+        path: release-files
+        merge-multiple: true
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: TransCora
+        packages: release-files
+        roots: release-files
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-publish-color-update-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  publish-color-update-desktop:
+    needs: publish-color-update-archives
+    if: needs.publish-color-update-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.publish-color-update-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-color-update-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: TransCora
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.publish-color-update-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-publish-color-update-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
+  publish-color-update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    needs:
+    - windows-portable
+    - unix-packages
+    - publish-color-update-archives
+    - publish-color-update-desktop
+    if: success() && needs.publish-color-update-desktop.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-color-update-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: TransCora
+        sha256: ${{ needs.publish-color-update-archives.outputs.sha256 }}
+    - name: Refresh the authorized existing packages after all tests
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python scripts/publish_color_update.py --root release-files --config .github/color-update.json
 
+  publish-dialog-update-archives:
+    needs:
+    - windows-portable
+    - unix-packages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(fromJSON('["Refresh TransCora 1.2 application dialogs","Refresh TransCora 1.2 release
+      packages"]'), github.event.head_commit.message)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-publish-dialog-update-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: TransCora-Release-*
+        path: release-files
+        merge-multiple: true
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: TransCora
+        packages: release-files
+        roots: release-files
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-publish-dialog-update-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  publish-dialog-update-desktop:
+    needs: publish-dialog-update-archives
+    if: needs.publish-dialog-update-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.publish-dialog-update-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-dialog-update-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: TransCora
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.publish-dialog-update-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-publish-dialog-update-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
   publish-dialog-update:
-    needs: [windows-portable, unix-packages]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(fromJSON('["Refresh TransCora 1.2 application dialogs","Refresh TransCora 1.2 release packages"]'), github.event.head_commit.message)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
+    needs:
+    - windows-portable
+    - unix-packages
+    - publish-dialog-update-archives
+    - publish-dialog-update-desktop
+    if: success() && needs.publish-dialog-update-desktop.result == 'success'
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: TransCora-Release-*
-          path: release-files
-          merge-multiple: true
-      - name: Update the release with the verified platform packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/publish_title_bar_update.py --root release-files --config .github/dialog-update.json
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-dialog-update-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: TransCora
+        sha256: ${{ needs.publish-dialog-update-archives.outputs.sha256 }}
+    - name: Update the release with the verified platform packages
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python scripts/publish_title_bar_update.py --root release-files --config .github/dialog-update.json
 
-  publish-checked-title-bars:
+  publish-checked-title-bars-archives:
     needs: unix-packages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Publish checked TransCora title bars'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WINDOWS_RUN: '43215771616'
+      WINDOWS_SOURCE: d54caedd2b8bc238c860fd720907db2878f82f4c
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-publish-checked-title-bars-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - name: Verify the Windows build and unchanged application sources
+      run: |
+        test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_RUN --jq .head_sha)" = "$WINDOWS_SOURCE"
+        test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_RUN/jobs --jq '.jobs[] | select(.name == "windows-portable") | .conclusion')" = success
+        git diff --exit-code "$WINDOWS_SOURCE" "$GITHUB_SHA" -- . ':!.github/workflows/build.yml' ':!tests/test_gui.py'
+    - uses: actions/download-artifact@v4
+      with:
+        name: TransCora-Release-Windows
+        run-id: ${{ env.WINDOWS_RUN }}
+        github-token: ${{ github.token }}
+        path: release-files
+    - uses: actions/download-artifact@v4
+      with:
+        name: TransCora-Release-macOS_AppleSilicon
+        path: release-files
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: TransCora
+        packages: release-files
+        roots: release-files
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-publish-checked-title-bars-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  publish-checked-title-bars-desktop:
+    needs: publish-checked-title-bars-archives
+    if: needs.publish-checked-title-bars-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.publish-checked-title-bars-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-checked-title-bars-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: TransCora
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.publish-checked-title-bars-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-publish-checked-title-bars-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
+  publish-checked-title-bars:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -404,26 +721,27 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       WINDOWS_RUN: '43215771616'
-      WINDOWS_SOURCE: 'd54caedd2b8bc238c860fd720907db2878f82f4c'
+      WINDOWS_SOURCE: d54caedd2b8bc238c860fd720907db2878f82f4c
+    needs:
+    - unix-packages
+    - publish-checked-title-bars-archives
+    - publish-checked-title-bars-desktop
+    if: success() && needs.publish-checked-title-bars-desktop.result == 'success'
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify the Windows build and unchanged application sources
-        run: |
-          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_RUN --jq .head_sha)" = "$WINDOWS_SOURCE"
-          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$WINDOWS_RUN/jobs --jq '.jobs[] | select(.name == "windows-portable") | .conclusion')" = success
-          git diff --exit-code "$WINDOWS_SOURCE" "$GITHUB_SHA" -- . ':!.github/workflows/build.yml' ':!tests/test_gui.py'
-      - uses: actions/download-artifact@v4
-        with:
-          name: TransCora-Release-Windows
-          run-id: ${{ env.WINDOWS_RUN }}
-          github-token: ${{ github.token }}
-          path: release-files
-      - uses: actions/download-artifact@v4
-        with:
-          name: TransCora-Release-macOS_AppleSilicon
-          path: release-files
-      - name: Publish the checked Windows and macOS downloads
-        run: python scripts/publish_title_bar_update.py --root release-files --config .github/title-bar-update.json
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.publish-checked-title-bars-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: TransCora
+        sha256: ${{ needs.publish-checked-title-bars-archives.outputs.sha256 }}
+    - name: Publish the checked Windows and macOS downloads
+      run: python scripts/publish_title_bar_update.py --root release-files --config .github/title-bar-update.json
+
