@@ -59,6 +59,10 @@ def apply_theme(root):
                     bordercolor=BORDER, padding=(9, 5), focusthickness=1, focuscolor=GOLD_LIGHT)
     style.map("TButton", background=[("disabled", SECONDARY_BG), ("active", HOVER_BG)],
               foreground=[("disabled", DISABLED)], bordercolor=[("disabled", BORDER), ("active", BORDER)])
+    # Apply the dialog hover border to neutral buttons in child windows only.
+    dialog_edge = [("disabled", BORDER), ("active", GOLD)]
+    style.map("WindowAction.TButton", bordercolor=dialog_edge, darkcolor=dialog_edge, lightcolor=dialog_edge)
+    root.option_add("*Toplevel*TButton.style", "WindowAction.TButton", "widgetDefault")
     style.configure("Primary.TButton", background=SECONDARY_BG, foreground=GOLD_LIGHT,
                     bordercolor=GOLD, darkcolor=GOLD, lightcolor=GOLD)
     style.map("Primary.TButton", background=[("disabled", SECONDARY_BG), ("active", GOLD_LIGHT)],
