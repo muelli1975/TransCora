@@ -24,7 +24,8 @@
     "transcora.app": "transcora/app.py",
     "transcora.gui.preview_window": "transcora/gui/preview_window.py",
     "transcora.gui.images_panel": "transcora/gui/images_panel.py",
-    "transcora.gui.window": "transcora/gui/window.py"
+    "transcora.gui.window": "transcora/gui/window.py",
+    "transcora.gui.native": "transcora/gui/native.py"
   },
   "source_updates": [
     ".github/dialog-maintenance/collect.py",
@@ -39,6 +40,7 @@
     "transcora/gui/app_window.py",
     "transcora/gui/images_panel.py",
     "transcora/gui/preview_window.py",
-    "transcora/gui/window.py"
+    "transcora/gui/window.py",
+    "transcora/gui/native.py"
   ]
 }
