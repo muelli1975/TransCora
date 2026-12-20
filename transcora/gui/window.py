@@ -496,8 +496,7 @@ class Window:
         self.format_audio_button.grid(row=0,column=2,sticky='sw',padx=(0,8),pady=3)
         # Keep the main window usable at its minimum height. Audio controls live
         # in a reusable dialog so their values and state follow the same selection.
-        self.audio_dialog = AppWindow(self.root, background=APP_BG)
-        self.audio_dialog.withdraw()
+        self.audio_dialog = AppWindow(self.root, initially_hidden=True, background=APP_BG)
         self.audio_dialog.title('Tonoptionen')
         self.audio_dialog.transient(self.root)
         self.audio_dialog.resizable(False, False)

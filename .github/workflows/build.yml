@@ -124,6 +124,21 @@ jobs:
         run: python scripts/probe_1_1_heif.py --ffmpeg dist/TransCora/tools/ffmpeg/bin/ffmpeg.exe --reader dist/TransCora/tools/heif/TransCora-HEIF.exe --application dist/TransCora/TransCora.exe --folder work/heif-package-test --report work/heif-package-test/report.json
       - name: Test Dual MP4 and MKV through the packaged application
         run: python scripts/check_dual_package.py --application dist/TransCora/TransCora.exe
+      - name: Check the first visible Windows layout
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install pillow psutil
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_windows_startup.py "dist/TransCora_*Windows*.zip" TransCora startup-evidence
+      - name: Keep startup measurements and frames
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-evidence-${{ github.job }}-${{ strategy.job-index }}
+          path: startup-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: TransCora-Release-Windows

@@ -21,10 +21,20 @@ def main():
         Path(sys.argv[2]).write_text(json.dumps(report, indent=2), encoding='utf-8')
         raise SystemExit(0 if report['ok'] else 1)
     root = tk.Tk()
+    if sys.platform == "win32":
+        # Window() measures the mapped controls to determine the initial height.
+        root.attributes("-alpha", 0.0)
     self_test = len(sys.argv) == 3 and sys.argv[1] == "--self-test"
     try:
         from transcora.gui.window import Window
         window = Window(root)
+        if sys.platform == "win32":
+            # Realize the client area and lay out its children before the first visible frame.
+            root.deiconify()
+            root.update()
+            if root.tk.call("info", "commands", str(root)):
+                root.update_idletasks()
+                root.attributes("-alpha", 1.0)
         if self_test:
             from transcora.core.model import app_root
             from transcora.core.toolchain import Toolchain
