@@ -1,0 +1,23 @@
+{
+  "id": 472101363,
+  "assets": {
+    "TransCora_1.2_Linux_x64.tar.gz": "sha256:1a1f3319c6a8d5421e9f23a957cb29e1cc91505e4d43e905881f534b8bde0baa",
+    "TransCora_1.2_Linux_x64.tar.gz.sha256": "sha256:96d5888cf6ae654be04137a6221be30ecf916c4ab4334e833e02254cd3723baf",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz": "sha256:73a2b91f1c3b54672da213cca34a76b66f0cf45a5e69be3ac335f516049aca4c",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz.sha256": "sha256:931a1c9af260a41cb8530a0086ce09be9f241c6e90c95e73cb662ad4e02a6d55",
+    "TransCora_1.2_macOS_Intel.tar.gz": "sha256:4effc14cfff803623505dea444d142dc04e9ae687c10ea9c97ec40fa2a76a2c2",
+    "TransCora_1.2_macOS_Intel.tar.gz.sha256": "sha256:b4a6759b342a1b5321c66d6b02056d784ad62520a26212f5b58b0267fc027728",
+    "TransCora_1.2_Windows_x64.zip": "sha256:2a4c7657750d0bc7cc35aeaf3777a0a48df028074a1ce2988179020302b7dd99",
+    "TransCora_1.2_Windows_x64.zip.sha256": "sha256:11a6ce8c93bfc92b90c6a755b9be6c99fc72f4dee117ec44427c7d813202a830"
+  },
+  "replace": [
+    "TransCora_1.2_Linux_x64.tar.gz",
+    "TransCora_1.2_Linux_x64.tar.gz.sha256",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz",
+    "TransCora_1.2_macOS_AppleSilicon.tar.gz.sha256",
+    "TransCora_1.2_macOS_Intel.tar.gz",
+    "TransCora_1.2_macOS_Intel.tar.gz.sha256",
+    "TransCora_1.2_Windows_x64.zip",
+    "TransCora_1.2_Windows_x64.zip.sha256"
+  ]
+}
