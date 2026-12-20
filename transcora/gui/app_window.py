@@ -10,8 +10,10 @@ def set_dialog_icon(window):
 
 
 class AppWindow(tk.Toplevel):
-    def __init__(self, master, **options):
+    def __init__(self, master, *, initially_hidden=False, **options):
         super().__init__(master, **options)
+        if initially_hidden:
+            self.withdraw()
         from transcora.app_dialogs import install_dialog_caption
         set_dialog_icon(self)
         install_dialog_caption(self)
