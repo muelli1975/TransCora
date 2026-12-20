@@ -21,10 +21,28 @@ def main():
         Path(sys.argv[2]).write_text(json.dumps(report, indent=2), encoding='utf-8')
         raise SystemExit(0 if report['ok'] else 1)
     root = tk.Tk()
+    # Measure mapped controls while the client is still transparent.
+    if sys.platform.startswith("linux"):
+        root.withdraw()
+        root.update_idletasks()
+    root.attributes("-alpha", 0.0)
     self_test = len(sys.argv) == 3 and sys.argv[1] == "--self-test"
     try:
         from transcora.gui.window import Window
         window = Window(root)
+        root.update_idletasks()
+        root.deiconify()
+        root.update()
+        if sys.platform.startswith("linux"):
+            if not root.winfo_viewable():
+                root.wait_visibility()
+            painted = tk.BooleanVar(master=root)
+            root.after_idle(lambda: root.after(32, painted.set, True))
+            root.wait_variable(painted)
+            root.update_idletasks()
+        if root.tk.call("info", "commands", str(root)):
+            root.update_idletasks()
+            root.attributes("-alpha", 1.0)
         if self_test:
             from transcora.core.model import app_root
             from transcora.core.toolchain import Toolchain
