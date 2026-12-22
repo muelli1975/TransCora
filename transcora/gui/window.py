@@ -1035,6 +1035,7 @@ class Window:
         self.jobs = [job for job in self.jobs if job.id not in ids]
         for id_ in ids:
             self.tree.delete(id_)
+        self.sorter.shade_rows()
         self.status.set(f"{len(ids)} Listeneinträge entfernt; Quelldateien bleiben erhalten.")
 
     def load(self):

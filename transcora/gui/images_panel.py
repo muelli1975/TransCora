@@ -368,6 +368,7 @@ class ImagePanel:
         if self.busy: return
         selected = self.tree.selection(); self.jobs = [j for j in self.jobs if j.id not in selected]
         for id_ in selected: self.tree.delete(id_)
+        self.sorter.shade_rows()
         self.selection_changed()
 
     def load(self):

@@ -4,7 +4,7 @@ import math
 import re
 from tkinter import ttk
 
-from .theme import BORDER
+from .theme import BORDER, HOVER_BG, SECONDARY_BG
 
 
 def style_table_headings(tree):
@@ -37,6 +37,9 @@ class FileListSorter:
         self.panel = panel
         self.tree = panel.tree
         style_table_headings(self.tree)
+        self.tree.tag_configure('odd', background=SECONDARY_BG)
+        self.tree.tag_configure('even', background=HOVER_BG)
+        self._row_order = ()
         self.labels = labels
         self.column = None
         self.descending = False
@@ -68,8 +71,17 @@ class FileListSorter:
         self.column = column
         self.refresh()
 
+    def shade_rows(self):
+        # Colours follow the displayed order, including jobs without metadata.
+        rows = self.tree.get_children()
+        if rows != self._row_order:
+            for index, row in enumerate(rows):
+                self.tree.item(row, tags=('even' if index % 2 else 'odd',))
+            self._row_order = rows
+
     def refresh(self):
         if self.column is None or self.busy():
+            self.shade_rows()
             return
         known, missing = [], []
         for job in self.panel.jobs:
@@ -79,6 +91,7 @@ class FileListSorter:
         self.panel.jobs[:] = [job for job,_ in known+missing]
         for index,job in enumerate(self.panel.jobs):
             self.tree.move(job.id,'',index)
+        self.shade_rows()
         for column,label in self.labels.items():
             suffix = (' ▼' if self.descending else ' ▲') if column == self.column else ''
             self.localizer.heading(self.tree,column,label+suffix)
