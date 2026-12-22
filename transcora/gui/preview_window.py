@@ -16,7 +16,7 @@ class PreviewWindow:
         self.duration = 0.0
         self.localizer = parent.localizer
         self.t = self.localizer.t
-        self.dialog = AppWindow(parent)
+        self.dialog = AppWindow(parent, initially_hidden=True)
         self.dialog.title("Kontrollbild · vor der Kodierung")
         self.dialog.configure(background="#181818")
         self.dialog.geometry("820x600")
@@ -45,6 +45,8 @@ class PreviewWindow:
         self.note = ttk.Label(frame, text="Gleiche Filterkette wie im Export · 8-Bit-Anzeige, ohne Videokompression",
                               wraplength=640)
         self.note.grid(row=4, column=0, columnspan=3, sticky="w")
+        self.dialog.update_idletasks()
+        self.dialog.deiconify()
 
     def controls(self):
         return [(self.time_entry, "normal"),
