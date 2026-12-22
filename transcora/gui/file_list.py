@@ -17,9 +17,9 @@ def style_table_headings(tree):
         # The transparent centre keeps the theme's normal and active cell colours.
         def rules(divider):
             image = PhotoImage(master=tree, width=5, height=5)
-            image.put(BORDER, to=(0, 4, 5, 5))
+            image.put(BORDER, to=(0, 3, 5, 5))
             if divider:
-                image.put(BORDER, to=(4, 0, 5, 5))
+                image.put(BORDER, to=(3, 0, 5, 5))
             return image
 
         normal, last = rules(True), rules(False)
