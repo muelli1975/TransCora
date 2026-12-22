@@ -606,7 +606,7 @@ class Window:
         if not (self.images.commit_entries() if store else self.commit_entries()):
             return
         store = store or self.store_preset
-        dialog = AppWindow(self.root, background=APP_BG)
+        dialog = AppWindow(self.root, initially_hidden=True, background=APP_BG)
         dialog.title(title)
         dialog.transient(self.root)
         frame = ttk.Frame(dialog, padding=12)
@@ -639,6 +639,8 @@ class Window:
         entry.bind('<Return>', save)
         dialog.bind('<Escape>', lambda e: dialog.destroy())
         self.localizer.apply()
+        dialog.update_idletasks()
+        dialog.deiconify()
         dialog.grab_set()
         entry.focus_set()
 
@@ -1517,7 +1519,7 @@ class Window:
         dialog.destroy()
 
     def show_log(self):
-        dialog = AppWindow(self.root)
+        dialog = AppWindow(self.root, initially_hidden=True)
         dialog.title("TransCora · Log")
         dialog.configure(background=APP_BG)
         holder = ttk.Frame(dialog, padding=8)
@@ -1570,6 +1572,8 @@ class Window:
                 self.controls = [(w, state) for w, state in self.controls if w is not button]
         dialog.bind('<Destroy>', forget)
         self.localizer.apply()
+        dialog.update_idletasks()
+        dialog.deiconify()
 
     def clear_logs(self, text=None):
         if self.busy:

@@ -85,7 +85,7 @@ class BatchFinish:
         return False
 
     def countdown(self):
-        dialog = self.dialog = AppWindow(self.owner.root, background=APP_BG)
+        dialog = self.dialog = AppWindow(self.owner.root, initially_hidden=True, background=APP_BG)
         dialog.title(self.owner.t('Computer herunterfahren'))
         dialog.transient(self.owner.root)
         dialog.resizable(False, False)
@@ -97,10 +97,12 @@ class BatchFinish:
         self.cancel_button.pack(anchor='e')
         dialog.protocol('WM_DELETE_WINDOW', self.cancel)
         dialog.bind('<Escape>', lambda event: self.cancel())
-        dialog.grab_set()
-        self.cancel_button.focus_set()
         self.deadline = time.monotonic() + 30
         self.tick()
+        dialog.update_idletasks()
+        dialog.deiconify()
+        dialog.grab_set()
+        self.cancel_button.focus_set()
 
     def tick(self):
         self.timer = None
