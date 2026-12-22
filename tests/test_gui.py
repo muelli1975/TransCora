@@ -1113,10 +1113,15 @@ class GuiTests(unittest.TestCase):
         two.source_fps='3/1';two.source_duration=3
         for job in window.jobs:window.update_row(job)
         window.tree.selection_set((ten.id,two.id));window.selection_changed();self.root.update()
+        def check_shading(panel):
+            for index, row in enumerate(panel.tree.get_children()):
+                self.assertEqual(panel.tree.item(row, 'tags'), ('even' if index % 2 else 'odd',))
+        check_shading(window)
         def click(panel,column):
             command=panel.tree.heading(column,'command')
             self.assertTrue(command)
             self.root.tk.call(command);self.root.update()
+            check_shading(panel)
         self.assertEqual(window.tree.identify_region(20,10),'heading')
         window.tree.event_generate('<ButtonPress-1>',x=20,y=10)
         window.tree.event_generate('<ButtonRelease-1>',x=20,y=10)
@@ -1141,6 +1146,11 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(panel.tree.selection(),(ten.id,))
         click(panel,'file');self.assertEqual(panel.tree.get_children(),(ten.id,two.id))
         for column in ('task','target','status'):self.assertTrue(panel.tree.heading(column,'command'))
+        for owner in (window, panel):
+            owner.tree.selection_set(owner.tree.get_children()[0])
+            owner.remove()
+            self.root.update()
+            check_shading(owner)
 
     def test_real_folder_import_and_twenty_file_batch_with_shared_output_directory(self):
         import shutil
