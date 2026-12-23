@@ -101,7 +101,7 @@ def apply_theme(root):
     style.configure("Bordered.TFrame", background=APP_BG, borderwidth=1, relief="solid",
                     bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER)
     style.configure("Treeview", background=PANEL_BG, fieldbackground=PANEL_BG, foreground=TEXT, rowheight=25)
-    style.map("Treeview", background=[("selected", GOLD_LIGHT)], foreground=[("selected", APP_BG)])
+    style.map("Treeview", bordercolor=[("focus", BORDER)], background=[("selected", GOLD_LIGHT)], foreground=[("selected", APP_BG)])
     style.configure("Treeview.Heading", background=PANEL_BG, foreground=GOLD_LIGHT)
     style.map("Treeview.Heading", background=[("active", HOVER_BG)])
     style.configure("Horizontal.TProgressbar", background=GOLD, troughcolor=BORDER)
