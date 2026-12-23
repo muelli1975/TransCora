@@ -116,7 +116,7 @@ def apply_theme(root):
 
     # Colour only the outer edge. Keep the existing padding, hover and disabled states.
     for role in ('TButton', 'Primary.TButton', 'TMenubutton', 'TEntry',
-                 'TSpinbox', 'TCombobox', 'Treeview', 'WindowAction.TButton', 'Danger.TButton'):
+                 'TSpinbox', 'TCombobox', 'WindowAction.TButton', 'Danger.TButton'):
         edge = style.map(role, 'bordercolor')
         style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
         if role == 'TEntry':
