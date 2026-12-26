@@ -1,8 +1,6 @@
-name: Repair existing TransCora 1.0
+name: Build and test TransCora 1.0
 
 on:
-  push:
-    branches: [maintenance/v1.0-restzeit, maintenance/sdr-1.0]
   pull_request:
   workflow_dispatch:
 
@@ -203,62 +201,3 @@ jobs:
             dist/TransCora_1.0_*.tar.gz.sha256
           if-no-files-found: error
           retention-days: 30
-
-  publish:
-    needs: [windows-portable, unix-packages]
-    if: github.ref == 'refs/heads/maintenance/v1.0-restzeit' && github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: TransCora-Release-*
-          path: release-files
-          merge-multiple: true
-      - name: Publish tested TransCora 1.0
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python -c "from transcora import __version__; assert __version__ == '1.0'"
-          current_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/maintenance/v1.0-restzeit" --jq '.object.sha')
-          if [ "$current_head" != "$GITHUB_SHA" ]; then
-            echo 'A newer revision is being tested; skipping this superseded publication.'
-            exit 0
-          fi
-          if gh release view v1.0 >/dev/null 2>&1; then
-            release_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0" --jq '.object.sha')
-            # Only replace the explicitly approved revisions of this release.
-            case "$release_head" in
-              "$GITHUB_SHA"|c3f23155db3c56da8377bc7e4dd7bf9bc1eb35e8) ;;
-              *) echo 'Release v1.0 changed independently; leaving it unchanged.'; exit 1 ;;
-            esac
-            gh release upload v1.0 release-files/* --clobber
-            if [ "$release_head" != "$GITHUB_SHA" ]; then
-              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/v1.0" -f sha="$GITHUB_SHA" -F force=false
-            fi
-            gh release edit v1.0 --title 'TransCora 1.0' --notes-file docs/RELEASE_NOTES_1.0.md --latest=false
-          else
-            gh release create v1.0 release-files/* --target "$GITHUB_SHA" --title 'TransCora 1.0' --notes-file docs/RELEASE_NOTES_1.0.md --latest
-          fi
-
-
-  publish-color-update:
-    needs: [windows-portable, unix-packages]
-    if: github.ref == 'refs/heads/maintenance/sdr-1.0' && github.event_name == 'push' && github.event.head_commit.message == 'Fix SDR color handling and refresh TransCora 1.0 packages'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: TransCora-Release-*
-          path: release-files
-          merge-multiple: true
-      - name: Refresh the authorized existing packages after all tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/publish_color_update.py --root release-files --config .github/color-update.json
