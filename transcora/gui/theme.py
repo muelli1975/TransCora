@@ -59,6 +59,10 @@ def apply_theme(root):
                     bordercolor=BORDER, padding=(9, 5), focusthickness=1, focuscolor=GOLD_LIGHT)
     style.map("TButton", background=[("disabled", SECONDARY_BG), ("active", HOVER_BG)],
               foreground=[("disabled", DISABLED)], bordercolor=[("disabled", BORDER), ("active", BORDER)])
+    # Apply the dialog hover border to neutral buttons in child windows only.
+    dialog_edge = [("disabled", BORDER), ("active", GOLD)]
+    style.map("WindowAction.TButton", bordercolor=dialog_edge, darkcolor=dialog_edge, lightcolor=dialog_edge)
+    root.option_add("*Toplevel*TButton.style", "WindowAction.TButton", "widgetDefault")
     style.configure("Primary.TButton", background=SECONDARY_BG, foreground=GOLD_LIGHT,
                     bordercolor=GOLD, darkcolor=GOLD, lightcolor=GOLD)
     style.map("Primary.TButton", background=[("disabled", SECONDARY_BG), ("active", GOLD_LIGHT)],
@@ -97,7 +101,7 @@ def apply_theme(root):
     style.configure("Bordered.TFrame", background=APP_BG, borderwidth=1, relief="solid",
                     bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER)
     style.configure("Treeview", background=PANEL_BG, fieldbackground=PANEL_BG, foreground=TEXT, rowheight=25)
-    style.map("Treeview", background=[("selected", GOLD_LIGHT)], foreground=[("selected", APP_BG)])
+    style.map("Treeview", bordercolor=[("focus", BORDER)], background=[("selected", GOLD_LIGHT)], foreground=[("selected", APP_BG)])
     style.configure("Treeview.Heading", background=PANEL_BG, foreground=GOLD_LIGHT)
     style.map("Treeview.Heading", background=[("active", HOVER_BG)])
     style.configure("Horizontal.TProgressbar", background=GOLD, troughcolor=BORDER)
@@ -109,4 +113,18 @@ def apply_theme(root):
     root.option_add("*TCombobox*Listbox.foreground", TEXT)
     root.option_add("*TCombobox*Listbox.selectBackground", HOVER_BG)
     root.option_add("*TCombobox*Listbox.selectForeground", TEXT)
+
+    # Colour only the outer edge. Keep the existing padding, hover and disabled states.
+    for role in ('TButton', 'Primary.TButton', 'TMenubutton', 'TEntry',
+                 'TSpinbox', 'TCombobox', 'WindowAction.TButton', 'Danger.TButton'):
+        edge = style.map(role, 'bordercolor')
+        style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
+        if role == 'TEntry':
+            for option in ('lightcolor', 'darkcolor'):
+                bevel = style.map(role, option)
+                style.map(role, **{option: [('focus', '!disabled', style.lookup(role, option)), *bevel]})
+        if role.endswith(('TButton', 'TMenubutton')):
+            # Hide the dotted inner mark without changing the size of the widget.
+            style.map(role, focuscolor=[('focus', '!disabled', '!active',
+                                          style.lookup(role, 'background', ('focus',)))])
     return style
