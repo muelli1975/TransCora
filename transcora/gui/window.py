@@ -30,7 +30,7 @@ from transcora.core.model import Job, LAYOUTS, PROFILES, TARGETS, Options, VIDEO
 from transcora.core.naming import effective_suffix, suffix_choices, reserve_output, filename_layout, fps_suffix, default_disc_title, suffix_label, suffix_value, suffix_player
 from transcora.core.storage import load_list, save_list, write_json, new_run_log, delete_run_logs, load_presets, save_presets, validate_preset_name
 from transcora.core.toolchain import Toolchain
-from transcora.gui.native import install_tk_titlebars
+from transcora.gui.native import bind_dialog_caption, install_tk_titlebars
 from transcora.gui.preview_window import PreviewWindow
 from transcora.gui.theme import checkbox, set_control_state, apply_theme, GOLD_LIGHT, MUTED, TEXT, PANEL_BG, APP_BG, SECONDARY_BG
 
@@ -506,6 +506,7 @@ class Window:
         # Keep the main window usable at its minimum height. Audio controls live
         # in a reusable dialog so their values and state follow the same selection.
         self.audio_dialog = AppWindow(self.root, initially_hidden=True, background=APP_BG)
+        bind_dialog_caption(self.audio_dialog)
         self.audio_dialog.title('Tonoptionen')
         self.audio_dialog.transient(self.root)
         self.audio_dialog.resizable(False, False)
