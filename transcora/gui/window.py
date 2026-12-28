@@ -91,6 +91,7 @@ class Window:
         width = min(width, self.root.winfo_screenwidth() - 40)
         self.root.minsize(width, min(height, 680))
         self.root.geometry(f'{width}x{height}')
+        ui.fit_window(root, width, max(860, height), (width, 680))
         root.after_idle(self.settings_area.layout)
         root.after_idle(self.images.settings_area.layout)
         install_tk_titlebars(root)
