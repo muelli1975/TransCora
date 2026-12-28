@@ -17,17 +17,21 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     assert u.SystemParametersInfoW(48, 0, c.byref(work), 0)
     sx, sy = client.right / w, client.bottom / h0
     px = origin.x + round((x-x0+width/2)*sx)
-    py = origin.y + round(client.bottom*.545)
     assert u.GetForegroundWindow() == h
-    u.SetCursorPos(origin.x+round(client.right*.10), py)
+    # In this pinned Full HD fixture the lower scrollbar arrow sits just
+    # above the output details pane. Only press it in the measured geometry.
+    assert (client.right,client.bottom)==(1290,949)
+    u.SetCursorPos(origin.x+1260,origin.y+599)
     time.sleep(.25)
-    for _ in range(20):
-        u.mouse_event(0x800, 0, 0, -120, 0)
-        time.sleep(.04)
-    time.sleep(.3)
+    for _ in range(13):
+        u.mouse_event(2,0,0,0,0)
+        time.sleep(.065)
+        u.mouse_event(4,0,0,0,0)
+        time.sleep(.06)
+    time.sleep(.35)
     ImageGrab.grab().save(folder/(name+'-scroll.png'))
     # Locate the hovered button by both edges of its gold outline.
-    for j in range(5, 16):
+    for j in range(6, 16):
         cy = origin.y + round(client.bottom*(.38+j*.017))
         u.SetCursorPos(px, cy)
         time.sleep(.14)
