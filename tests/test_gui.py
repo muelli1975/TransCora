@@ -1301,6 +1301,37 @@ class GuiTests(unittest.TestCase):
                 self.root.tk.call('after', 'cancel', callback)
             self.root.destroy()
 
+    def test_audio_focus_does_not_move_visible_button_during_click(self):
+        window = self.window
+        self.root.minsize(860, 550)
+        self.root.geometry('860x633')
+        self.root.update()
+        window.tree.focus_force()
+        self.root.update()
+        area = window.settings_area
+        button = window.format_audio_button
+        offset = button.winfo_rooty() - area.body.winfo_rooty()
+        area.canvas.yview_moveto((offset-10)/area.body.winfo_height())
+        self.root.update()
+        top = area.canvas.winfo_rooty()
+        y = button.winfo_rooty()
+        self.assertGreaterEqual(y, top)
+        self.assertLessEqual(y+button.winfo_height(), top+area.canvas.winfo_height())
+        before = area.canvas.yview()
+        button.focus_force()
+        self.root.update()
+        self.assertEqual(self.root.focus_get(), button)
+        self.assertEqual(button.winfo_rooty(), y)
+        self.assertEqual(area.canvas.yview(), before)
+        # A keyboard target that really is hidden must still scroll into view.
+        area.canvas.yview_moveto(0)
+        window.tree.focus_force()
+        self.root.update()
+        button.focus_force()
+        self.root.update()
+        self.assertLessEqual(button.winfo_rooty()+button.winfo_height(),
+                             top+area.canvas.winfo_height()+1)
+
     def test_file_list_selection_and_option_scope(self):
         self.window.add_paths([Path('/one/A.mp4'), Path('/two/B.mkv')])
         self.window.add_paths([Path('/one/A.mp4')])

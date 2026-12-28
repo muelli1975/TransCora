@@ -1,5 +1,6 @@
 """Verify the audio dialog below the fold on a disposable Full HD desktop."""
 from ui_windows import APP, W, c, u, time, scale, out, run, ImageGrab, json
+import ui_windows
 from ui_review import box
 from unittest.mock import patch
 
@@ -70,10 +71,12 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
 
 if __name__ == '__main__':
     try:
+        ui_windows.out = out / 'audio'
+        ui_windows.out.mkdir(exist_ok=True)
         scale(144)
         with patch('ui_review.check', check_audio):
             rows=[run(144,lang) for lang in ('de','en')]
-        (out/'audio.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
+        (ui_windows.out/'audio.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
         for row in rows:
             print(row.get('review_error',row.get('dialogs')))
             assert len(row.get('dialogs',[]))==2

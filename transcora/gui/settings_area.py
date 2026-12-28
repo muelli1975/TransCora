@@ -31,7 +31,7 @@ class SettingsArea:
         parent.bind('<Configure>', self.schedule, add='+')
         parent.bind('<Map>', self.schedule, add='+')
         parent.winfo_toplevel().bind('<MouseWheel>', self.wheel, add='+')
-        parent.winfo_toplevel().bind('<FocusIn>', self.focus, add='+')
+        parent.winfo_toplevel().bind('<FocusIn>', self.focus_target, add='+')
         self.schedule()
 
     def destroy(self,event):
@@ -113,6 +113,12 @@ class SettingsArea:
         if widget and self.contains(widget) and self.body.winfo_reqheight()>self.canvas.winfo_height():
             self.canvas.yview_scroll(-1 if event.delta>0 else 1, 'units')
             return 'break'
+
+    def focus_target(self, event):
+        # Tk also sends FocusIn to the target's ancestors. Scrolling one of
+        # those frames can move a visible button between press and release.
+        if self.contains(event.widget) and event.widget is self.parent.focus_get():
+            self.focus(event)
 
     def focus(self, event):
         if self.contains(event.widget):
