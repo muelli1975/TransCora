@@ -1,0 +1,76 @@
+"""Verify the audio dialog below the fold on a disposable Full HD desktop."""
+from ui_windows import APP, W, c, u, time, scale, out, run, ImageGrab, json
+from ui_review import box
+from unittest.mock import patch
+
+
+def check_audio(h, result, windows, proc, folder, name, press, app):
+    assert APP == app == 'TransCora' and result['monitor'] == 144
+    probe = result['probe']
+    x0, y0, w, h0 = probe['root']
+    _, label, (x, y, width, height), disabled = next(
+        b for b in probe['buttons'] if 'option' in b[1].lower())
+    assert label in ('Tonoptionen …', 'Audio options …') and not disabled
+    origin, client, work = W.POINT(), W.RECT(), W.RECT()
+    u.ClientToScreen(h, c.byref(origin))
+    u.GetClientRect(h, c.byref(client))
+    assert u.SystemParametersInfoW(48, 0, c.byref(work), 0)
+    sx, sy = client.right / w, client.bottom / h0
+    px = origin.x + round((x-x0+width/2)*sx)
+    py = origin.y + round(client.bottom*.545)
+    assert u.GetForegroundWindow() == h
+    u.SetCursorPos(origin.x+round(client.right*.10), py)
+    time.sleep(.25)
+    for _ in range(20):
+        u.mouse_event(0x800, 0, 0, -120, 0)
+        time.sleep(.04)
+    time.sleep(.3)
+    ImageGrab.grab().save(folder/(name+'-scroll.png'))
+    # Locate the hovered button by both edges of its gold outline.
+    for j in range(5, 16):
+        cy = origin.y + round(client.bottom*(.38+j*.017))
+        u.SetCursorPos(px, cy)
+        time.sleep(.14)
+        im = ImageGrab.grab()
+        start = px-round(width*sx/2)
+        def gold(p):
+            r,g,b = p[:3]
+            return r>110 and r>g+18 and g>b+28 and b<100
+        if all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
+               for left in [start,start+round(width*sx)]):
+            im.save(folder/(name+'-hover.png'))
+            break
+    else:
+        raise AssertionError('No matching button after scrolling')
+    result['dialogs'] = []
+    for i in range(2):
+        assert u.GetForegroundWindow()==h
+        u.mouse_event(2,0,0,0,0)
+        time.sleep(.09)
+        u.mouse_event(4,0,0,0,0)
+        time.sleep(.9)
+        dh, title, _ = next(item for item in windows(proc.pid)
+                            if item[0]!=h and 'option' in item[1].lower())
+        bounds = box(dh)
+        im = ImageGrab.grab()
+        im.save(folder/(name+f'-audio{i}.png'))
+        l,t,r,b = bounds
+        assert work.left<=l<r<=work.right and work.top<=t<b<=work.bottom
+        assert max(im.getpixel(((l+r)//2,t+14))[:3]) < 90
+        assert press(dh,27)
+        time.sleep(.45)
+        assert not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
+        result['dialogs'].append([title,bounds,True])
+
+
+if __name__ == '__main__':
+    try:
+        scale(144)
+        with patch('ui_review.check', check_audio):
+            rows=[run(144,lang) for lang in ('de','en')]
+        (out/'audio.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
+        for row in rows:
+            print(row.get('review_error',row.get('dialogs')))
+            assert len(row.get('dialogs',[]))==2
+    finally:
+        scale(96)
