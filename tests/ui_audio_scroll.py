@@ -31,29 +31,30 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     time.sleep(.35)
     ImageGrab.grab().save(folder/(name+'-scroll.png'))
     # Locate the hovered button by both edges of its gold outline.
-    for j in range(6, 16):
-        cy = origin.y + round(client.bottom*(.38+j*.017))
-        u.SetCursorPos(px, cy)
-        time.sleep(.14)
-        im = ImageGrab.grab()
-        start = px-round(width*sx/2)
-        def gold(p):
-            r,g,b = p[:3]
-            return r>110 and r>g+18 and g>b+28 and b<100
-        if all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
-               for left in [start,start+round(width*sx)]):
-            im.save(folder/(name+'-hover.png'))
-            break
-    else:
-        raise AssertionError('No matching button after scrolling')
+    cy = origin.y + 471
+    u.SetCursorPos(px,cy)
+    time.sleep(.28)
+    im = ImageGrab.grab()
+    im.save(folder/(name+'-hover.png'))
+    start=px-round(width*sx/2)
+    def gold(p):
+        r,g,b=p[:3]
+        return r>110 and r>g+18 and g>b+28 and b<100
+    assert all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
+               for left in [start,start+round(width*sx)])
     result['dialogs'] = []
     for i in range(2):
         assert u.GetForegroundWindow()==h
+        u.SetCursorPos(px,cy)
+        time.sleep(.3)
         u.mouse_event(2,0,0,0,0)
-        time.sleep(.09)
+        time.sleep(.15)
         u.mouse_event(4,0,0,0,0)
-        time.sleep(.9)
-        dh, title, _ = next(item for item in windows(proc.pid)
+        time.sleep(1.25)
+        ImageGrab.grab().save(folder/(name+f'-after{i}.png'))
+        current = windows(proc.pid)
+        print('After click',current)
+        dh, title, _ = next(item for item in current
                             if item[0]!=h and 'option' in item[1].lower())
         bounds = box(dh)
         im = ImageGrab.grab()
