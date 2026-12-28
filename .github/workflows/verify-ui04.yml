@@ -1,0 +1,42 @@
+name: TransCora · Verify exact Windows EXE
+'on':
+  push:
+    branches:
+    - development/1.3
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-test:
+    if: contains(github.event.head_commit.message, '[ui04-review]')
+    runs-on: windows-2022
+    timeout-minutes: 65
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      REVIEW_SHA: f61d3f17c293fa2135ac04a911f4f8443a132f0dc08d236cc4897ef36525e4ca
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - uses: actions/download-artifact@v4
+      with:
+        name: TransCora-1.3-Windows-Test
+        github-token: ${{ github.token }}
+        run-id: 52299562580
+        path: ui-package
+    - run: python -m pip install Pillow
+    - run: python tests/ui_windows.py TransCora 1.3
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: TransCora-1.3-Windows-Review
+        path: ui-results/
+        retention-days: 14
+        if-no-files-found: error
+        compression-level: 0
