@@ -1,4 +1,5 @@
 from __future__ import annotations
+from . import ui_standard as ui
 from ..dialog_buttons import DialogButton, window_button
 from .remaining import RemainingTime
 from .batch_finish import BatchFinish
@@ -41,6 +42,7 @@ STATUS = {"queued": "Wartet", "checking": "Prüfung", "ready": "Bereit", "blocke
 class Window:
     def __init__(self, root: tk.Tk):
         self.root = root
+        ui.install(root, starts=("Primary.TButton",), stops=("Danger.TButton",))
         self.jobs: list[Job] = []
         self.source_geometry = {}
         self.events = queue.Queue()
@@ -83,7 +85,12 @@ class Window:
         extra = max(0, self.settings_area.normal_height()-self.settings_area.canvas.winfo_height())
         screen_limit = max(680,self.root.winfo_screenheight()-80)
         height = min(screen_limit,max(860,self.root.winfo_height()+extra+max(0,180-self.tree.winfo_height())))
-        self.root.geometry(f'860x{height}')
+        # Reserve the complete toolbar and both frame-rate fields at minimum width.
+        toolbar = self.preset_button.master
+        width = max(860, toolbar.winfo_reqwidth() + 26)
+        width = min(width, self.root.winfo_screenwidth() - 40)
+        self.root.minsize(width, min(height, 680))
+        self.root.geometry(f'{width}x{height}')
         root.after_idle(self.settings_area.layout)
         root.after_idle(self.images.settings_area.layout)
         install_tk_titlebars(root)
