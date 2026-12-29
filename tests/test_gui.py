@@ -308,6 +308,7 @@ class GuiTests(unittest.TestCase):
                 # Yield to the same event loop that handles a user's pause click.
                 self.root.after(0, check)
                 self.root.wait_variable(finished)
+                del check  # Release the recursive callback and its BooleanVar on the Tk thread.
                 self.assertTrue(predicate(), (window.status.get(),
                                               [(job.source.name, job.status, job.detail) for job in window.jobs]))
             with patch('transcora.gui.window.execute', side_effect=export):
