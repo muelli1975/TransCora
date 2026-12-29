@@ -1,15 +1,17 @@
 """Shared compact settings and a viewport that preserves the job list and footer."""
 import tkinter as tk
 from tkinter import ttk, font
+from .windows_dpi import pixels
 from .theme import APP_BG, GOLD_LIGHT, MUTED
 
 
 class SettingsArea:
     def __init__(self, parent):
+        self.px = pixels(parent)
         self.frame = ttk.Frame(parent)
         self.frame.grid(row=4, column=0, sticky='ew', pady=(0, 8))
         self.frame.columnconfigure(0, weight=1)
-        self.canvas = tk.Canvas(self.frame, height=240, width=1, background=APP_BG,
+        self.canvas = tk.Canvas(self.frame, height=self.px(240), width=1, background=APP_BG,
                                 highlightthickness=0, borderwidth=0)
         self.canvas.grid(row=0, column=0, sticky='ew')
         self.scroll = ttk.Scrollbar(self.frame, command=self.canvas.yview)
@@ -22,7 +24,7 @@ class SettingsArea:
         self.body.bind('<Configure>', self.content_changed)
         self.parent = parent
         self.advanced = None
-        parent.rowconfigure(2, minsize=140)
+        parent.rowconfigure(2, minsize=self.px(140))
         self.pending = False
         self.closed = False
         self.callback = None
@@ -72,7 +74,7 @@ class SettingsArea:
             other += widget.winfo_reqheight()+sum(int(v) for v in pad)*(2 if len(pad)==1 else 1)
         # Fit the ordinary settings; expanding advanced options keeps the list
         # and footer in place and uses this same viewport.
-        height = max(90, min(self.normal_height(), self.parent.winfo_height()-other-140-8))
+        height = max(self.px(90), min(self.normal_height(), self.parent.winfo_height()-other-self.px(140)-8))
         if abs(self.canvas.winfo_reqheight()-height)>1:
             self.canvas.configure(height=height)
         self.canvas.grid()

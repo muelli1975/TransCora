@@ -136,6 +136,17 @@ def _ui04_probe(root):
             elif isinstance(widget, ttk.Button) and len(str(widget.cget('text'))) == 1:
                 role = widget.cget('style') or 'TButton'
                 palette['visible'].append(['symbol', str(widget.cget('text')), style.layout(role)[0][0]])
+        # Measure the actual settings viewport and arrow in this DPI mode.
+        for bar in walk(root):
+            if not isinstance(bar, ttk.Scrollbar):
+                continue
+            if not any(isinstance(c, tk.Canvas) for c in bar.master.winfo_children()):
+                continue
+            x, y, w, h = rect(bar)
+            arrow = [i for i in range(h) if 'downarrow' in bar.identify(w//2, i)]
+            if arrow:
+                data['settings_scroll'] = [x+w//2, y+arrow[len(arrow)//2], y, y+h]
+                break
         data['complete']=True
         record()
     def sample():

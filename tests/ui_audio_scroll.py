@@ -19,10 +19,11 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     sx, sy = client.right / w, client.bottom / h0
     px = origin.x + round((x-x0+width/2)*sx)
     assert u.GetForegroundWindow() == h
-    # In this pinned Full HD fixture the lower scrollbar arrow sits just
-    # above the output details pane. Only press it in the measured geometry.
-    assert (client.right,client.bottom)==(1290,949)
-    u.SetCursorPos(origin.x+1260,origin.y+599)
+    assert result['window'] == probe['dpi'] == 144
+    assert (client.right, client.bottom) == (w, h0)
+    ax, ay, top, bottom = probe['settings_scroll']
+    assert x0 < ax < x0+w and y0 <= top < ay < bottom <= y0+h0
+    u.SetCursorPos(origin.x + ax-x0, origin.y + ay-y0)
     time.sleep(.25)
     for _ in range(13):
         u.mouse_event(2,0,0,0,0)
@@ -39,7 +40,7 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     # The header and table affect the visible slice of the scrolling pane.
     # Search by hover only. Never click until both measured edges match.
     step = max(1, round(height*sy/3))
-    for offset in range(545, 450, -step):
+    for offset in range(bottom-y0-step, top-y0, -step):
         cy = origin.y + offset
         u.SetCursorPos(px,cy)
         time.sleep(.28)

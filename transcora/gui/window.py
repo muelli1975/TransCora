@@ -1,5 +1,5 @@
 from __future__ import annotations
-from . import ui_standard as ui
+from . import ui_standard as ui, windows_dpi
 from ..dialog_buttons import DialogButton, window_button
 from .remaining import RemainingTime
 from .batch_finish import BatchFinish
@@ -42,6 +42,7 @@ STATUS = {"queued": "Wartet", "checking": "Prüfung", "ready": "Bereit", "blocke
 class Window:
     def __init__(self, root: tk.Tk):
         self.root = root
+        self.px = px = windows_dpi.pixels(root)
         ui.install(root, compact=True, starts=("Primary.TButton",), stops=("Danger.TButton",))
         self.jobs: list[Job] = []
         self.source_geometry = {}
@@ -83,15 +84,15 @@ class Window:
         # The initial size should fit ordinary settings plus a useful file list.
         # On shorter screens the bounded settings viewport remains scrollable.
         extra = max(0, self.settings_area.normal_height()-self.settings_area.canvas.winfo_height())
-        screen_limit = max(680,self.root.winfo_screenheight()-80)
-        height = min(screen_limit,max(860,self.root.winfo_height()+extra+max(0,180-self.tree.winfo_height())))
+        screen_limit = max(px(680), self.root.winfo_screenheight()-px(80))
+        height = min(screen_limit,max(px(860), self.root.winfo_height()+extra+max(0, px(180)-self.tree.winfo_height())))
         # Reserve the complete toolbar and both frame-rate fields at minimum width.
         toolbar = self.preset_button.master
-        width = max(860, toolbar.winfo_reqwidth() + 26)
-        width = min(width, self.root.winfo_screenwidth() - 40)
-        self.root.minsize(width, min(height, 680))
+        width = max(px(860), toolbar.winfo_reqwidth() + px(26))
+        width = min(width, self.root.winfo_screenwidth() - px(40))
+        self.root.minsize(width, min(height, px(680)))
         self.root.geometry(f'{width}x{height}')
-        ui.fit_window(root, width, max(860, height), (width, 680))
+        ui.fit_window(root, width, max(px(860), height), (width, px(680)))
         root.after_idle(self.settings_area.layout)
         root.after_idle(self.images.settings_area.layout)
         install_tk_titlebars(root)
@@ -169,8 +170,8 @@ class Window:
 
     def _style(self):
         self.root.title(f"TransCora – {__version__}")
-        self.root.geometry("860x760")
-        self.root.minsize(780, 680)
+        self.root.geometry(f"{self.px(860)}x{self.px(760)}")
+        self.root.minsize(self.px(780), self.px(680))
         try:
             icon = app_root() / "assets" / "transcora.ico"
             system = self.root.tk.call("tk", "windowingsystem")
@@ -185,6 +186,7 @@ class Window:
         except tk.TclError:
             pass
         apply_theme(self.root)
+        windows_dpi.scale_controls(self.root)
 
     def button(self, parent, text, command, **kwargs):
         button = window_button(parent, text=text, command=command, **kwargs)
@@ -224,14 +226,15 @@ class Window:
         self.tree = ttk.Treeview(holder, columns=("file", "layout", "fps", "duration", "target", "status", "processing"), show="headings", height=6, selectmode="extended")
         from tkinter import font
         table_font = font.Font(font=ttk.Style().lookup('Treeview', 'font'))
-        source_width = max(100, *(table_font.measure(label)+16 for label in
+        px = self.px
+        source_width = max(px(100), *(table_font.measure(label)+px(16) for label in
                                  ('Frame sequential', 'Zeilenverschachtelt', 'Row interleaved', 'MVC / Blu-ray 3D')))
-        file_width = max(120, 290-source_width)
-        for key, label, width in (("file", "Datei", file_width), ("layout", "Quelle", source_width), ("fps", "fps", 55),
-                                  ("duration", "Dauer", 70), ("target", "Ziel", 185), ("status", "Status", 80),
-                                  ("processing", "Bearbeitungszeit", 126)):
+        file_width = max(px(120), px(290)-source_width)
+        for key, label, width in (("file", "Datei", file_width), ("layout", "Quelle", source_width), ("fps", "fps", px(55)),
+                                  ("duration", "Dauer", px(70)), ("target", "Ziel", px(185)), ("status", "Status", px(80)),
+                                  ("processing", "Bearbeitungszeit", px(126))):
             self.tree.heading(key, text=label)
-            self.tree.column(key, width=width, minwidth=120 if key == "file" else width, stretch=key == "file")
+            self.tree.column(key, width=width, minwidth=px(120) if key == "file" else width, stretch=key == "file")
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(holder, orient="vertical", command=self.tree.yview)
         scrollbar.grid(row=0, column=1, sticky="ns")
@@ -536,7 +539,7 @@ class Window:
         self.controls.append((audio_selection, 'normal'))
         self.combos['audio_selection'] = audio_selection
         self.audio_note = TextVar(self.localizer, )
-        ttk.Label(audio_fields, textvariable=self.audio_note, foreground=MUTED, wraplength=360).grid(
+        ttk.Label(audio_fields, textvariable=self.audio_note, foreground=MUTED, wraplength=self.px(360)).grid(
             row=1, column=1, columnspan=2, sticky='w', pady=3)
         ttk.Label(audio_fields, text='Einstellungen werden sofort übernommen.', foreground=MUTED).grid(
             row=2, column=0, columnspan=2, sticky='w', pady=(12, 0))
@@ -546,7 +549,7 @@ class Window:
         progress_info = ttk.Frame(outer)
         progress_info.grid(row=10, column=0, sticky="ew", pady=(6, 3))
         progress_info.columnconfigure(0, weight=1)
-        self.status_label = ttk.Label(progress_info, textvariable=self.status, wraplength=800)
+        self.status_label = ttk.Label(progress_info, textvariable=self.status, wraplength=px(800))
         self.status_label.grid(row=0, column=0, sticky="w")
         self.elapsed = TextVar(self.localizer, value="")
         self.elapsed_time = TextVar(self.localizer, value="")
@@ -639,7 +642,7 @@ class Window:
         name = tk.StringVar()
         entry = ttk.Entry(frame, textvariable=name, width=40)
         entry.pack(fill='x', pady=8)
-        note = ttk.Label(frame, text='Ein vorhandener Name ersetzt die gespeicherte Voreinstellung.', wraplength=330)
+        note = ttk.Label(frame, text='Ein vorhandener Name ersetzt die gespeicherte Voreinstellung.', wraplength=self.px(330))
         note.pack(anchor='w')
         def save(event=None):
             try:

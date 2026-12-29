@@ -61,7 +61,9 @@ class ImagePanel:
         holder = ttk.Frame(box); holder.grid(row=2, column=0, sticky='nsew'); holder.rowconfigure(0, weight=1); holder.columnconfigure(0, weight=1)
         self.tree = ttk.Treeview(holder, columns=('file', 'task', 'target', 'status', 'processing'), show='headings', height=8, selectmode='extended')
         for key, title, width in [('file', 'Datei', 260), ('task', 'Aufgabe', 155), ('target', 'Ziel', 185), ('status', 'Status', 80), ('processing', 'Bearbeitungszeit', 126)]:
-            self.tree.heading(key, text=title); self.tree.column(key, width=width, stretch=key == 'file', minwidth=120 if key == 'file' else width)
+            self.tree.heading(key, text=title)
+            self.tree.column(key, width=owner.px(width), stretch=key == 'file',
+                             minwidth=owner.px(120 if key == 'file' else width))
         self.tree.grid(row=0, column=0, sticky='nsew'); scroll = ttk.Scrollbar(holder, command=self.tree.yview)
         scroll.grid(row=0, column=1, sticky='ns'); self.tree.configure(yscrollcommand=scroll.set)
         self.tree.bind('<<TreeviewSelect>>', self.selection_changed)

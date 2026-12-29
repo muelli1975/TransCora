@@ -20,7 +20,10 @@ def main():
             report = {'ok': False, 'error': str(error)}
         Path(sys.argv[2]).write_text(json.dumps(report, indent=2), encoding='utf-8')
         raise SystemExit(0 if report['ok'] else 1)
+    from transcora.gui import windows_dpi
+    windows_dpi.enable_dpi()
     root = tk.Tk()
+    windows_dpi.sync_dpi(root)
     # Measure mapped controls while the client is still transparent.
     if sys.platform.startswith("linux"):
         root.withdraw()
