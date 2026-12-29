@@ -37,6 +37,12 @@ def set_control_state(widget, state):
 
 def apply_theme(root):
     ctk.set_appearance_mode('dark')
+    if root.tk.call('tk', 'windowingsystem') == 'x11':
+        # Match the compact checkboxes and keep ordinary settings visible at 860 px.
+        from tkinter import font
+        if 'Liberation Sans' in font.families(root):
+            for name in ('TkDefaultFont', 'TkTextFont', 'TkMenuFont', 'TkHeadingFont'):
+                font.nametofont(name, root=root).configure(family='Liberation Sans')
     root.configure(background=APP_BG)
     style = ttk.Style(root)
     style.theme_use("clam")

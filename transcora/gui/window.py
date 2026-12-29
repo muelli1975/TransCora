@@ -105,9 +105,9 @@ class Window:
         brand = ttk.Frame(header)
         brand.pack(side="left")
         ttk.Label(brand, text="TransCora", foreground=GOLD_LIGHT,
-                  font=ui.heading_font(self.root)).pack(anchor="w")
+                  borderwidth=0, padding=0, font=ui.heading_font(self.root)).pack(anchor="w")
         ttk.Label(brand, text=description, foreground=MUTED,
-                  font=ui.heading_font(self.root, subtitle=True)).pack(anchor="w")
+                  borderwidth=0, padding=0, font=ui.heading_font(self.root, subtitle=True)).pack(anchor="w")
 
     def add_language_control(self, parent):
         combo = ttk.Combobox(parent, textvariable=self.language_var,
@@ -168,7 +168,7 @@ class Window:
             pass
 
     def _style(self):
-        self.root.title(f"TransCora {__version__}")
+        self.root.title(f"TransCora – {__version__}")
         self.root.geometry("860x760")
         self.root.minsize(780, 680)
         try:
