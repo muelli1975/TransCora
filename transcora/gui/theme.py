@@ -1,5 +1,6 @@
 """Stereo tools' shared Nachtgold palette and ttk widget states."""
 from tkinter import ttk
+from . import ui_standard
 import customtkinter as ctk
 import sys
 
@@ -113,8 +114,7 @@ def apply_theme(root):
     style.configure("Horizontal.TProgressbar", background=GOLD, troughcolor=BORDER)
     style.configure("Horizontal.TScale", background=SECONDARY_BG, troughcolor=BORDER)
     style.map("Horizontal.TScale", background=[("disabled", DISABLED), ("active", GOLD_LIGHT), ("!disabled", GOLD_LIGHT)])
-    style.configure("TScrollbar", background=BORDER, troughcolor=SECONDARY_BG, arrowcolor=MUTED)
-    style.map("TScrollbar", background=[("active", HOVER_BG)])
+    ui_standard.control_colors(style)
     root.option_add("*TCombobox*Listbox.background", SECONDARY_BG)
     root.option_add("*TCombobox*Listbox.foreground", TEXT)
     root.option_add("*TCombobox*Listbox.selectBackground", HOVER_BG)
