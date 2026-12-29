@@ -32,17 +32,25 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     time.sleep(.35)
     ImageGrab.grab().save(folder/(name+'-scroll.png'))
     # Locate the hovered button by both edges of its gold outline.
-    cy = origin.y + 471
-    u.SetCursorPos(px,cy)
-    time.sleep(.28)
-    im = ImageGrab.grab()
-    im.save(folder/(name+'-hover.png'))
     start=px-round(width*sx/2)
     def gold(p):
         r,g,b=p[:3]
         return r>110 and r>g+18 and g>b+28 and b<100
-    assert all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
-               for left in [start,start+round(width*sx)])
+    # The header and table affect the visible slice of the scrolling pane.
+    # Search by hover only. Never click until both measured edges match.
+    step = max(1, round(height*sy/3))
+    for offset in range(545, 450, -step):
+        cy = origin.y + offset
+        u.SetCursorPos(px,cy)
+        time.sleep(.28)
+        im = ImageGrab.grab()
+        if all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
+               for left in [start,start+round(width*sx)]):
+            break
+    else:
+        raise AssertionError(f'No hover outline for {label} after scrolling')
+    im.save(folder/(name+'-hover.png'))
+    result['audio_click'] = [px, cy]
     result['dialogs'] = []
     for i in range(2):
         assert u.GetForegroundWindow()==h
