@@ -42,7 +42,7 @@ STATUS = {"queued": "Wartet", "checking": "Prüfung", "ready": "Bereit", "blocke
 class Window:
     def __init__(self, root: tk.Tk):
         self.root = root
-        ui.install(root, starts=("Primary.TButton",), stops=("Danger.TButton",))
+        ui.install(root, compact=True, starts=("Primary.TButton",), stops=("Danger.TButton",))
         self.jobs: list[Job] = []
         self.source_geometry = {}
         self.events = queue.Queue()
@@ -97,6 +97,17 @@ class Window:
         install_tk_titlebars(root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
+
+    def build_header(self, parent, description):
+        header = ttk.Frame(parent)
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 4))
+        self.add_language_control(header)
+        brand = ttk.Frame(header)
+        brand.pack(side="left")
+        ttk.Label(brand, text="TransCora", foreground=GOLD_LIGHT,
+                  font=ui.heading_font(self.root)).pack(anchor="w")
+        ttk.Label(brand, text=description, foreground=MUTED,
+                  font=ui.heading_font(self.root, subtitle=True)).pack(anchor="w")
 
     def add_language_control(self, parent):
         combo = ttk.Combobox(parent, textvariable=self.language_var,
@@ -160,7 +171,6 @@ class Window:
         self.root.title(f"TransCora {__version__}")
         self.root.geometry("860x760")
         self.root.minsize(780, 680)
-        self.root.option_add("*Font", ("Segoe UI", 9))
         try:
             icon = app_root() / "assets" / "transcora.ico"
             system = self.root.tk.call("tk", "windowingsystem")
@@ -193,13 +203,9 @@ class Window:
         outer.pack(fill="both", expand=True)
         outer.columnconfigure(0, weight=1)
         outer.rowconfigure(2, weight=1)
-        header = ttk.Frame(outer)
-        header.grid(row=0, column=0, sticky="ew", pady=(0, 4))
-        ttk.Label(header, text="TransCora", foreground=GOLD_LIGHT, font=("Segoe UI", 15)).pack(side="left")
         self.language_var = tk.StringVar(value=LANGUAGES[self.language])
         self.language_controls = []
-        self.add_language_control(header)
-        ttk.Label(header, text="Lokale 3D-Video-Konvertierung", foreground=MUTED).pack(side="right", padx=12)
+        self.build_header(outer, "Lokale 3D-Video-Konvertierung")
         toolbar = ttk.Frame(outer)
         toolbar.grid(row=1, column=0, sticky="ew", pady=(0, 4))
         for text, callback in (("Dateien hinzufügen", self.add_files), ("Ordner hinzufügen", self.add_folder),

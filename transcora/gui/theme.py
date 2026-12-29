@@ -23,7 +23,7 @@ def checkbox(parent, text, variable, command=None):
                            bg_color=APP_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
                            border_color=BORDER, checkmark_color=TEXT, text_color=TEXT,
                            text_color_disabled=DISABLED, corner_radius=4,
-                           font=('Segoe UI' if sys.platform == 'win32' else 'Helvetica', 13))
+                           font=('Segoe UI' if sys.platform == 'win32' else 'Helvetica', 12))
 
 
 def set_control_state(widget, state):
