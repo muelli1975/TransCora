@@ -1,0 +1,179 @@
+name: TransCora 1.3 P0 · Apple Silicon
+'on':
+  push:
+    branches:
+    - development/1.3
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[p0-apple]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: macos-26
+          label: macOS_AppleSilicon
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    env:
+      SOURCE_COMMIT: 2193781bec171fc03d7e282e30a4caf6aec9b076
+      APP: TransCora
+      VER: '1.3'
+      TARGET: ${{ matrix.label }}
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        ref: 2193781bec171fc03d7e282e30a4caf6aec9b076
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - name: Confirm exact source and native architecture
+      run: |
+        test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+        test "$(uname -m)" = arm64
+    - name: Install build dependencies
+      run: python -m pip install -r requirements-build.txt
+    - name: Install macOS video tools
+      if: matrix.label == 'macOS_AppleSilicon'
+      run: brew install ffmpeg@7
+    - name: Prepare image tools
+      run: |
+        python scripts/build_cielab.py
+        python scripts/prepare_exiftool.py
+    - name: Build application package
+      run: python scripts/build_windows.py
+    - name: Verify archive and unpack into a fresh path
+      shell: bash
+      run: |-
+        set -euo pipefail
+        ext=tar.gz
+        if [[ "$RUNNER_OS" == macOS && "$APP" != TransCora ]]; then ext=zip; fi
+        file="${APP}_${VER}_$TARGET.$ext"
+        unique="${APP}_${VER}_${TARGET}_regular_${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}_${SOURCE_COMMIT:0:12}.$ext"
+        mv "dist/$file" "dist/$unique"
+        file="$unique"
+        (cd dist && shasum -a 256 "$file" | tee SHA256SUMS.txt && shasum -a 256 -c SHA256SUMS.txt && wc -c "$file")
+        folder="$RUNNER_TEMP/QA test"
+        mkdir -p "$folder"
+        if [[ $ext == zip ]]; then ditto -x -k "dist/$file" "$folder"; else tar -xzf "dist/$file" -C "$folder"; fi
+        root="$folder/$APP"
+        exe="$root/Start.sh"
+        if [[ $RUNNER_OS == macOS ]]; then
+          codesign --verify --strict "$root/$APP.app"
+          exe="$root/$APP.app/Contents/MacOS/$APP"
+        elif [[ ! -x "$exe" ]]; then exe="$root/$APP"; fi
+        test -x "$exe"
+        echo "ROOT_DIR=$root" >> "$GITHUB_ENV"
+        echo "EXE=$exe" >> "$GITHUB_ENV"
+        echo "FILE=$file" >> "$GITHUB_ENV"
+        mkdir -p evidence
+        echo "$SOURCE_COMMIT $TARGET $(uname -m)" | tee evidence/source.txt
+    - name: Record archive and executable identity
+      shell: bash
+      run: |
+        python - <<'PY'
+        import hashlib, os, json
+        from pathlib import Path
+        def digest(p):
+            with p.open('rb') as f:
+                return hashlib.file_digest(f, 'sha256').hexdigest()
+        env = os.environ
+        root = Path(env['ROOT_DIR'])
+        archive = Path('dist') / env['FILE']
+        executable = Path(env['EXE'])
+        if executable.name == 'Start.sh':
+            executable = root / 'TransCora'
+        record = dict(app=env['APP'], version=env['VER'], platform=env['TARGET'], mode='regular',
+                      repository=env['GITHUB_REPOSITORY'], commit=env['SOURCE_COMMIT'],
+                      run=env['GITHUB_RUN_ID'], attempt=env['GITHUB_RUN_ATTEMPT'],
+                      archive=archive.name, archive_sha256=digest(archive),
+                      executable=str(executable.relative_to(root)), exe_sha256=digest(executable))
+        print('BUILD_IDENTITY',json.dumps(record))
+        Path('evidence/build.json').write_text(json.dumps(record,indent=2))
+        PY
+    - uses: actions/upload-artifact@v4
+      with:
+        name: TransCora-1.3-${{ matrix.label }}-Test-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          dist/${{ env.FILE }}
+          dist/SHA256SUMS.txt
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        repository: muelli1975/StereoFine
+        ref: d49262489005ed775356e7cefd5d60aee067b251
+        path: qa-tools
+        sparse-checkout: .github/actions/release-desktop
+    - name: Check first visible window and restart from the archive
+      shell: bash
+      run: |-
+        set -euo pipefail
+        python -m venv "$RUNNER_TEMP/desktop"
+        source "$RUNNER_TEMP/desktop/bin/activate"
+        driver="$PWD/qa-tools/.github/actions/release-desktop/unix.py"
+        if [[ $RUNNER_OS == Linux ]]; then
+          python -m pip install -q Pillow numpy psutil python-xlib
+          Xvfb :92 -screen 0 1920x1080x24 -nolisten tcp &
+          export DISPLAY=:92
+          sleep 1
+          openbox > "$RUNNER_TEMP/wm.log" 2>&1 &
+          sleep 1
+        else
+          python -m pip install -q Pillow numpy psutil pyobjc-framework-Quartz
+        fi
+        failed=0
+        for launch in first restart; do
+          python "$driver" "$EXE" "evidence/$launch" || failed=1
+          tail -n 25 "evidence/$launch/launch.log" || true
+          sleep 1
+        done
+        exit "$failed"
+    - name: Exercise packaged controls and application functions
+      shell: bash
+      run: |-
+        set -euo pipefail
+        gui=(env)
+        if [[ $RUNNER_OS == Linux ]]; then gui=(xvfb-run -a -s "-screen 0 1920x1080x24"); fi
+        "${gui[@]}" "$EXE" --self-test "$PWD/evidence/smoke.json" || { cat evidence/smoke.json; exit 1; }
+        if [[ $RUNNER_OS == macOS ]]; then "$ROOT_DIR/TransCora" --self-test "$PWD/evidence/cli.json"; fi
+        python scripts/probe_1_1_heif.py --ffmpeg "$(command -v ffmpeg)" --reader "$ROOT_DIR/tools/heif/TransCora-HEIF" --application "$ROOT_DIR/TransCora" --folder work/heif-package-test --report work/heif-package-test/report.json
+        python scripts/check_dual_package.py --application "$ROOT_DIR/TransCora"
+      if: always() && env.EXE != ''
+      timeout-minutes: 10
+    - name: Bind results to the tested bytes
+      if: always() && env.EXE != ''
+      env:
+        RESULT: ${{ job.status }}
+      shell: bash
+      run: |
+        python - <<'PY'
+        import hashlib, os, json
+        from pathlib import Path
+        path = Path('evidence/build.json')
+        record = json.loads(path.read_text())
+        for base,name in ((Path('dist'),'archive'),(Path(os.environ['ROOT_DIR']),'executable')):
+            with (base/record[name]).open('rb') as f:
+                if hashlib.file_digest(f, 'sha256').hexdigest()!=record['archive_sha256' if name=='archive' else 'exe_sha256']:
+                    raise ValueError('Package changed during check')
+        record['status']=os.environ['RESULT']
+        path.write_text(json.dumps(record,indent=2))
+        print('PACKAGE_RESULT',json.dumps(record))
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as summary:
+            print('### Package check',record['platform'],record['status'],file=summary)
+            print('```json',json.dumps(record,indent=2),'```',sep='\n',file=summary)
+        PY
+    - uses: actions/upload-artifact@v4
+      with:
+        name: TransCora-${{ matrix.label }}-Checks
+        path: evidence/
+        if-no-files-found: error
+        retention-days: 1
+        compression-level: 0
+      if: always() && env.EXE != ''
