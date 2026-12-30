@@ -12,7 +12,8 @@ import psutil
 import win32clipboard
 import win32com.client
 from PIL import ImageChops, ImageGrab
-from ui_windows import exe, sha, windows, scale, u, out
+from ui_windows import exe, sha, windows, scale, u, out, archive, APP, VERSION
+from ui_evidence import checked, digest
 from ui_ready import sample
 
 
@@ -169,10 +170,22 @@ def exercise(h, proc, row, name):
     switch(0, 'filled-videos')
     switch(1, 'filled-images')
     switch(0, 'return-videos')
-    if row['dpi'] == 96:
+    if row['dpi'] == 144:
+        # The audio button is below the fold. Use the same measured scroll
+        # and outline check as the instrumented build, without changing the app.
+        from ui_audio_scroll import check_audio
+        from ui_windows import press
+        result = dict(monitor=144, window=144,
+                      probe=dict(root=[0,0,1290,956], dpi=144,
+                                 buttons=[['','Tonoptionen …',[875,628,152,45],False]],
+                                 settings_scroll=[1266,644,425,656]))
+        check_audio(h,result,windows,proc,out,name,press,APP)
+        assert len(result['dialogs']) == 2
+        times.update(result['audio_elapsed'])
+    else:
         for i in range(2):
             require_focus()
-            start = click(*point(640, 516))
+            start = click(*point(640, 516 if row['dpi']==96 else 458))
             dh = wait_for(lambda: next((w[0] for w in windows(proc.pid)
                           if w[0] != h and 'option' in w[1].lower() and u.GetForegroundWindow() == w[0]), None))
             times['audio'+str(i)] = round(time.monotonic()-start, 3)
@@ -184,7 +197,7 @@ def exercise(h, proc, row, name):
 
 def run(dpi, name):
     scale(dpi)
-    row = dict(dpi=dpi, exe=sha)
+    row = dict(dpi=dpi, exe=sha, build=build)
     (exe.parent/'settings.json').write_text('{"language":"de"}', encoding='utf-8')
     proc = None
     try:
@@ -195,6 +208,17 @@ def run(dpi, name):
         row['settled'] = sample(h, start)
         print('EXPLORER', row, flush=True)
         exercise(h, proc, row, name)
+        for state in (row['first'],row['settled']):
+            if not all(state[key] for key in ('foreground','focus','active','enabled','responded')):
+                raise ValueError(f'Background or unresponsive start: {state}')
+            if state['delay'] > .35:
+                raise ValueError('Blocked UI thread')
+        if row['visible'] > 3.5:
+            raise ValueError('Slow Explorer launch')
+        if len(row['input'])!=18 or max(row['input'].values()) > .75:
+            raise ValueError('Missing or slow input response')
+        if checked(archive,APP,VERSION,digest(exe))!=build:
+            raise ValueError('Package changed during Explorer test')
     except Exception:
         row['error'] = traceback.format_exc()
         print(row['error'], flush=True)
@@ -216,6 +240,9 @@ def run(dpi, name):
 
 
 if __name__ == '__main__':
+    build = checked(archive,APP,VERSION,digest(exe))
+    if build['mode']!='regular' or sys.argv[4:]!=['96','120','144']:
+        raise SystemExit('Regular package and all three scales required')
     try:
         results = [run(int(d), sys.argv[3]+'-'+d) for d in sys.argv[4:]]
     finally:

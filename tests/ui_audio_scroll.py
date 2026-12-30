@@ -53,14 +53,24 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     im.save(folder/(name+'-hover.png'))
     result['audio_click'] = [px, cy]
     result['dialogs'] = []
+    result['audio_elapsed'] = {}
     for i in range(2):
         assert u.GetForegroundWindow()==h
         u.SetCursorPos(px,cy)
         time.sleep(.3)
+        started = time.monotonic()
         u.mouse_event(2,0,0,0,0)
         time.sleep(.15)
         u.mouse_event(4,0,0,0,0)
-        time.sleep(1.25)
+        while time.monotonic() - started < 2:
+            if any(hw!=h and 'option' in title.lower() and u.GetForegroundWindow()==hw
+                   for hw,title,_ in windows(proc.pid)):
+                break
+            time.sleep(.025)
+        else:
+            raise AssertionError('Audio dialog did not open in the foreground')
+        result['audio_elapsed']['audio'+str(i)] = round(time.monotonic()-started,3)
+        time.sleep(.4)
         ImageGrab.grab().save(folder/(name+f'-after{i}.png'))
         current = windows(proc.pid)
         print('After click',current)

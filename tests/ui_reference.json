@@ -1,0 +1,16 @@
+{
+  "app": "TransCora",
+  "run": 52826913319,
+  "exe_sha256": "0cfe243aa560effcac40f0441dec7c49eba1498507a572ef6127a8b62eafe281",
+  "archive_sha256": "3c4859aac98dbb7f922852c3c9029ca50de50ccbc2a874c28266b6c9995895cb",
+  "seconds": [
+    1,
+    0.937,
+    1.172,
+    1.046,
+    1.203,
+    1.11
+  ],
+  "mode": "probe",
+  "workflow_commit": "973ce62cce067a875be296799b8da39ca82bbe5c"
+}
