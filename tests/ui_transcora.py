@@ -1,0 +1,216 @@
+"""Black-box Explorer and input checks on an isolated Windows desktop."""
+from pathlib import Path
+import json
+import subprocess
+import sys
+import time
+import traceback
+import ctypes as c
+from ctypes import wintypes as W
+
+import psutil
+import win32clipboard
+import win32com.client
+from PIL import ImageChops, ImageGrab
+from ui_windows import exe, sha, windows, scale, u, out
+from ui_ready import sample
+
+
+def wait_for(get, seconds=12):
+    until = time.monotonic() + seconds
+    while time.monotonic() < until:
+        result = get()
+        if result:
+            return result
+        time.sleep(.025)
+    raise TimeoutError(get.__name__)
+
+
+def key(code, ctrl=False):
+    if ctrl:
+        u.keybd_event(17, 0, 0, 0)
+    u.keybd_event(code, 0, 0, 0)
+    time.sleep(.035)
+    u.keybd_event(code, 0, 2, 0)
+    if ctrl:
+        u.keybd_event(17, 0, 2, 0)
+
+
+def explorer_launch():
+    shell = win32com.client.Dispatch("Shell.Application")
+    subprocess.Popen(['explorer.exe', '/select,', str(exe)])
+
+    def selected():
+        for window in shell.Windows():
+            try:
+                if Path(window.Document.Folder.Self.Path) == exe.parent:
+                    item = window.Document.Folder.ParseName(exe.name)
+                    window.Document.SelectItem(item, 29)
+                    if Path(window.Document.SelectedItems().Item(0).Path) == exe:
+                        return int(window.HWND)
+            except Exception:
+                continue
+
+    parent = wait_for(selected)
+    if parent != u.GetForegroundWindow():
+        u.SetForegroundWindow(parent)
+    wait_for(lambda: parent == u.GetForegroundWindow())
+    time.sleep(.35)
+    start = time.monotonic()
+    key(13)
+    def launched():
+        for p in psutil.process_iter(['name']):
+            if p.info['name'] == exe.name and Path(p.exe()) == exe:
+                return p
+    return wait_for(launched), start
+
+
+def click(x, y):
+    u.SetCursorPos(x, y)
+    time.sleep(.12)
+    start = time.monotonic()
+    u.mouse_event(2, 0, 0, 0, 0)
+    time.sleep(.045)
+    u.mouse_event(4, 0, 0, 0, 0)
+    return start
+
+
+def exercise(h, proc, row, name):
+    """Measure until pixels in the relevant area change, with no synthetic focus."""
+    pt, rect = W.POINT(), W.RECT()
+    u.ClientToScreen(h, c.byref(pt))
+    u.GetClientRect(h, c.byref(rect))
+    s = u.GetDpiForWindow(h) / 96
+    assert row['dpi'] == round(s*96)
+    def point(x, y):
+        return pt.x+round(x*s), pt.y+round(y*s)
+    def grab():
+        return ImageGrab.grab(bbox=(pt.x, pt.y, pt.x+rect.right, pt.y+rect.bottom))
+    def shot(label):
+        grab().save(out / f'{name}-{label}.png')
+    def require_focus():
+        assert u.GetForegroundWindow() == h, windows(proc.pid)
+    def measured(label, action, region):
+        require_focus()
+        bbox = tuple(round(v*s) for v in region)
+        before = grab().crop(bbox)
+        start = action()
+        def changed():
+            return ImageChops.difference(before, grab().crop(bbox)).getbbox()
+        wait_for(changed, 7)
+        times[label] = round(time.monotonic()-start, 3)
+        time.sleep(.38)
+        require_focus()
+        print('INPUT', name, label, times[label], flush=True)
+
+    def switch(tab, label):
+        measured(label, lambda: click(*point(120 if tab else 50, 16)), (12, 45, 815, 300))
+    def load(tab):
+        path = (out / f'{name}-{tab}.json').resolve()
+        kind = 'png' if tab else 'mp4'
+        data = dict(schema_version=1, kind='transcora-images' if tab else 'video',
+                    jobs=[{'source': str(path.with_name(f'test_{i:03}.{kind}'))} for i in range(40)])
+        path.write_text(json.dumps(data), encoding='utf-8')
+        require_focus()
+        click(*point(400, 96))
+        def dialog():
+            return next((w[0] for w in windows(proc.pid)
+                         if w[0] != h and u.GetForegroundWindow() == w[0]), None)
+        dlg = wait_for(dialog)
+        time.sleep(.7)
+        win32clipboard.OpenClipboard()
+        try:
+            win32clipboard.EmptyClipboard()
+            win32clipboard.SetClipboardText(str(path), 13)
+        finally:
+            win32clipboard.CloseClipboard()
+        assert u.GetForegroundWindow() == dlg
+        key(86, True)
+        time.sleep(.25)
+        key(13)
+        wait_for(lambda: not u.IsWindowVisible(dlg) and u.GetForegroundWindow() == h)
+        time.sleep(1.7)
+        shot('loaded'+str(tab))
+    def wheel():
+        start = time.monotonic()
+        u.mouse_event(0x0800, 0, 0, -360, 0)
+        return start
+    def resize(delta):
+        start = time.monotonic()
+        r = W.RECT()
+        u.GetWindowRect(h, c.byref(r))
+        assert u.SetWindowPos(h, 0, 0, 0, r.right-r.left+delta, r.bottom-r.top, 0x16)
+        return start
+
+    times = row['input'] = {}
+    shot('initial')
+    switch(1, 'empty-images')
+    switch(0, 'empty-videos')
+    for tab in [0, 1]:
+        if tab:
+            switch(1, 'to-images')
+        load(tab)
+        prefix = 'images-' if tab else 'videos-'
+        rows = (25, 150, 750, 215)
+        measured(prefix+'select', lambda: click(*point(65, 160)), rows)
+        measured(prefix+'wheel', wheel, rows)
+        measured(prefix+'sort', lambda: click(*point(85, 128)), (32, 113, 250, 146))
+        measured(prefix+'reverse', lambda: click(*point(85, 128)), rows)
+        measured(prefix+'resize', lambda: resize(90), (145, 114, 835, 218))
+        resize(-90)
+        time.sleep(.85)
+        shot('sorted'+str(tab))
+    switch(0, 'filled-videos')
+    switch(1, 'filled-images')
+    switch(0, 'return-videos')
+    if row['dpi'] == 96:
+        for i in range(2):
+            require_focus()
+            start = click(*point(640, 516))
+            dh = wait_for(lambda: next((w[0] for w in windows(proc.pid)
+                          if w[0] != h and 'option' in w[1].lower() and u.GetForegroundWindow() == w[0]), None))
+            times['audio'+str(i)] = round(time.monotonic()-start, 3)
+            time.sleep(.35)
+            key(27)
+            wait_for(lambda: not u.IsWindowVisible(dh) and u.GetForegroundWindow() == h)
+            time.sleep(.35)
+
+
+def run(dpi, name):
+    scale(dpi)
+    row = dict(dpi=dpi, exe=sha)
+    (exe.parent/'settings.json').write_text('{"language":"de"}', encoding='utf-8')
+    proc = None
+    try:
+        proc, start = explorer_launch()
+        h, title, _ = wait_for(lambda: next((w for w in windows(proc.pid) if 'TransCora' in w[1]), None), 40)
+        row.update(visible=round(time.monotonic()-start, 3), title=title, first=sample(h, start))
+        time.sleep(.55)
+        row['settled'] = sample(h, start)
+        print('EXPLORER', row, flush=True)
+        exercise(h, proc, row, name)
+    except Exception:
+        row['error'] = traceback.format_exc()
+        print(row['error'], flush=True)
+        ImageGrab.grab().save(out/f'{name}-error.png')
+    finally:
+        if proc:
+            for hw, _, _ in windows(proc.pid):
+                u.PostMessageW(hw, 16, 0, 0)
+            try:
+                row['exit'] = proc.wait(6)
+            except psutil.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        print('RESULT', name, json.dumps(row), flush=True)
+        (out/f'{name}.json').write_text(json.dumps(row, indent=2), encoding='utf-8')
+    return row
+
+
+if __name__ == '__main__':
+    try:
+        results = [run(int(d), sys.argv[3]+'-'+d) for d in sys.argv[4:]]
+    finally:
+        scale(96)
+    if not results or any('error' in r or r.get('exit') != 0 for r in results):
+        raise SystemExit('Incomplete Explorer checks')
