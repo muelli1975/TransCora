@@ -53,7 +53,13 @@ def explorer_launch():
 
     parent = wait_for(selected)
     if parent != u.GetForegroundWindow():
-        u.SetForegroundWindow(parent)
+        # Activate only the verified Explorer window before opening the EXE.
+        # Windows may keep the previous directory active on a reused desktop.
+        u.ShowWindow(parent, 9)
+        u.SetWindowPos(parent, -1, 150, 120, 950, 690, 0x10)
+        time.sleep(.25)
+        click(400,135)
+        u.SetWindowPos(parent, -2, 0, 0, 0, 0, 0x13)
     wait_for(lambda: parent == u.GetForegroundWindow())
     time.sleep(.35)
     start = time.monotonic()
@@ -62,7 +68,7 @@ def explorer_launch():
         for p in psutil.process_iter(['name']):
             if p.info['name'] == exe.name and Path(p.exe()) == exe:
                 return p
-    return wait_for(launched), start
+    return wait_for(launched), start, parent
 
 
 def click(x, y):
@@ -182,7 +188,7 @@ def run(dpi, name):
     (exe.parent/'settings.json').write_text('{"language":"de"}', encoding='utf-8')
     proc = None
     try:
-        proc, start = explorer_launch()
+        proc, start, parent = explorer_launch()
         h, title, _ = wait_for(lambda: next((w for w in windows(proc.pid) if 'TransCora' in w[1]), None), 40)
         row.update(visible=round(time.monotonic()-start, 3), title=title, first=sample(h, start))
         time.sleep(.55)
@@ -202,6 +208,8 @@ def run(dpi, name):
             except psutil.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+            u.PostMessageW(parent, 16, 0, 0)
+            time.sleep(.6)
         print('RESULT', name, json.dumps(row), flush=True)
         (out/f'{name}.json').write_text(json.dumps(row, indent=2), encoding='utf-8')
     return row
