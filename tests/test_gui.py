@@ -1187,6 +1187,18 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(text.tag_cget('sel','foreground'),APP_BG)
         self.assertEqual(text.tag_cget('sel','background'),GOLD_LIGHT)
 
+    def test_heading_rules_avoid_per_pixel_tiling_and_keep_shared_edges(self):
+        normal, last = self.root._heading_rules
+        for image in (normal, last):
+            w, h = image.width(), image.height()
+            # Discount ttk's two-pixel border on each side.
+            self.assertGreaterEqual(w-4, 64)
+            self.assertGreaterEqual(h-4, 16)
+            for x in (0, w//2, w-3, w-2, w-1):
+                for y in (0, h//2, h-3, h-2, h-1):
+                    edge = y >= h-2 or (image is normal and x >= w-2)
+                    self.assertEqual(image.transparency_get(x, y), not edge)
+
     def test_heading_clicks_sort_both_lists_preserve_selection_and_numeric_metadata(self):
         window=self.window
         window.add_paths([Path('Film10_full_sbs.mp4'),Path('Film2_full_sbs.mp4'),Path('Film1_full_sbs.mp4')])

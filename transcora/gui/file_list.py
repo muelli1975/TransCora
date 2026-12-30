@@ -16,15 +16,20 @@ def style_table_headings(tree):
     if element not in style.element_names():
         # The transparent centre keeps the theme's normal and active cell colours.
         def rules(divider):
-            image = PhotoImage(master=tree, width=5, height=5)
-            image.put(BORDER, to=(0, 3, 5, 5))
+            # ttk tiles the centre even when transparent. A 1x1 centre stalls
+            # the event loop on Windows and macOS during full-window redraws.
+            width, height = 132, 36
+            image = PhotoImage(master=tree, width=width, height=height)
+            image.put(BORDER, to=(0, height-2, width, height))
             if divider:
-                image.put(BORDER, to=(3, 0, 5, 5))
+                image.put(BORDER, to=(width-2, 0, width, height))
             return image
 
         normal, last = rules(True), rules(False)
         tree._root()._heading_rules = normal, last
-        style.element_create(element, 'image', normal, ('user1', last), border=2, padding=2, sticky='nsew')
+        # Keep the original requested size independent of the tile dimensions.
+        style.element_create(element, 'image', normal, ('user1', last),
+                             width=5, height=5, border=2, padding=2, sticky='nsew')
         layout = style.layout('Treeview.Heading')
         style.layout('Treeview.Heading', [(element if name == 'Treeheading.border' else name, options)
                                           for name, options in layout])
