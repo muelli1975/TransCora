@@ -99,16 +99,17 @@ class Window:
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(100, self.poll)
 
-    def build_header(self, parent, description):
+    def build_header(self, parent):
         header = ttk.Frame(parent)
         header.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         self.add_language_control(header)
         brand = ttk.Frame(header)
         brand.pack(side="left")
         ttk.Label(brand, text="TransCora", foreground=GOLD_LIGHT,
-                  borderwidth=0, padding=0, font=ui.heading_font(self.root)).pack(anchor="w")
-        ttk.Label(brand, text=description, foreground=MUTED,
-                  borderwidth=0, padding=0, font=ui.heading_font(self.root, subtitle=True)).pack(anchor="w")
+                  borderwidth=0, padding=0, font=ui.heading_font(self.root)).pack(side="left")
+        ttk.Label(brand, text="3D-Videos und Stereofotos konvertieren", foreground=MUTED,
+                  borderwidth=0, padding=0, font=ui.heading_font(self.root, subtitle=True)).pack(
+                      side="left", padx=self.px(12), pady=(self.px(8), 0))
 
     def add_language_control(self, parent):
         combo = ttk.Combobox(parent, textvariable=self.language_var,
@@ -207,7 +208,7 @@ class Window:
         outer.rowconfigure(2, weight=1)
         self.language_var = tk.StringVar(value=LANGUAGES[self.language])
         self.language_controls = []
-        self.build_header(outer, "Lokale 3D-Video-Konvertierung")
+        self.build_header(outer)
         toolbar = ttk.Frame(outer)
         toolbar.grid(row=1, column=0, sticky="ew", pady=(0, 4))
         for text, callback in (("Dateien hinzufügen", self.add_files), ("Ordner hinzufügen", self.add_folder),

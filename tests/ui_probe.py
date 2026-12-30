@@ -90,7 +90,6 @@ def _ui04_probe(root):
             except Exception as e:
                 data['problems'].append(['inspect',str(w),str(e)])
         data['frames']=[f['rect'] for f in data['frames']]
-        record()
         if choices:
             button=choices[0]
             before=rect(button)
@@ -147,6 +146,44 @@ def _ui04_probe(root):
             if arrow:
                 data['settings_scroll'] = [x+w//2, y+arrow[len(arrow)//2], y, y+h]
                 break
+        # Measure actual label and selector bounds in the extracted EXE. Use
+        # physical Tk dimensions even if the Python window is a CTk wrapper.
+        headings = data['headings'] = {}
+        def heading_sample(key):
+            root.update_idletasks()
+            root.update()
+            left, top, width, _ = rect(root)
+            items = []
+            for item in walk(root):
+                if not isinstance(item, (tk.Label, ttk.Label, ttk.Menubutton, ttk.Combobox)):
+                    continue
+                x, y, w, h = rect(item)
+                if y - top > 100 * data['dpi'] / 96:
+                    continue
+                text = item.get() if isinstance(item, ttk.Combobox) else str(item.cget('text'))
+                items.append([text, x-left, y-top, w, h, item.winfo_reqwidth()])
+            headings[key] = [width, items]
+            for label in (('TransCora',), ('3D-Videos und Stereofotos konvertieren', 'Convert 3D videos and stereo photos')):
+                matches = [it for it in items if it[0] in label]
+                if not matches or any(it[1] < 0 or it[1]+it[3] > width or it[3] < it[5]-1 for it in matches):
+                    data['problems'].append(['header', key, label, matches])
+
+        heading_sample('normal')
+        original = tk.Wm.geometry(root)
+        min_width = tk.Wm.minsize(root)[0]
+        try:
+            tk.Wm.geometry(root, f'{min_width}x{root.winfo_height()}')
+            heading_sample('minimum')
+            tabs = next(w for w in walk(root) if isinstance(w, ttk.Notebook))
+            previous = tabs.select()
+            try:
+                tabs.select(1)
+                heading_sample('images')
+            finally:
+                tabs.select(previous)
+        finally:
+            tk.Wm.geometry(root, original)
+            heading_sample('restored')
         data['complete']=True
         record()
     def sample():

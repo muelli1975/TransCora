@@ -50,7 +50,7 @@ class ImagePanel:
             pass
         box = ttk.Frame(parent, padding=10); box.pack(fill='both', expand=True)
         box.columnconfigure(0, weight=1); box.rowconfigure(2, weight=1)
-        owner.build_header(box, 'Bilder und Halbbilder im Stapel verarbeiten')
+        owner.build_header(box)
         toolbar = ttk.Frame(box); toolbar.grid(row=1, column=0, sticky='ew', pady=(0, 4))
         for title, callback in [('Dateien hinzufügen', self.add_files), ('Ordner hinzufügen', self.add_folder),
                                 ('Entfernen', self.remove), ('Liste laden', self.load), ('Liste speichern', self.save)]:
