@@ -197,11 +197,14 @@ def exercise(h, proc, row, name):
         u.SetCursorPos(*point(72, 165))
         u.mouse_event(0x0800, 0, 0, 120*48, 0)
         time.sleep(.5)
-        click(*point(65,148))
+        # Aim at row centres, not the boundary between two selectable files.
+        first, middle, third = {96: (160,185,210), 120: (156,181,206),
+                                144: (153,178,203)}[row['dpi']]
+        click(*point(65,first))
         time.sleep(.25)
         u.keybd_event(17,0,0,0)
         try:
-            click(*point(65,198))
+            click(*point(65,third))
         finally:
             u.keybd_event(17,0,2,0)
         def selected_files():
@@ -211,12 +214,12 @@ def exercise(h, proc, row, name):
             frame=grab()
             # Sample between the filenames and the first column separator.
             flags=[frame.getpixel((round(160*s),round(y*s)))[:3]==(198,169,94)
-                   for y in (148,173,198)]
-            return flags,frame.crop(tuple(round(v*s) for v in (16,145,156,204)))
+                   for y in (first,middle,third)]
+            return flags,frame.crop(tuple(round(v*s) for v in (22,first-10,156,third+10)))
         flags,original=selected_files()
         assert flags==[True,False,True], flags
         for direction in ('forward','back'):
-            click(*point(85,124))
+            click(*point(85,130))
             flags,files=selected_files()
             shot(f'multi-{tab}-{direction}')
             assert flags==([False]*3 if direction=='forward' else [True,False,True]), flags
@@ -253,10 +256,16 @@ def exercise(h, proc, row, name):
         # Measured in the regular 150% packages after scrolling. English
         # needs 12 additional device pixels. Still require both gold edges.
         label, width = {'de': ('Tonoptionen …', 152), 'en': ('Audio options …', 164)}[row['lang']]
+        # Identify the settings scrollbar down arrow in the client image.
+        frame = grab()
+        points = [(x,y) for y in range(580,658) for x in range(1253,1267)
+                  if frame.getpixel((x,y))[:3] == (198,169,94)]
+        assert points, 'Settings scrollbar arrow missing'
+        arrow = sum(y for x,y in points)//len(points)
         result = dict(monitor=144, window=144,
                       probe=dict(root=[0,0,1290,956], dpi=144,
                                  buttons=[['',label,[875,628,width,45],False]],
-                                 settings_scroll=[1266,644,425,656]))
+                                 settings_scroll=[1259,arrow,425,arrow+12]))
         check_audio(h,result,windows,proc,out,name,press,APP)
         assert len(result['dialogs']) == 2
         times.update(result['audio_elapsed'])
@@ -265,7 +274,7 @@ def exercise(h, proc, row, name):
         row['audio'] = []
         for i in range(2):
             require_focus()
-            start = click(*point(640, 516 if row['dpi']==96 else 458))
+            start = click(*point(640, 528 if row['dpi']==96 else 484))
             dh = wait_for(lambda: next((w[0] for w in windows(proc.pid)
                           if w[0] != h and 'option' in w[1].lower() and u.GetForegroundWindow() == w[0]), None))
             times['audio'+str(i)] = round(time.monotonic()-start, 3)

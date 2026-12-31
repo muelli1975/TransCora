@@ -48,13 +48,13 @@ class ImagePanel:
             self.presets = {k: ImageOptions.from_dict(v) for k, v in data.get('presets', {}).items()}
         except (ValueError, TypeError, OSError, AttributeError):
             pass
-        box = ttk.Frame(parent, padding=ui.INSET); box.pack(fill='both', expand=True)
+        box = ttk.Frame(parent, padding=self.owner.px(ui.INSET)); box.pack(fill='both', expand=True)
         box.columnconfigure(0, weight=1); box.rowconfigure(2, weight=1)
         owner.build_header(box)
-        toolbar = ttk.Frame(box); toolbar.grid(row=1, column=0, sticky='ew', pady=(0, ui.GAP_LABEL))
+        toolbar = ttk.Frame(box); toolbar.grid(row=1, column=0, sticky='ew', pady=(0, self.owner.px(ui.GAP_LABEL)))
         for title, callback in [('Dateien hinzufügen', self.add_files), ('Ordner hinzufügen', self.add_folder),
                                 ('Entfernen', self.remove), ('Liste laden', self.load), ('Liste speichern', self.save)]:
-            self.button(toolbar, title, callback).pack(side='left', padx=(0, ui.GAP_CONTROL))
+            self.button(toolbar, title, callback).pack(side='left', padx=(0, self.owner.px(ui.GAP_CONTROL)))
         self.preset_button = ttk.Menubutton(toolbar, text='Voreinstellungen'); self.preset_button.pack(side='right')
         self.controls.append((self.preset_button, 'normal')); self.menu = owner.dark_menu(self.preset_button)
         self.menu.configure(postcommand=self.preset_menu); self.preset_button.configure(menu=self.menu)
@@ -75,12 +75,12 @@ class ImagePanel:
             self.tree.bind('<Command-A>', self.select_all)
         self.tree.bind('<Delete>', lambda event: self.remove() if not self.busy else None)
         self.scope = TextVar(owner.localizer, value='Vorgaben für neue Dateien')
-        scope = ttk.Frame(box); scope.grid(row=3,column=0,sticky='ew',pady=(ui.GAP_CONTROL, ui.HALF_CONTROL))
+        scope = ttk.Frame(box); scope.grid(row=3,column=0,sticky='ew',pady=(self.owner.px(ui.GAP_CONTROL), self.owner.px(ui.HALF_CONTROL)))
         ttk.Label(scope,textvariable=self.scope,foreground=MUTED).pack(side='left')
         self.reset_button = self.button(scope,'Standardeinstellungen',self.reset_defaults)
         self.reset_button.pack(side='right')
         self.remove_completed_button = self.button(scope, 'Fertige entfernen', self.remove_completed)
-        self.remove_completed_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
+        self.remove_completed_button.pack(side='right', padx=(0, self.owner.px(ui.GAP_CONTROL)))
         completed_button(self)
         self.settings_area = SettingsArea(box)
         fields = self.settings_area.body
@@ -102,7 +102,7 @@ class ImagePanel:
                              'format':(format_fields,0,0),'quality':(format_fields,0,1)}
                 parent,row,col = locations[key]
                 cell = ttk.Frame(parent); self.option_frames[key] = cell
-                cell.grid(row=row, column=col, sticky='ew', padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
+                cell.grid(row=row, column=col, sticky='ew', padx=(0, self.owner.px(ui.GAP_CONTROL)), pady=self.owner.px(ui.HALF_CONTROL))
                 label = {'task': 'Aufgabe', 'layout': 'Quelllayout', 'target': 'Ziel', 'format': 'Dateiformat',
                          'method': 'Anaglyphenverfahren', 'quality': 'JPEG-Qualität'}[key]
                 ttk.Label(cell, text=label).pack(anchor='w')
@@ -113,9 +113,9 @@ class ImagePanel:
         for col, key, label in [(0, 'swap', 'L/R tauschen'), (1, 'metadata', 'Metadaten übernehmen')]:
             var = tk.BooleanVar(value=getattr(self.defaults, key)); self.variables[key] = var
             check = checkbox(source_fields if key == 'swap' else advanced, text=label, variable=var, command=lambda k=key: self.changed(k))
-            check.grid(row=0,column=1 if key=='swap' else 0,sticky='sw',pady=ui.HALF_CONTROL); self.controls.append((check, 'normal'))
+            check.grid(row=0,column=1 if key=='swap' else 0,sticky='sw',pady=self.owner.px(ui.HALF_CONTROL)); self.controls.append((check, 'normal'))
             self.combos[key] = check
-        size = ttk.Frame(output_fields); size.grid(row=0, column=1, sticky='ew', padx=(0, ui.GAP_CONTROL))
+        size = ttk.Frame(output_fields); size.grid(row=0, column=1, sticky='ew', padx=(0, self.owner.px(ui.GAP_CONTROL)))
         ttk.Label(size, text='Ausgabegröße').pack(anchor='w')
         self.mappings['size_mode'] = SIZES; self.mappings['size_edge'] = SIZE_EDGES
         self.variables['size_mode'] = tk.StringVar(value=self.t(SIZES[self.defaults.size_mode]))
@@ -124,7 +124,7 @@ class ImagePanel:
         self.combos['size_mode'] = size_combo; self.controls.append((size_combo, 'readonly'))
         fit_font = font.Font(font=ttk.Style().lookup('TCombobox', 'font') or 'TkTextFont')
         output_fields.columnconfigure(2, uniform='', minsize=max(fit_font.measure(v) for v in SIZE_FITS.values())+32)
-        fit = ttk.Frame(output_fields); fit.grid(row=0, column=2, sticky='new', padx=(0, ui.GAP_CONTROL))
+        fit = ttk.Frame(output_fields); fit.grid(row=0, column=2, sticky='new', padx=(0, self.owner.px(ui.GAP_CONTROL)))
         ttk.Label(fit, text='Bildanpassung').pack(anchor='w')
         self.mappings['size_fit'] = SIZE_FITS
         self.variables['size_fit'] = tk.StringVar(value=self.t(SIZE_FITS[self.defaults.size_fit]))
@@ -132,45 +132,45 @@ class ImagePanel:
             values=[self.t(v) for v in SIZE_FITS.values()], state='disabled', width=1)
         fit_combo.pack(fill='x'); fit_combo.bind('<<ComboboxSelected>>', lambda e: self.changed('size_fit'))
         self.combos['size_fit'] = fit_combo; self.controls.append((fit_combo, 'readonly'))
-        self.dimensions = ttk.Frame(size); self.dimensions.pack(fill='x',pady=(ui.GAP_LABEL, 0))
+        self.dimensions = ttk.Frame(size); self.dimensions.pack(fill='x',pady=(self.owner.px(ui.GAP_LABEL), 0))
         self.dimension_values = [tk.StringVar(),tk.StringVar()]
         for i,var in enumerate(self.dimension_values):
-            if i: ttk.Label(self.dimensions,text='×').pack(side='left',padx=ui.HALF_CONTROL)
+            if i: ttk.Label(self.dimensions,text='×').pack(side='left',padx=self.owner.px(ui.HALF_CONTROL))
             ttk.Entry(self.dimensions,textvariable=var,width=7,state='disabled').pack(side='left')
-        ttk.Label(self.dimensions,text='px').pack(side='left',padx=ui.HALF_CONTROL)
+        ttk.Label(self.dimensions,text='px').pack(side='left',padx=self.owner.px(ui.HALF_CONTROL))
         self.custom_size = ttk.Frame(size)
-        self.custom_size.pack(fill='x', pady=(ui.GAP_LABEL, 0))
+        self.custom_size.pack(fill='x', pady=(self.owner.px(ui.GAP_LABEL), 0))
         self.variables['size_edge'] = tk.StringVar(value=self.t(SIZE_EDGES[self.defaults.size_edge]))
         edge = ttk.Combobox(self.custom_size, textvariable=self.variables['size_edge'], values=[self.t(v) for v in SIZE_EDGES.values()], state='readonly', width=16)
         edge.pack(side='left'); edge.bind('<<ComboboxSelected>>', lambda e: self.changed('size_edge'))
         self.combos['size_edge'] = edge; self.controls.append((edge, 'readonly'))
         self.variables['size_pixels'] = tk.StringVar(value=str(self.defaults.size_pixels))
         entry = ttk.Entry(self.custom_size, textvariable=self.variables['size_pixels'], width=8)
-        entry.pack(side='left', padx=ui.GAP_CONTROL)
+        entry.pack(side='left', padx=self.owner.px(ui.GAP_CONTROL))
         for event in ('<FocusOut>', '<Return>'): entry.bind(event, lambda e: self.changed('size_pixels'))
         ttk.Label(self.custom_size, text='px').pack(side='left')
         self.controls.append((entry, 'normal')); self.size_entry = entry
         self.screen_fields = ttk.Frame(size)
         self.mappings['row_first'] = ROW_ORDERS
         for key in ('screen_width','screen_height'):
-            if key=='screen_height': ttk.Label(self.screen_fields,text='×').pack(side='left',padx=ui.HALF_CONTROL)
+            if key=='screen_height': ttk.Label(self.screen_fields,text='×').pack(side='left',padx=self.owner.px(ui.HALF_CONTROL))
             self.variables[key] = tk.StringVar(value=str(getattr(self.defaults,key)))
             entry = ttk.Entry(self.screen_fields,textvariable=self.variables[key],width=7)
             entry.pack(side='left'); self.combos[key]=entry; self.controls.append((entry,'normal'))
             for event in ('<FocusOut>','<Return>'):entry.bind(event,lambda e,k=key:self.changed(k))
-        ttk.Label(self.screen_fields,text='px').pack(side='left',padx=ui.HALF_CONTROL)
-        self.row_frame = ttk.Frame(output_fields); self.row_frame.grid(row=1,column=0,sticky='ew',padx=(0, ui.GAP_CONTROL))
+        ttk.Label(self.screen_fields,text='px').pack(side='left',padx=self.owner.px(ui.HALF_CONTROL))
+        self.row_frame = ttk.Frame(output_fields); self.row_frame.grid(row=1,column=0,sticky='ew',padx=(0, self.owner.px(ui.GAP_CONTROL)))
         ttk.Label(self.row_frame,text='Erste Bildschirmzeile').pack(anchor='w')
         self.variables['row_first'] = tk.StringVar(value=self.t(ROW_ORDERS[self.defaults.row_first]))
         order = ttk.Combobox(self.row_frame,textvariable=self.variables['row_first'],values=[self.t(v) for v in ROW_ORDERS.values()],state='readonly')
         order.pack(fill='x'); order.bind('<<ComboboxSelected>>',lambda e:self.changed('row_first'))
         self.combos['row_first']=order; self.controls.append((order,'readonly'))
-        row = ttk.Frame(save_fields); row.grid(row=0, column=0,columnspan=3, sticky='ew', pady=(0, ui.GAP_CONTROL)); row.columnconfigure(1, weight=1)
-        ttk.Label(row, text='Ausgabeordner').grid(row=0, column=0, padx=(0, ui.GAP_CONTROL))
+        row = ttk.Frame(save_fields); row.grid(row=0, column=0,columnspan=3, sticky='ew', pady=(0, self.owner.px(ui.GAP_CONTROL))); row.columnconfigure(1, weight=1)
+        ttk.Label(row, text='Ausgabeordner').grid(row=0, column=0, padx=(0, self.owner.px(ui.GAP_CONTROL)))
         entry = ttk.Entry(row, textvariable=self.output); entry.grid(row=0, column=1, sticky='ew'); self.controls.append((entry, 'normal'))
-        self.button(row, 'Auswählen', self.choose_output).grid(row=0, column=2, padx=(ui.GAP_CONTROL, 0))
+        self.button(row, 'Auswählen', self.choose_output).grid(row=0, column=2, padx=(self.owner.px(ui.GAP_CONTROL), 0))
         check = checkbox(row, text='Unterordner mitverarbeiten', variable=self.recursive)
-        check.grid(row=0,column=3,sticky='w',padx=(ui.GAP_CONTROL, 0)); self.controls.append((check, 'normal'))
+        check.grid(row=0,column=3,sticky='w',padx=(self.owner.px(ui.GAP_CONTROL), 0)); self.controls.append((check, 'normal'))
         self.detail = TextVar(owner.localizer, value='Dateien hinzufügen oder eine gespeicherte Liste laden.')
         ttk.Label(save_fields,text='Dateinamenszusatz folgt dem gewählten Ziel.',foreground=MUTED).grid(row=1,column=0,columnspan=3,sticky='w')
         detail_frame = ttk.Frame(box,style='Bordered.TFrame',padding=1)
@@ -184,20 +184,20 @@ class ImagePanel:
             self.detail_text.insert('end',self.detail.get()); self.detail_text.configure(state='disabled')
         self.detail.trace_add('write',show_detail); show_detail()
         owner.batch_finish.add_controls(box, 13)
-        actions = ttk.Frame(box); actions.grid(row=14, column=0, sticky='ew',pady=(ui.GAP_CONTROL, 0))
+        actions = ttk.Frame(box); actions.grid(row=14, column=0, sticky='ew',pady=(self.owner.px(ui.GAP_CONTROL), 0))
         self.advanced_button = self.button(actions,'Erweitert ▸',self.toggle_advanced)
         self.advanced_button.pack(side='left')
         self.preview_button = self.button(actions, 'Kontrollbild', self.preview)
-        self.preview_button.pack(side='left', padx=ui.GAP_CONTROL)
+        self.preview_button.pack(side='left', padx=self.owner.px(ui.GAP_CONTROL))
         self.preview_dialog = None
         self.abort_button = ttk.Button(actions, text='Abbrechen', command=self.abort, state='disabled', style='Danger.TButton'); self.abort_button.pack(side='right')
         self.start_text = TextVar(owner.localizer, 'Start')
         self.start_button = self.button(actions, 'Start', self.start_or_pause, style='Primary.TButton', textvariable=self.start_text)
-        self.start_button.pack(side='right', padx=ui.GAP_CONTROL)
+        self.start_button.pack(side='right', padx=self.owner.px(ui.GAP_CONTROL))
         self.button(actions, 'Testen', lambda: self.run(False), style='Primary.TButton').pack(side='right')
         self.button(actions, 'Log', owner.show_log).pack(side='left')
-        self.button(actions, 'Details', self.show_details).pack(side='left', padx=(ui.GAP_CONTROL, 0))
-        self.progress = ttk.Progressbar(box, mode='determinate', maximum=100); self.progress.grid(row=11, column=0, sticky='ew', pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
+        self.button(actions, 'Details', self.show_details).pack(side='left', padx=(self.owner.px(ui.GAP_CONTROL), 0))
+        self.progress = ttk.Progressbar(box, mode='determinate', maximum=100); self.progress.grid(row=11, column=0, sticky='ew', pady=(self.owner.px(ui.GAP_CONTROL), self.owner.px(ui.GAP_LABEL)))
         self.status = TextVar(owner.localizer, value='Bereit.'); ttk.Label(box, textvariable=self.status).grid(row=10, column=0, sticky='ew')
         self.current_file = CurrentFile(box,owner.localizer,9)
         self.output.trace_add('write', self.output_changed)
@@ -340,14 +340,14 @@ class ImagePanel:
     def sensitivity(self):
         opts = self.selected()[0].options if self.selected() else self.defaults
         rows = opts.task == 'convert' and opts.target == 'row_interleaved'
-        self.screen_fields.pack(fill='x',pady=(ui.GAP_LABEL, 0)) if rows else self.screen_fields.pack_forget()
-        self.dimensions.pack_forget() if rows else self.dimensions.pack(fill='x',pady=(ui.GAP_LABEL, 0))
+        self.screen_fields.pack(fill='x',pady=(self.owner.px(ui.GAP_LABEL), 0)) if rows else self.screen_fields.pack_forget()
+        self.dimensions.pack_forget() if rows else self.dimensions.pack(fill='x',pady=(self.owner.px(ui.GAP_LABEL), 0))
         self.row_frame.grid() if rows else self.row_frame.grid_remove()
         self.option_frames['method'].grid() if opts.task=='convert' and opts.target=='anaglyph' else self.option_frames['method'].grid_remove()
         self.option_frames['quality'].grid() if opts.format=='jpeg' and opts.task=='convert' else self.option_frames['quality'].grid_remove()
         self.preview_button.configure(state='normal' if not self.busy and not self.owner.busy and len(self.selected()) == 1 else 'disabled')
         completed_button(self)
-        self.custom_size.pack(fill='x', pady=(ui.GAP_LABEL, 0)) if opts.task == 'convert' and opts.size_mode == 'custom' and not rows else self.custom_size.pack_forget()
+        self.custom_size.pack(fill='x', pady=(self.owner.px(ui.GAP_LABEL), 0)) if opts.task == 'convert' and opts.size_mode == 'custom' and not rows else self.custom_size.pack_forget()
         self.size_entry.configure(state='normal' if opts.task == 'convert' and opts.size_mode == 'custom' and not rows and not self.busy else 'disabled')
         for key, combo in self.combos.items():
             enabled = opts.task == 'convert' or key == 'task'
@@ -671,9 +671,9 @@ class ImagePanel:
                     dialog.title('Bildkontrolle · L/R-Reihenfolge und Details prüfen')
                     dialog.geometry('820x600'); dialog.minsize(500, 360)
                     viewer = ImageView(dialog, self.owner.localizer)
-                    viewer.pack(fill='both', expand=True, padx=ui.INSET, pady=ui.GAP_CONTROL)
+                    viewer.pack(fill='both', expand=True, padx=self.owner.px(ui.INSET), pady=self.owner.px(ui.GAP_CONTROL))
                     viewer.set_images(data)
-                    ttk.Label(dialog, text='Gleiche Exportgröße und Kompression wie im Export.', foreground=MUTED).pack(anchor='w', padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
+                    ttk.Label(dialog, text='Gleiche Exportgröße und Kompression wie im Export.', foreground=MUTED).pack(anchor='w', padx=self.owner.px(ui.INSET), pady=(0, self.owner.px(ui.GAP_CONTROL)))
                     self.owner.localizer.apply()
                     dialog.update_idletasks()
                     dialog.deiconify()
