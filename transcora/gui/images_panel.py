@@ -10,7 +10,6 @@ import tkinter as tk
 from transcora.gui.app_window import AppWindow
 from tkinter import ttk, filedialog, font
 from transcora import app_dialogs as messagebox
-from PIL import Image
 
 from transcora.core.images import (ImageJob, ImageOptions, EXTENSIONS, TASKS, LAYOUTS, TARGETS, FORMATS,
     plans, execute_image, save_images, load_images, SIZES, SIZE_EDGES, SIZE_FITS, image_methods)
@@ -237,6 +236,7 @@ class ImagePanel:
         values=[]
         for job in self.selected():
             try:
+                from PIL import Image
                 with Image.open(job.source) as image:
                     size=image.size[::-1] if image.getexif().get(274,1) in (5,6,7,8) else image.size
                     mpo=image.format=='MPO'
@@ -539,6 +539,7 @@ class ImagePanel:
         def worker():
             success = False
             try:
+                from PIL import Image
                 prepared = []; reserved = set(); receipts = {}; blocked = failed = completed = journal_failures = 0
                 for job in snapshot:
                     if self.cancel.is_set(): raise Cancelled()
@@ -619,6 +620,7 @@ class ImagePanel:
         self.cancel.clear(); self.set_busy(True); self.status.set('Kontrollbild berechnen …')
         def worker():
             try:
+                from PIL import Image, ImageOps
                 with tempfile.TemporaryDirectory(prefix='.transcora-preview-', dir=app_root()) as value:
                     folder = Path(value); opts = replace(job.options, metadata=False)
                     plan = plans([ImageJob(job.source, opts)], folder, self.cancel)[0]
@@ -630,7 +632,6 @@ class ImagePanel:
                     self.events.put(('preview', images))
             except Exception as error: self.events.put(('status', 'Kontrollbild: '+str(error)))
             finally: self.events.put(('done', None))
-        from PIL import ImageOps
         threading.Thread(target=worker, daemon=True).start()
 
     def poll(self):

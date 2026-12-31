@@ -1,7 +1,6 @@
 """Full-resolution pixels with a fit display and scrollable one-to-one inspection."""
 import tkinter as tk
 from tkinter import ttk
-from PIL import Image, ImageTk
 from .theme import SECONDARY_BG, MUTED
 from .localization import TextVar
 
@@ -36,6 +35,7 @@ class ImageView(ttk.Frame):
 
     def render(self):
         if not self.images: return
+        from PIL import Image, ImageTk
         available_w = max(1, self.canvas.winfo_width()); available_h = max(1, self.canvas.winfo_height())
         width = sum(image.width for image in self.images); height = max(image.height for image in self.images)
         ratio = min(1, available_w/width, available_h/height) if self.fit.get() else 1

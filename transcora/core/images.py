@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from fractions import Fraction
+from functools import cache
 import io
 import json
 import os
@@ -13,7 +14,6 @@ import tempfile
 import threading
 import uuid
 
-from PIL import Image, ImageCms, ImageOps
 from .engine import Cancelled, build_graph, capture, methods, publish_without_overwrite
 from .model import Options, app_root
 from .naming import clean_stem, filename_layout
@@ -38,7 +38,13 @@ SIZE_FITS = {'scale': 'Proportional skalieren', 'pad': 'Mit schwarzen Balken auf
              'crop': 'Bildfüllend zuschneiden'}
 SUFFIX = {'jpeg': '.jpg', 'png': '.png', 'tiff': '.tif', 'avif': '.avif',
           'webp_standard': '.webp', 'webp': '.webp'}
-SRGB = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+
+
+@cache
+def _srgb_profile():
+    # A video-only session never needs the image or colour-management libraries.
+    from PIL import ImageCms
+    return ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
 
 
 def image_methods():
@@ -153,6 +159,7 @@ def inspect(path: Path, *, require_equal_size=True, cancel=None):
         from .heif import inspect as inspect_heif
         report = inspect_heif(path, cancel)
         return tuple(report['images'][0]['size']), report['stereo']
+    from PIL import Image
     with Image.open(path) as image:
         count = getattr(image, 'n_frames', 1)
         mpo = image.format == 'MPO'
@@ -176,6 +183,7 @@ def inspect(path: Path, *, require_equal_size=True, cancel=None):
 
 def mpo_jpegs(path: Path) -> tuple[bytes, bytes]:
     """Extract the JPEGs at Pillow's frame offsets; remove the obsolete MPF APP2."""
+    from PIL import Image
     with Image.open(path) as image:
         if image.format != 'MPO' or image.n_frames != 2:
             raise ValueError('MPO mit genau zwei Halbbildern erforderlich.')
@@ -298,6 +306,7 @@ def plans(jobs: list[ImageJob], output: Path, cancel: threading.Event, *, reserv
 
 
 def normalized(source: Path, frame=0):
+    from PIL import Image, ImageOps
     with Image.open(source) as original:
         original.seek(frame)
         profile = original.info.get('icc_profile')
@@ -310,8 +319,9 @@ def normalize_pixels(image, profile=None):
         image.convert('RGBA').getchannel('A') if 'transparency' in image.info else None)
     image = image.convert('RGB')
     if profile:
+        from PIL import ImageCms
         image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)),
-                                         ImageCms.ImageCmsProfile(io.BytesIO(SRGB)), outputMode='RGB')
+                                         ImageCms.ImageCmsProfile(io.BytesIO(_srgb_profile())), outputMode='RGB')
     if alpha is not None:
         image.putalpha(alpha)
     return image
@@ -358,6 +368,7 @@ def image_fit_filter(display_size, frame, mode, packed=None):
 
 def fit_image_pixels(image, display_size, frame, mode):
     """The CIELAB path fits each half before running the separate colour solver."""
+    from PIL import Image
     size = fitted_dimensions(display_size, frame, mode)
     image = image.resize(size, Image.Resampling.LANCZOS)
     if mode == 'pad':
@@ -470,6 +481,7 @@ def image_graph(plan):
 
 
 def copy_metadata(source, target, cancel, *, oriented=True):
+    from PIL import Image
     # Structural tags and embedded source previews must describe the new pixels.
     orientation = 1
     if not oriented:
@@ -490,6 +502,7 @@ def copy_metadata(source, target, cancel, *, oriented=True):
 
 
 def execute_image(tools, plan, cancel, emit, log_path):
+    from PIL import Image
     opts = plan.options; published = []
     for source, stamp in zip(plan.sources, plan.stamps):
         stat = source.stat()
@@ -564,18 +577,18 @@ def execute_image(tools, plan, cancel, emit, log_path):
                             plain = Image.new('RGB', pixels.size, 'white'); plain.paste(pixels, mask=pixels.getchannel('A')); pixels = plain
                         # One JPEG pass; Huffman optimisation changes file size,
                         # not decoded pixels, and needlessly delays the preview.
-                        pixels.convert('RGB').save(target, quality=opts.quality, subsampling=0, icc_profile=SRGB)
+                        pixels.convert('RGB').save(target, quality=opts.quality, subsampling=0, icc_profile=_srgb_profile())
                     elif opts.format == 'avif':
                         pixels.save(target, quality=60, subsampling='4:4:4', speed=6, codec='aom',
-                                    icc_profile=SRGB)
+                                    icc_profile=_srgb_profile())
                     elif opts.format == 'webp_standard':
-                        pixels.save(target, quality=75, method=4, alpha_quality=100, icc_profile=SRGB)
+                        pixels.save(target, quality=75, method=4, alpha_quality=100, icc_profile=_srgb_profile())
                     elif opts.format == 'webp':
-                        pixels.save(target, lossless=True, method=6, icc_profile=SRGB)
+                        pixels.save(target, lossless=True, method=6, icc_profile=_srgb_profile())
                     elif opts.format == 'tiff':
-                        pixels.save(target, compression='tiff_deflate', icc_profile=SRGB)
+                        pixels.save(target, compression='tiff_deflate', icc_profile=_srgb_profile())
                     else:
-                        pixels.save(target, icc_profile=SRGB)
+                        pixels.save(target, icc_profile=_srgb_profile())
                     if opts.metadata:
                         copy_metadata(plan.sources[0], target, cancel)
                     with Image.open(target) as verified:
