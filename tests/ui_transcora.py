@@ -85,6 +85,23 @@ def click(x, y):
     return start
 
 
+def load_center(frame, scale):
+    """Measure all five toolbar buttons. Their widths depend on the language."""
+    from itertools import groupby
+    for y in range(round(72*scale),round(92*scale)):
+        runs=[]
+        x=0
+        for color,pixels in groupby(frame.getpixel((x,y)) for x in range(round(650*scale))):
+            width=sum(1 for _ in pixels)
+            if color[:3]==(24,24,24) and width>=60*scale:
+                runs.append((x,x+width))
+            x+=width
+        if (len(runs)==5 and runs[0][0]<24*scale and
+                all(0<b[0]-a[1]<=12*scale for a,b in zip(runs,runs[1:]))):
+            return sum(runs[3])//2
+    raise AssertionError('Could not locate five toolbar controls')
+
+
 def exercise(h, proc, row, name):
     """Measure until pixels in the relevant area change, with no synthetic focus."""
     pt, rect = W.POINT(), W.RECT()
@@ -138,12 +155,18 @@ def exercise(h, proc, row, name):
         data = dict(schema_version=1, kind='transcora-images' if tab else 'video',jobs=jobs)
         path.write_text(json.dumps(data), encoding='utf-8')
         require_focus()
-        click(*point(400, 96))
+        u.SetCursorPos(4,4)
+        time.sleep(.2)
+        click(pt.x+load_center(grab(),s),point(0,96)[1])
         def dialog():
             return next((w[0] for w in windows(proc.pid)
                          if w[0] != h and u.GetForegroundWindow() == w[0]), None)
         dlg = wait_for(dialog)
         time.sleep(.7)
+        caption = next(title for hw,title,_ in windows(proc.pid) if hw==dlg)
+        allowed = ('Open','Öffnen') if tab else ('Load job list','Jobliste laden')
+        if caption not in allowed:
+            raise AssertionError(f'Unexpected file dialog: {caption}')
         win32clipboard.OpenClipboard()
         try:
             win32clipboard.EmptyClipboard()

@@ -222,7 +222,7 @@ jobs:
         compression-level: 0
       if: always() && env.EXE != ''
   windows-test:
-    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[p0-test]')
+    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[p0-test]') || contains(github.event.head_commit.message, '[p0-windows]'))
     runs-on: windows-2022
     timeout-minutes: 65
     env:
