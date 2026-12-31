@@ -12,6 +12,11 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     _, label, (x, y, width, height), disabled = next(
         b for b in probe['buttons'] if 'option' in b[1].lower())
     assert label in ('Tonoptionen …', 'Audio options …') and not disabled
+    # In an instrumented run the real button text and width are available.
+    # Keep this independent of the external test's saved coordinates.
+    if 'lang' in result:
+        expected = {'de': 'Tonoptionen …', 'en': 'Audio options …'}[result['lang']]
+        assert label == expected, (label, expected)
     origin, client, work = W.POINT(), W.RECT(), W.RECT()
     u.ClientToScreen(h, c.byref(origin))
     u.GetClientRect(h, c.byref(client))
@@ -76,6 +81,7 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
         print('After click',current)
         dh, title, _ = next(item for item in current
                             if item[0]!=h and 'option' in item[1].lower())
+        assert title == label.removesuffix(' …'), (label, title)
         bounds = box(dh)
         im = ImageGrab.grab()
         im.save(folder/(name+f'-audio{i}.png'))
@@ -101,6 +107,8 @@ if __name__ == '__main__':
         (ui_windows.out/'audio.json').write_text(json.dumps(rows,indent=2),encoding='utf-8')
         for row in rows:
             print(row.get('review_error',row.get('dialogs')))
+            assert not row.get('review_error'), row.get('review_error')
             assert len(row.get('dialogs',[]))==2
+            assert row['dialogs'][0] == row['dialogs'][1], row['dialogs']
     finally:
         scale(96)
