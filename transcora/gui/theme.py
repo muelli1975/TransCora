@@ -101,9 +101,9 @@ class _CheckBox(ctk.CTkCheckBox):
 
 def checkbox(parent, text, variable, command=None):
     return _CheckBox(parent, text=text, variable=variable, command=command,
-                           bg_color=APP_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
+                           bg_color=PANEL_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
                            border_color='#757575', checkmark_color=TEXT, text_color=TEXT,
-                           text_color_disabled=DISABLED, corner_radius=4,
+                           text_color_disabled=DISABLED, height=28, checkbox_width=24, checkbox_height=24, corner_radius=2,
                            font=('Segoe UI' if sys.platform == 'win32' else 'Helvetica', 12))
 
 

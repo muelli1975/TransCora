@@ -115,6 +115,7 @@ class Window:
     def add_language_control(self, parent):
         combo = ttk.Combobox(parent, textvariable=self.language_var,
                              values=list(LANGUAGES.values()), state='readonly', width=10)
+        ui.field_width(combo, 96, LANGUAGES.values())
         combo.pack(side='right')
         combo.bind('<<ComboboxSelected>>', self.language_changed)
         self.language_controls.append(combo)
@@ -189,6 +190,7 @@ class Window:
             pass
         apply_theme(self.root)
         windows_dpi.scale_controls(self.root)
+        ui.field_metrics(self.root, compact=True)
 
     def button(self, parent, text, command, **kwargs):
         button = window_button(parent, text=text, command=command, **kwargs)
