@@ -35,6 +35,8 @@ Für den Vergleich der Reaktionszeiten und des Speicherbedarfs unter Windows gil
 
 Beim erneuten Öffnen eines Dialogs darf eine weitere Taste den bereits eingerichteten Stil im selben Tk-Thema nicht neu konfigurieren. Die Maße, die Schriften und die sichtbaren Zustände müssen sich mit denen der ersten Taste decken.
 
+Unter Windows werden Bildbibliothek und sRGB-Profil erst für die Bildverarbeitung benötigt. Auf X11 bleibt der Zugriff für das Fenstersymbol erhalten. Die Startprüfung vergleicht mit `[pair-start] LAUF1 SHA256 LAUF2 SHA256` zwei reguläre Pakete in wechselnder Reihenfolge bei drei Skalierungen. Für eine weitere Dialogtaste im selben Tk-Thema darf der bereits eingerichtete Stil nicht erneut geschrieben werden.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](transcora/gui/ui_standard.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.
