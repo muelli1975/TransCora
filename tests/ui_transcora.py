@@ -191,6 +191,38 @@ def exercise(h, proc, row, name):
         assert u.SetWindowPos(h, 0, 0, 0, r.right-r.left+delta, r.bottom-r.top, 0x16)
         return start
 
+    def multi_selection(tab):
+        # The previous check leaves the list sorted in descending order.
+        # Pick the first and third actual files, reverse, then restore order.
+        u.SetCursorPos(*point(72, 165))
+        u.mouse_event(0x0800, 0, 0, 120*48, 0)
+        time.sleep(.5)
+        click(*point(65,148))
+        time.sleep(.25)
+        u.keybd_event(17,0,0,0)
+        try:
+            click(*point(65,198))
+        finally:
+            u.keybd_event(17,0,2,0)
+        def selected_files():
+            require_focus()
+            u.SetCursorPos(4,4)
+            time.sleep(.4)
+            frame=grab()
+            # Sample between the filenames and the first column separator.
+            flags=[frame.getpixel((round(160*s),round(y*s)))[:3]==(198,169,94)
+                   for y in (148,173,198)]
+            return flags,frame.crop(tuple(round(v*s) for v in (16,145,156,204)))
+        flags,original=selected_files()
+        assert flags==[True,False,True], flags
+        for direction in ('forward','back'):
+            click(*point(85,124))
+            flags,files=selected_files()
+            shot(f'multi-{tab}-{direction}')
+            assert flags==([False]*3 if direction=='forward' else [True,False,True]), flags
+        assert ImageChops.difference(original,files).getbbox() is None
+        row.setdefault('selection_roundtrip',[]).append(tab)
+
     times = row['input'] = {}
     shot('initial')
     switch(1, 'empty-images')
@@ -209,6 +241,7 @@ def exercise(h, proc, row, name):
         resize(-90)
         time.sleep(.85)
         shot('sorted'+str(tab))
+        multi_selection(tab)
     switch(0, 'filled-videos')
     switch(1, 'filled-images')
     switch(0, 'return-videos')
@@ -250,6 +283,9 @@ def exercise(h, proc, row, name):
         assert title==caption and closed, (caption,row['audio'])
         assert work.left<=left<right<=work.right and work.top<=top<bottom<=work.bottom
     assert row['audio'][0][1] == row['audio'][1][1]
+    with Image.open(out/f'{name}-audio0.png') as a, Image.open(out/f'{name}-audio1.png') as b:
+        region=row['audio'][0][1]
+        assert ImageChops.difference(a.crop(region),b.crop(region)).getbbox() is None
     require_focus()
     # No click or simulated focus adjustment before this key.
     u.SetCursorPos(4,4)

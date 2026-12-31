@@ -1365,6 +1365,12 @@ class GuiTests(unittest.TestCase):
                     self.root.update()
                     self.assertTrue(window.audio_dialog.winfo_viewable())
                     self.assertEqual(window.audio_dialog.title(), caption)
+                    expected = (('Tonformat', 'Tonspuren', 'Tonkanäle') if language=='de'
+                                else ('Audio format', 'Audio tracks', 'Audio channels'))
+                    for field, text in zip(('audio_format', 'audio_tracks', 'audio_channels'), expected):
+                        labels = [str(w.cget('text')) for w in window.option_frames[field].winfo_children()
+                                  if isinstance(w, ttk.Label) and w.winfo_viewable()]
+                        self.assertEqual(labels, [text])
                     window.audio_dialog.event_generate('<Escape>')
                     self.root.update()
                     self.assertFalse(window.audio_dialog.winfo_viewable())

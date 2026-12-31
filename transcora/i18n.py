@@ -874,6 +874,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Ton: Quelle enthält keinen Ton': 'Audio: source has no audio',
  'Ton: Verlässliche Kanalzahl von 1 bis 8 erforderlich.': 'Audio: a reliable channel count from 1 to 8 is '
                                                           'required.',
+ 'Tonformat': 'Audio format',
  'Tonkanäle': 'Audio channels',
  'Tonoptionen …': 'Audio options …',
  'Tonspuren': 'Audio tracks',
