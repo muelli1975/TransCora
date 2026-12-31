@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import traceback
+import time
 
 sys.path.insert(0, os.environ["NAVIGATION_SUPPORT"])
 from wheel_timing import build, dist, exe, load_shipped
@@ -68,8 +69,17 @@ def check(dpi, lang):
             assert len(count)==index and dialog.winfo_viewable(), (symbol,len(count))
             assert root.focus_get() is window.combos["audio_tracks"]
             cycle(dialog,root.focus_get(),f"{dpi}-{lang}-audio-{symbol}")
-            key(root,"Escape")
-            assert not dialog.winfo_viewable() and root.focus_get() is launch
+            returned = []
+            listener = launch.bind("<FocusIn>", lambda event: returned.append(time.perf_counter()), add="+")
+            try:
+                start = time.perf_counter()
+                key(root,"Escape")
+                assert not dialog.winfo_viewable() and root.focus_get() is launch
+                assert returned, (dpi, lang, symbol, "missing FocusIn")
+                print("FOCUS RETURN MS", f"{dpi}-{lang}-audio-{symbol}",
+                      round((returned[0]-start)*1000, 3), flush=True)
+            finally:
+                launch.unbind("<FocusIn>", listener)
         window.set_busy(True)
         settle(root)
         assert launch.instate(["disabled"]) and window.notebook.tab(window.image_tab,"state")=="disabled"
