@@ -349,6 +349,7 @@ class Window:
         self.controls.append((fps_mode, 'readonly'))
         self.variables["target_fps"] = tk.StringVar(value=self.defaults.target_fps)
         fps = ttk.Combobox(fps_controls, textvariable=self.variables["target_fps"], values=FPS_CHOICES, state="normal", width=8)
+        ui.field_width(fps, 80, [*FPS_CHOICES, *(s.replace(',', '.') for s in FPS_CHOICES)])
         fps.pack(side='left')
         for event in ("<<ComboboxSelected>>", "<FocusOut>", "<Return>"):
             fps.bind(event, lambda e: self.option_changed("target_fps"))

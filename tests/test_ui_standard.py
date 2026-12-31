@@ -61,6 +61,8 @@ class StandardTests(unittest.TestCase):
             self.ui.field_width(box, 96, ("Deutsch", "English"))
             root.update()
             self.assertGreaterEqual(box.winfo_reqwidth(), self.ui.logical_px(root, 96) - 1)
+            self.ui.field_width(box, 80, ("23,976", "23.976"))
+            self.assertGreaterEqual(box.winfo_reqwidth(), self.ui.logical_px(root, 80) - 1)
             for field in fields:
                 self.assertGreaterEqual(field.winfo_height(), self.ui.logical_px(root, target),
                                         (field.winfo_class(), target, field.winfo_reqheight(),
