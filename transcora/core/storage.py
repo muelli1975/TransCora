@@ -38,22 +38,13 @@ def load_list(path: Path) -> tuple[list[Job], Path | None]:
 
 
 def expire_logs(folder):
-    """Remove only this application's stale diagnostics, never follow links."""
-    import re
+    """Apply the same ownership checks to expiry, rotation and manual deletion."""
     import time
     try:
-        if folder.is_symlink() or getattr(folder, "is_junction", lambda: False)():
-            return
         cutoff = time.time() - 86400
-        for path in folder.iterdir():
+        for path in run_logs(folder):
             try:
-                if not re.fullmatch('[0-9]{8}-[0-9]{6}(?:-[0-9]{6})?\\.log', path.name):
-                    continue
-                if path.is_file() and not path.is_symlink() and path.stat().st_mtime < cutoff:
-                    with path.open('rb') as stream:
-                        header = stream.readline(4096)
-                    if not (header.rstrip() == b'TransCora: Laufprotokoll'):
-                        continue
+                if path.stat().st_mtime < cutoff:
                     path.unlink()
             except OSError:
                 continue
@@ -66,8 +57,19 @@ def run_logs(folder: Path) -> list[Path]:
     import re
     if folder.is_symlink() or getattr(folder, "is_junction", lambda: False)() or not folder.is_dir():
         return []
-    return sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink()
-                  and re.fullmatch(r'\d{8}-\d{6}(?:-\d{6})?\.log', p.name))
+    found = []
+    for path in folder.iterdir():
+        if not re.fullmatch(r'[0-9]{8}-[0-9]{6}(?:-[0-9]{6})?\.log', path.name):
+            continue
+        try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            with path.open('rb') as stream:
+                if stream.readline(128).rstrip(b'\r\n') == b'TransCora: Laufprotokoll':
+                    found.append(path)
+        except OSError:
+            continue
+    return sorted(found)
 
 
 def new_run_log(output: Path) -> Path:
@@ -78,16 +80,7 @@ def new_run_log(output: Path) -> Path:
     with path.open('x', encoding='utf-8') as log:
         log.write('TransCora: Laufprotokoll\n')
     # Delete only TransCora's own dated logs. Always preserve this running log.
-    previous = []
-    for old in run_logs(folder):
-        if old == path:
-            continue
-        try:
-            with old.open('rb') as stream:
-                if stream.readline(128).rstrip() == b'TransCora: Laufprotokoll':
-                    previous.append(old)
-        except OSError:
-            continue
+    previous = [old for old in run_logs(folder) if old != path]
     for old in previous[:-9]:
         try:
             old.unlink()
