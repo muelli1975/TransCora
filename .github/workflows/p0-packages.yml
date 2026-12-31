@@ -6,6 +6,91 @@ name: TransCora 1.3 P0 · Regular packages
 permissions:
   contents: read
 jobs:
+  desktop-input:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[desktop-test]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: ubuntu-24.04
+          label: Linux_x64
+        - os: macos-15
+          label: macOS_AppleSilicon
+        - os: macos-15-intel
+          label: macOS_Intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APP: TransCora
+      TARGET: ${{ matrix.label }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        repository: muelli1975/StereoFine
+        ref: d49262489005ed775356e7cefd5d60aee067b251
+        path: qa-tools
+        sparse-checkout: .github/actions/release-desktop
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - name: Verify original run, artifact and packaged file
+      env:
+        NOTE: ${{ github.event.head_commit.message }}
+        GH_TOKEN: ${{ github.token }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        python - <<'PY'
+        import hashlib, json, os, pathlib, re, subprocess, zipfile
+        repo, target, note = (os.environ[k] for k in ("GITHUB_REPOSITORY", "TARGET", "NOTE"))
+        run = re.search(r"\[desktop-test\] (\d+)\b",note)[1]
+        expected = re.search(r"\b"+target+r"=([a-f0-9]{64})\b",note)[1]
+        def api(path):
+            return json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/{path}"]))
+        source = api("runs/"+run)
+        assert source["event"]=="push" and source["head_branch"]=="development/1.3"
+        assert source["path"]==".github/workflows/p0-packages.yml" and source["conclusion"]=="success"
+        name = f"TransCora-1.3-{target}-Test-{run}-{source['run_attempt']}"
+        item, = [t for t in api("runs/"+run+"/artifacts?per_page=100")["artifacts"] if t["name"]==name]
+        assert not item["expired"] and item["workflow_run"]["head_sha"]==source["head_sha"]
+        out = pathlib.Path("download.zip")
+        with out.open("wb") as stream:
+            subprocess.run(["gh","api",f"repos/{repo}/actions/artifacts/{item['id']}/zip"],stdout=stream,check=True)
+        assert "sha256:"+hashlib.sha256(out.read_bytes()).hexdigest()==item["digest"]
+        with zipfile.ZipFile(out) as archive:
+            member, = [p for p in archive.namelist() if p.endswith(".tar.gz")]
+            package = archive.read(member)
+        assert hashlib.sha256(package).hexdigest()==expected
+        print("SOURCE",run,source["head_sha"],item["id"],member,expected)
+        pathlib.Path("verified.tar.gz").write_bytes(package)
+        PY
+    - name: Exercise both tabs and ordinary close twice
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir "QA test"
+        tar -xzf verified.tar.gz -C "QA test"
+        if [[ "$RUNNER_OS" == Linux ]]; then
+          sudo apt-get -o Acquire::Retries=2 update -qq
+          sudo apt-get install -y xvfb xauth openbox libgl1 libegl1 fonts-dejavu-core
+          python -m pip install -q Pillow numpy psutil python-xlib
+          export DISPLAY=:93
+          Xvfb "$DISPLAY" -screen 0 1920x1080x24 -nolisten tcp &
+          sleep 1
+          openbox > "$RUNNER_TEMP/wm.log" 2>&1 &
+          sleep 1
+        else
+          codesign --verify --strict "QA test/TransCora/TransCora.app"
+          python -m pip install -q Pillow numpy psutil pyobjc-framework-Quartz
+        fi
+        python -u tests/native_tabs.py "QA test/TransCora"
   test:
     if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[p0-test]') || contains(github.event.head_commit.message, '[apple-check]'))
     strategy:
