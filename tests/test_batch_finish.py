@@ -6,8 +6,42 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from transcora.gui.batch_finish import BatchFinish, CHOICES, request_shutdown, shutdown_command
+from transcora.gui.batch_finish import _post_finish_choices, BatchFinish, CHOICES, request_shutdown, shutdown_command
 from transcora.gui.localization import Localizer
+
+
+class FinishPopupTests(unittest.TestCase):
+    def test_work_area_padding_tracks_position_and_preserves_width(self):
+        combo = Mock()
+        combo.winfo_id.return_value = 101
+        combo.winfo_screenheight.return_value = 1080
+        combo.winfo_height.return_value = 33
+        combo.winfo_rooty.return_value = 907
+        combo.cget.return_value = 'Finish0.TCombobox'
+        combo.tk.splitlist.side_effect = lambda v: v.split()
+
+        def work_area(monitor, info):
+            info._obj.work.top = 0
+            info._obj.work.bottom = 1020
+            return 1
+
+        with patch('ctypes.WinDLL', create=True) as library, patch('transcora.gui.batch_finish.ttk.Style') as style:
+            user = library.return_value
+            user.MonitorFromWindow.return_value = 11
+            user.GetMonitorInfoW.side_effect = work_area
+            offsets = style.return_value
+            offsets.lookup.return_value = '-8 0 14 0'
+            _post_finish_choices(combo)
+            offsets.configure.assert_called_once_with('Finish0.TCombobox', postoffset=(-8, 0, 14, 174))
+            offsets.configure.reset_mock()
+            offsets.lookup.return_value = '-8 0 14 174'
+            combo.winfo_rooty.return_value = 500
+            _post_finish_choices(combo)
+            offsets.configure.assert_called_once_with('Finish0.TCombobox', postoffset=(-8, 0, 14, 0))
+            offsets.configure.reset_mock()
+            offsets.lookup.return_value = '-8 0 14 0'
+            _post_finish_choices(combo)
+            offsets.configure.assert_not_called()
 
 
 class ShutdownCommandTests(unittest.TestCase):
