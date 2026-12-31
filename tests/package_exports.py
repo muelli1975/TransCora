@@ -39,8 +39,14 @@ def fixtures(folder, ffmpeg):
         exif = Image.Exif()
         exif[315] = "TransCora QA"
         image.save(folder/f"Foto ä {i}.jpg",quality=98,exif=exif,icc_profile=profile)
-    media(ffmpeg,"-nostdin","-f","lavfi","-i","testsrc2=s=320x90:r=24:d=1","-f","lavfi","-i",
-          "anullsrc=r=48000:cl=stereo:d=1","-c:v","libx264","-preset","ultrafast",
+    # Non-musical impulses in separate channels at frame boundaries 6 and 18.
+    impulses=bytearray(48000*4)
+    for channel,index in enumerate((12000,36000)):
+        struct.pack_into("<h",impulses,index*4+channel*2,28500)
+    pcm_path=folder/"markers.pcm"
+    pcm_path.write_bytes(impulses)
+    media(ffmpeg,"-nostdin","-f","lavfi","-i","testsrc2=s=320x90:r=24:d=1",
+          "-f","s16le","-ar","48000","-ac","2","-i",pcm_path,"-c:v","libx264","-preset","ultrafast",
           "-pix_fmt","yuv420p","-c:a","aac",folder/"Film ä 1 Full-SBS.mp4")
     shutil.copyfile(folder/"Film ä 1 Full-SBS.mp4",folder/"Film ä 2 Full-SBS.mp4")
     for ext in ("jpg","mp4"):
@@ -76,7 +82,22 @@ def output_record(path, tools):
     print("DECODED",ascii(path.name),frames,video["avg_frame_rate"],video.get("duration"),
           samples,audio["channels"],audio["sample_rate"],audio.get("duration"),flush=True)
     assert video["codec_name"]=="h264" and audio["codec_name"]=="aac"
-    return dict(name=path.name,frames=frames,samples=samples,video={k:video.get(k) for k in
+    aac=media(tools.ffmpeg,"-i",path,"-map","0:a:0","-c:a","copy","-f","adts","-")
+    frame_data=json.loads(media(tools.ffprobe,"-select_streams","v:0","-show_frames",
+                                "-show_entries","frame=best_effort_timestamp_time","-of","json",path))
+    pts=[float(f["best_effort_timestamp_time"]) for f in frame_data["frames"]]
+    assert len(pts)==frames and audio["channels"]==2 and audio["sample_rate"]=="48000"
+    peaks=[]
+    for ch in range(2):
+        levels=memoryview(pcm).cast("h")[ch::2]
+        peak=max(range(samples),key=lambda i:abs(levels[i]))
+        assert abs(levels[peak])>1000
+        peaks.append(peak)
+    delta=[round(1000*(float(audio["start_time"])+p/48000-pts[f]),3)
+           for p,f in zip(peaks,(6,18))]
+    print("SYNC MS",ascii(path.name),peaks,pts[0],pts[6],pts[18],audio["start_time"],delta,flush=True)
+    return dict(name=path.name,frames=frames,samples=samples,peaks=peaks,delta=delta,
+                aac=sha256(aac).hexdigest(),video={k:video.get(k) for k in
                 ("codec_name","width","height","avg_frame_rate","color_range","color_space","color_transfer","color_primaries","sample_aspect_ratio")},
                 audio=[audio["codec_name"],audio["channels"],audio["sample_rate"]],
                 pixels=sha256(data).hexdigest(),pcm=sha256(pcm).hexdigest())
@@ -168,6 +189,11 @@ def compare(label, exe, folder):
         assert Path(settings.pop("input_folder"))==exe.parent
         assert settings["defaults"]==results[kind]["defaults"]
         results[kind]["settings"]=settings
+    for item in results["videos"]["files"]:
+        assert item["aac"]==original["aac"], "stream copy changed the AAC payload"
+        # The intermediate MKV uses millisecond ticks. Compare presentation
+        # times to actual video frames rather than counting padded AAC samples.
+        assert all(abs(a-b)<=2 for a,b in zip(item["delta"],original["delta"])),(item["delta"],original["delta"])
     Path(label+".json").write_text(json.dumps(results),encoding="utf-8")
 
 
