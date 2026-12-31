@@ -89,10 +89,22 @@ def exercise(exe, folder, iteration):
             assert main_window() == (pid, bounds)
             assert 0 <= dx < w and 0 <= dy < h
             if mac:
+                # Deliver real pointer motion through the desktop. Posting directly
+                # to the PID leaves the system pointer outside the Tk control.
+                target = (x+dx, y+dy)
                 for kind in (q.kCGEventMouseMoved, q.kCGEventLeftMouseDown, q.kCGEventLeftMouseUp):
-                    event = q.CGEventCreateMouseEvent(None, kind, (x+dx, y+dy), q.kCGMouseButtonLeft)
-                    q.CGEventPostToPid(pid, event)
-                    time.sleep(.08)
+                    if kind != q.kCGEventLeftMouseUp:
+                        front = next(p for p, _, _, (a,b,c,d) in windows()
+                                     if a<=target[0]<a+c and b<=target[1]<b+d)
+                        assert front == pid, (pid, front, target)
+                    event = q.CGEventCreateMouseEvent(None, kind, target, q.kCGMouseButtonLeft)
+                    q.CGEventSetIntegerValueField(event, q.kCGMouseEventClickState, 1)
+                    q.CGEventPost(q.kCGHIDEventTap, event)
+                    time.sleep(.12)
+                    if kind == q.kCGEventMouseMoved:
+                        pos = q.CGEventGetLocation(q.CGEventCreate(None))
+                        assert abs(pos.x-target[0])<=1 and abs(pos.y-target[1])<=1, (pos,target)
+                        print("POINTER", pos.x, pos.y, flush=True)
             else:
                 xtest.fake_input(D, X.MotionNotify, x=x+dx, y=y+dy)
                 D.sync()
@@ -134,10 +146,15 @@ def exercise(exe, folder, iteration):
         saved = json.loads((folder/"settings.json").read_text(encoding="utf-8-sig"))
         assert saved["schema_version"] == 2 and saved["language"] in ("de","en")
         print("CLOSED", iteration, saved["language"], flush=True)
+        return saved
     finally:
         if proc.poll() is None:
             os.killpg(proc.pid,signal.SIGTERM)
-            proc.wait(8)
+            try:
+                proc.wait(4)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait(4)
 
 
 if __name__ == "__main__":
@@ -152,6 +169,8 @@ if __name__ == "__main__":
             return hashlib.file_digest(stream, "sha256").hexdigest()
     sha = digest()
     print("EXECUTABLE", sha, flush=True)
-    for iteration in ("first", "restart"):
-        exercise(exe, folder, iteration)
-        assert digest()==sha
+    initial = exercise(exe, folder, "first")
+    assert digest()==sha
+    restored = exercise(exe, folder, "restart")
+    assert digest()==sha and restored == initial
+    print("SESSION STABLE", sha)
