@@ -17,7 +17,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         persist-credentials: false
-    - uses: muelli1975/StereoFine/.github/actions/early-start@86a4f3b7e1c8ebbc53d8da39dd2cb75f61fd4984
+    - uses: muelli1975/StereoFine/.github/actions/early-start@f7abdb87eec78bd7f8712b247bca855a0f790de3
       with:
         token: ${{ github.token }}
   compare-starts:
@@ -34,7 +34,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: muelli1975/StereoFine
-        ref: 86a4f3b7e1c8ebbc53d8da39dd2cb75f61fd4984
+        ref: f7abdb87eec78bd7f8712b247bca855a0f790de3
         persist-credentials: false
         path: checks
         sparse-checkout-cone-mode: false
@@ -78,7 +78,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: muelli1975/StereoFine
-        ref: 3d85b6b0e548550be05a3ea6ebec909c4a9ecf63
+        ref: f7abdb87eec78bd7f8712b247bca855a0f790de3
         path: checks
         persist-credentials: false
         sparse-checkout-cone-mode: false
@@ -120,7 +120,7 @@ jobs:
         persist-credentials: false
         path: checks
         repository: muelli1975/StereoFine
-        ref: 8b1fac1595ad251b73db374cc2c3ad3895f0abde
+        ref: f7abdb87eec78bd7f8712b247bca855a0f790de3
         sparse-checkout-cone-mode: false
         sparse-checkout: |
           /tests/package_manifest.py
