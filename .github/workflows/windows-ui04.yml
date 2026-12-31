@@ -20,6 +20,47 @@ jobs:
     - uses: muelli1975/StereoFine/.github/actions/early-start@f7abdb87eec78bd7f8712b247bca855a0f790de3
       with:
         token: ${{ github.token }}
+  navigation:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[navigation-test]')
+    runs-on: windows-2022
+    timeout-minutes: 14
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: muelli1975/StereoFine
+        ref: a464f3a7e409082757bda7535d7e45ae3215f073
+        persist-credentials: false
+        path: checks
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /tests/package_sources.py
+          /tests/wheel_timing.py
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - run: python -m pip install -r requirements-build.txt
+    - name: Verify the original ZIP and declared package identity
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+      run: |
+        $env:NOTE = $env:NOTE.Replace('[navigation-test]', '[startup-test]')
+        python checks/tests/package_sources.py --startup
+    - name: Check complete Tk focus cycles and audio dialog activation in the shipped code
+      env:
+        PYTHONUTF8: '1'
+      run: |
+        python -m zipfile -e (Get-ChildItem ui-package -Filter *.zip).FullName ui-unpacked
+        if ($LASTEXITCODE) { throw 'Cannot unpack the verified ZIP' }
+        python -u tests/package_navigation.py
   compare-starts:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[pair-start]')
     runs-on: windows-2022
