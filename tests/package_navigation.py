@@ -33,6 +33,17 @@ def settle(root, seconds=.025):
 def key(root, symbol, shift=False):
     target = root.focus_get()
     assert target is not None
+    if symbol == "KP_Enter":
+        # Tk's synthetic keysym omits the extended-key bit on Windows.
+        # Send the physical keypad Enter scan code to the focused control.
+        from ctypes import wintypes as W
+        post = u.PostMessageW
+        post.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
+        post.restype = W.BOOL
+        assert post(target.winfo_id(), 0x0100, 0x0D, 0x011C0001)
+        assert post(target.winfo_id(), 0x0101, 0x0D, 0xC11C0001)
+        settle(root,.12)
+        return
     target.event_generate("<KeyPress-"+symbol+">", state=int(shift))
     root.update()
     (root.focus_get() or target).event_generate("<KeyRelease-"+symbol+">", state=int(shift))
@@ -154,10 +165,21 @@ def check(dpi, lang):
         window.set_busy(True)
         settle(root)
         assert launch.instate(["disabled"]) and window.notebook.tab(window.image_tab,"state")=="disabled"
-        assert launch not in cycle(root, window.notebook,f"{dpi}-{lang}-busy")
+        busy = cycle(root, window.notebook,f"{dpi}-{lang}-busy-video")
+        assert launch not in busy and window.abort_button in busy and window.start_button not in busy
         window.set_busy(False)
         settle(root)
         assert not launch.instate(["disabled"]) and not errors, errors
+        window.notebook.select(window.image_tab)
+        settle(root,.25)
+        window.images.set_busy(True)
+        settle(root)
+        assert window.notebook.tab(window.video_tab,"state")=="disabled"
+        busy = cycle(root, window.notebook,f"{dpi}-{lang}-busy-images")
+        assert window.images.abort_button in busy and window.images.start_button not in busy
+        window.images.set_busy(False)
+        settle(root)
+        assert window.notebook.tab(window.video_tab,"state")=="normal" and not errors, errors
         print("NAVIGATION OK",dpi,lang,build["exe_sha256"],flush=True)
     finally:
         for callback in root.tk.splitlist(root.tk.call("after","info")):
