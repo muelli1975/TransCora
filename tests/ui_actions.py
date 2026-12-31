@@ -86,7 +86,8 @@ def check_transcora_menus(row):
                 f'field outside client at {index}')
         popup = record.get('popup')
         require(popup and inside(popup,row["work"])
-                and popup[0]<bounds[2] and bounds[0]<popup[2], f'no matching popup at {index}')
+                and popup[0]<bounds[2] and bounds[0]<popup[2]
+                and popup[1] <= bounds[3] + 12 and bounds[1] <= popup[3] + 12, f'no matching popup at {index}')
         labels = record.get('options')
         require(labels and isinstance(labels,list), f'empty list at {index}')
         if field[1] == 'Combobox':

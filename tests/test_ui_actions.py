@@ -126,6 +126,7 @@ class RequiredActions(unittest.TestCase):
                             ('focus',False),('unchanged',False),('shown',[]),('shown',['wrong']),
                             ('shown',['    a','✓  b']),('shown',['a','b']),
                             ('bounds',[20,720,170,748]),('popup',None),('popup',[40,148,140,762]),
+                            ('popup',[40,300,190,362]),('popup',[40,12,190,74]),
                             ('popup',[200,148,220,210])):
                 case=deepcopy(row)
                 case['menus'][5][key]=bad
