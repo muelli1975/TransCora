@@ -15,6 +15,9 @@ from PIL import ImageChops, ImageGrab
 from ui_windows import exe, sha, windows, scale, u, out, archive, APP, VERSION
 from ui_evidence import checked, digest
 from ui_ready import sample
+from ui_review import box
+from PIL import Image
+import shutil
 
 
 def wait_for(get, seconds=12):
@@ -115,8 +118,24 @@ def exercise(h, proc, row, name):
     def load(tab):
         path = (out / f'{name}-{tab}.json').resolve()
         kind = 'png' if tab else 'mp4'
-        data = dict(schema_version=1, kind='transcora-images' if tab else 'video',
-                    jobs=[{'source': str(path.with_name(f'test_{i:03}.{kind}'))} for i in range(40)])
+        folder = out.parent / 'test media'
+        folder.mkdir(exist_ok=True)
+        seed = folder / ('sample.'+kind)
+        if not seed.exists():
+            if tab:
+                Image.new('RGB',(128,64),(84,103,54)).save(seed)
+            else:
+                ffmpeg = next((exe.parent/'tools').rglob('ffmpeg.exe'))
+                subprocess.run([str(ffmpeg),'-nostdin','-v','error','-f','lavfi','-i',
+                                'color=blue:s=128x64:d=0.2','-c:v','mpeg4',str(seed)],
+                               check=True,timeout=20,creationflags=subprocess.CREATE_NO_WINDOW)
+        jobs = []
+        for i in range(40):
+            file = folder / f'Prüfung {i}_full_sbs.{kind}'
+            if not file.exists():
+                shutil.copyfile(seed,file)
+            jobs.append({'source':str(file)})
+        data = dict(schema_version=1, kind='transcora-images' if tab else 'video',jobs=jobs)
         path.write_text(json.dumps(data), encoding='utf-8')
         require_focus()
         click(*point(400, 96))
@@ -182,7 +201,9 @@ def exercise(h, proc, row, name):
         check_audio(h,result,windows,proc,out,name,press,APP)
         assert len(result['dialogs']) == 2
         times.update(result['audio_elapsed'])
+        row['audio'] = result['dialogs']
     else:
+        row['audio'] = []
         for i in range(2):
             require_focus()
             start = click(*point(640, 516 if row['dpi']==96 else 458))
@@ -190,15 +211,39 @@ def exercise(h, proc, row, name):
                           if w[0] != h and 'option' in w[1].lower() and u.GetForegroundWindow() == w[0]), None))
             times['audio'+str(i)] = round(time.monotonic()-start, 3)
             time.sleep(.35)
+            title = next(title for hw,title,_ in windows(proc.pid) if hw==dh)
+            bounds = box(dh)
+            ImageGrab.grab().save(out / f'{name}-audio{i}.png')
+            assert u.GetForegroundWindow()==dh
             key(27)
             wait_for(lambda: not u.IsWindowVisible(dh) and u.GetForegroundWindow() == h)
+            row['audio'].append([title,bounds,True])
             time.sleep(.35)
+    caption = 'Audio options' if row['lang']=='en' else 'Tonoptionen'
+    work = W.RECT()
+    assert u.SystemParametersInfoW(48,0,c.byref(work),0)
+    assert len(row['audio'])==2
+    for title,(left,top,right,bottom),closed in row['audio']:
+        assert title==caption and closed, (caption,row['audio'])
+        assert work.left<=left<right<=work.right and work.top<=top<bottom<=work.bottom
+    assert row['audio'][0][1] == row['audio'][1][1]
+    require_focus()
+    # No click or simulated focus adjustment before this key.
+    u.SetCursorPos(4,4)
+    start = time.monotonic()
+    key(32)
+    dh = wait_for(lambda: next((hw for hw,title,_ in windows(proc.pid)
+                               if title==caption and u.GetForegroundWindow()==hw),None),2)
+    row['keyboard_reopen'] = round(time.monotonic()-start,3)
+    assert row['keyboard_reopen'] <= .75
+    key(27)
+    wait_for(lambda: not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h)
 
 
-def run(dpi, name):
+def run(dpi, name, lang):
     scale(dpi)
-    row = dict(dpi=dpi, exe=sha, build=build)
-    (exe.parent/'settings.json').write_text('{"language":"de"}', encoding='utf-8')
+    row = dict(dpi=dpi, lang=lang, exe=sha, build=build)
+    (exe.parent/'settings.json').write_text(json.dumps(dict(schema_version=2,language=lang)), encoding='utf-8')
     proc = None
     try:
         proc, start, parent = explorer_launch()
@@ -244,8 +289,11 @@ if __name__ == '__main__':
     if build['mode']!='regular' or sys.argv[4:]!=['96','120','144']:
         raise SystemExit('Regular package and all three scales required')
     try:
-        results = [run(int(d), sys.argv[3]+'-'+d) for d in sys.argv[4:]]
+        results = []
+        for lang, order in [('de',sys.argv[4:]),('en',sys.argv[4:][::-1])]:
+            for d in order:
+                results.append(run(int(d),f'{sys.argv[3]}-{lang}-{d}',lang))
     finally:
         scale(96)
-    if not results or any('error' in r or r.get('exit') != 0 for r in results):
+    if len(results)!=6 or any('error' in r or r.get('exit') != 0 for r in results):
         raise SystemExit('Incomplete Explorer checks')

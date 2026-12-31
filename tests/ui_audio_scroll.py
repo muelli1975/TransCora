@@ -82,7 +82,10 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
         l,t,r,b = bounds
         assert work.left<=l<r<=work.right and work.top<=t<b<=work.bottom
         assert max(im.getpixel(((l+r)//2,t+14))[:3]) < 90
-        assert press(dh,27)
+        assert u.GetForegroundWindow() == dh
+        u.keybd_event(27,0,0,0)
+        time.sleep(.045)
+        u.keybd_event(27,0,2,0)
         time.sleep(.45)
         assert not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
         result['dialogs'].append([title,bounds,True])

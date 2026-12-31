@@ -1235,9 +1235,9 @@ class GuiTests(unittest.TestCase):
         window.set_busy(False)
         panel=window.images;window.notebook.select(window.image_tab)
         panel.add_paths([Path('Bild10_full_sbs.jpg'),Path('Bild2_full_sbs.jpg')])
-        ten,two=panel.jobs;panel.tree.selection_set(ten.id);self.root.update()
+        ten,two=panel.jobs;panel.tree.selection_set((ten.id,two.id));self.root.update()
         click(panel,'file');self.assertEqual(panel.tree.get_children(),(two.id,ten.id))
-        self.assertEqual(panel.tree.selection(),(ten.id,))
+        self.assertEqual(set(panel.tree.selection()),{ten.id,two.id})
         click(panel,'file');self.assertEqual(panel.tree.get_children(),(ten.id,two.id))
         for column in ('task','target','status'):self.assertTrue(panel.tree.heading(column,'command'))
         for owner in (window, panel):
@@ -1344,6 +1344,31 @@ class GuiTests(unittest.TestCase):
         self.root.update()
         self.assertLessEqual(button.winfo_rooty()+button.winfo_height(),
                              top+area.canvas.winfo_height()+1)
+
+    def test_audio_escape_returns_to_visible_launcher(self):
+        window = self.window
+        for language, caption in (('de', 'Tonoptionen'), ('en', 'Audio options')):
+            window.language = language
+            window.apply_language()
+            for bd in (False, True):
+                window.variables['target'].set(window.t('BD-3D' if bd else 'Anaglyph'))
+                window.option_changed('target')
+                if bd and not window.advanced.winfo_ismapped():
+                    window.toggle_advanced()
+                self.root.update()
+                launcher = window.advanced_audio_button if bd else window.format_audio_button
+                self.assertTrue(launcher.winfo_viewable())
+                window.tree.focus_force()
+                self.root.update()
+                for _ in range(2):
+                    launcher.invoke()
+                    self.root.update()
+                    self.assertTrue(window.audio_dialog.winfo_viewable())
+                    self.assertEqual(window.audio_dialog.title(), caption)
+                    window.audio_dialog.event_generate('<Escape>')
+                    self.root.update()
+                    self.assertFalse(window.audio_dialog.winfo_viewable())
+                    self.assertIs(self.root.focus_get(), launcher)
 
     def test_file_list_selection_and_option_scope(self):
         self.window.add_paths([Path('/one/A.mp4'), Path('/two/B.mkv')])

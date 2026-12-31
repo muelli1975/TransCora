@@ -1314,6 +1314,11 @@ class Window:
             return
         self.audio_dialog.grab_release()
         self.audio_dialog.withdraw()
+        # The normal and BD-3D layouts use different launch buttons.
+        for button in (self.format_audio_button, self.advanced_audio_button):
+            if button.winfo_viewable() and not button.instate(['disabled']):
+                button.focus_set()
+                break
 
     def set_busy(self, value):
         self.busy = value

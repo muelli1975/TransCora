@@ -286,7 +286,7 @@ jobs:
       name: Set up desktop capture
     - name: Normal EXE starts, restarts and repeated F1 in all three DPI modes
       run: python tests/ui_launch.py TransCora 1.3
-    - name: Launch the same EXE from Explorer and exercise both tabs
+    - name: Exercise both tabs and verify audio focus in German and English from Explorer
       if: always() && hashFiles('ui-package/build.json') != ''
       run: python tests/ui_transcora.py TransCora 1.3 regular 96 120 144
       env:
@@ -295,7 +295,7 @@ jobs:
       if: always() && hashFiles('ui-package/build.json') != ''
       env:
         TRANSCORA_REQUIRE_GUI: '1'
-      run: python -m unittest -v tests.test_gui.GuiTests.test_heading_rules_avoid_per_pixel_tiling_and_keep_shared_edges tests.test_gui.GuiTests.test_heading_clicks_sort_both_lists_preserve_selection_and_numeric_metadata tests.test_gui.GuiTests.test_audio_focus_does_not_move_visible_button_during_click
+      run: python -m unittest -v tests.test_gui.GuiTests.test_heading_rules_avoid_per_pixel_tiling_and_keep_shared_edges tests.test_gui.GuiTests.test_heading_clicks_sort_both_lists_preserve_selection_and_numeric_metadata tests.test_gui.GuiTests.test_audio_focus_does_not_move_visible_button_during_click tests.test_gui.GuiTests.test_audio_escape_returns_to_visible_launcher
     - uses: actions/upload-artifact@v4
       with:
         name: TransCora-1.3-Windows-UI-Checks
