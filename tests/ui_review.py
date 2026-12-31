@@ -243,25 +243,44 @@ def check(h,result,windows,proc,out,name,press,app):
             result['rate_restored']=final[mode]['value']==expected[0] and not final[rate]['enabled']
     result['dialogs']=[]
     result['dialog_checks']={}
-    for label in required_dialogs(app,lang):
-        if live and p.get('settings_scroll'):
-            ax,ay,top,bottom=p['settings_scroll']
-            u.SetCursorPos(pt.x+round((ax-x0)*sx),pt.y+round((ay-y0)*sy))
-            for _ in range(13):
-                u.mouse_event(2,0,0,0,0)
-                time.sleep(.065)
-                u.mouse_event(4,0,0,0,0)
-                time.sleep(.06)
-            time.sleep(.35)
-        buttons=visible_buttons()
-        matches=[i for i in buttons if i[1]==label]
+
+    def dialog_button(label):
+        # Selecting the last menu can already have revealed the audio button.
+        # Stop as soon as it is wholly visible, before it scrolls past the top.
+        matches=[i for i in p['buttons'] if i[1]==label and not i[3]]
         if len(matches)!=1:
-            raise AssertionError(f'expected one visible {label}, got {len(matches)}')
-        control=matches[0]
-        before=positions()['mapped']
-        if not focus(h):
-            raise AssertionError(f'focus missing before {label}')
-        move(control[2])
+            raise AssertionError(f'expected one enabled {label}, got {len(matches)}')
+        path=matches[0][0]
+        bar=p.get('settings_scroll') if live else None
+        for step in range(26):
+            state=positions()['buttons'].get(path)
+            if not state or not focus(h):
+                break
+            bounds,hit=state
+            _,y,_,height=bounds
+            if not bar or bar[2]<=y and y+height<=bar[3]:
+                if not hit or not seen(bounds):
+                    break
+                move(bounds)
+                snap('dialog-target')
+                current=positions()
+                if current['buttons'].get(path)!=[bounds,True] or not focus(h):
+                    raise AssertionError(f'button moved or lost focus before {label}')
+                result.setdefault('dialog_targets',{})[label]=dict(bounds=rect(bounds),steps=step)
+                return current['mapped']
+            if step==25:
+                break
+            ax,ay,top,bottom=bar
+            arrow=top+(bottom-ay)-1 if y<top else ay
+            u.SetCursorPos(pt.x+round((ax-x0)*sx),pt.y+round((arrow-y0)*sy))
+            u.mouse_event(2,0,0,0,0)
+            time.sleep(.06)
+            u.mouse_event(4,0,0,0,0)
+            time.sleep(.12)
+        raise AssertionError(f'no safe pointer target for {label}: {state}')
+
+    for label in required_dialogs(app,lang):
+        before=dialog_button(label)
         started=time.monotonic()
         u.mouse_event(2,0,0,0,0)
         time.sleep(.07)
