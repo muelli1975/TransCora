@@ -250,9 +250,12 @@ def exercise(h, proc, row, name):
         # and outline check as the instrumented build, without changing the app.
         from ui_audio_scroll import check_audio
         from ui_windows import press
+        # Measured in the regular 150% packages after scrolling. English
+        # needs 12 additional device pixels. Still require both gold edges.
+        label, width = {'de': ('Tonoptionen …', 152), 'en': ('Audio options …', 164)}[row['lang']]
         result = dict(monitor=144, window=144,
                       probe=dict(root=[0,0,1290,956], dpi=144,
-                                 buttons=[['','Tonoptionen …',[875,628,152,45],False]],
+                                 buttons=[['',label,[875,628,width,45],False]],
                                  settings_scroll=[1266,644,425,656]))
         check_audio(h,result,windows,proc,out,name,press,APP)
         assert len(result['dialogs']) == 2
