@@ -243,7 +243,23 @@ jobs:
       run: python -m pip install -r requirements-build.txt
     - name: Check Windows startup imports before opening the first image
       run: |
-        python -c "import sys; from transcora.gui.window import Window; from transcora.gui.images_panel import ImagePanel; from transcora.gui.image_view import ImageView; loaded = {'PIL.Image', 'PIL.ImageCms', 'PIL.ImageTk'} & sys.modules.keys(); assert not loaded, loaded"
+        @'
+        import sys
+        import customtkinter
+        tracked = {"PIL.Image", "PIL.ImageTk", "PIL.ImageCms", "PIL._imagingcms"}
+        toolkit = tracked.intersection(sys.modules)
+        print("CustomTkinter imports", sorted(toolkit))
+        from transcora.gui.window import Window
+        from transcora.gui.images_panel import ImagePanel
+        from transcora.gui.image_view import ImageView
+        from transcora.core.images import _srgb_profile
+        extra = tracked.intersection(sys.modules) - toolkit
+        print("Additional image imports before opening a file", sorted(extra))
+        assert not extra and "PIL.ImageCms" not in sys.modules
+        assert _srgb_profile.cache_info().currsize == 0
+        profile = _srgb_profile()
+        assert profile[36:40] == b"acsp" and _srgb_profile() is profile
+        '@ | python -
     - run: python tests/checkbox_controls.py
     - name: Verify the button roles, keyboard activation and standalone dialogs
       env:
