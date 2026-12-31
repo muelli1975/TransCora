@@ -40,6 +40,34 @@ def request_shutdown():
                       'Das Betriebssystem hat das Herunterfahren abgelehnt.')
 
 
+def _post_finish_choices(combo):
+    """Keep the three finish actions clear of the taskbar on the current monitor."""
+    import ctypes as ct
+    from ctypes import wintypes as wt
+
+    class MonitorInfo(ct.Structure):
+        _fields_ = [('size', wt.DWORD), ('bounds', wt.RECT),
+                    ('work', wt.RECT), ('flags', wt.DWORD)]
+
+    user = ct.WinDLL('user32')
+    user.MonitorFromWindow.restype = wt.HANDLE
+    monitor = user.MonitorFromWindow(wt.HWND(combo.winfo_id()), 2)
+    info = MonitorInfo(ct.sizeof(MonitorInfo))
+    if not monitor or not user.GetMonitorInfoW(wt.HANDLE(monitor), ct.byref(info)):
+        return
+    # Tk tests against screen height, including the taskbar. Reserve one
+    # field height per row. A positive height offset makes Tk post above.
+    y, height = combo.winfo_rooty(), combo.winfo_height()
+    reserve = height * len(CHOICES)
+    above = y + height + reserve > info.work.bottom and y - reserve >= info.work.top
+    name = combo.cget('style')
+    style = ttk.Style(combo)
+    offsets = combo.tk.splitlist(style.lookup(name, 'postoffset') or '0 0 0 0')
+    pad = max(0, combo.winfo_screenheight() - y + 1) if above else 0
+    if int(offsets[3]) != pad:
+        style.configure(name, postoffset=(*map(int, offsets[:3]), pad))
+
+
 class BatchFinish:
     def __init__(self, owner):
         self.owner = owner
@@ -56,6 +84,9 @@ class BatchFinish:
         ttk.Label(frame, text='Nach dem Stapel').pack(side='left', padx=(0, 8))
         combo = ttk.Combobox(frame, textvariable=self.choice, state='readonly', width=26,
                              values=[self.owner.t(text) for text in CHOICES])
+        if sys.platform == 'win32':
+            combo.configure(style=f'Finish{len(self.combos)}.TCombobox',
+                            postcommand=lambda: _post_finish_choices(combo))
         combo.pack(side='left')
         combo.bind('<<ComboboxSelected>>', self.selected)
         self.combos.append(combo)

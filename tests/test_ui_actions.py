@@ -125,7 +125,8 @@ class RequiredActions(unittest.TestCase):
             for key,bad in (('index',8),('path','.combo8'),('hit',False),('closed',False),
                             ('focus',False),('unchanged',False),('shown',[]),('shown',['wrong']),
                             ('shown',['    a','✓  b']),('shown',['a','b']),
-                            ('bounds',[20,720,170,748]),('popup',None),('popup',[200,148,220,210])):
+                            ('bounds',[20,720,170,748]),('popup',None),('popup',[40,148,140,762]),
+                            ('popup',[200,148,220,210])):
                 case=deepcopy(row)
                 case['menus'][5][key]=bad
                 with self.subTest(lang=lang,key=key), self.assertRaises(ValueError):
