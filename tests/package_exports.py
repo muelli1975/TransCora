@@ -2,6 +2,8 @@
 from dataclasses import asdict
 from hashlib import sha256
 import json
+import io
+import struct
 import os
 from pathlib import Path
 import shutil
@@ -49,18 +51,23 @@ def output_record(path, tools):
         with Image.open(path) as image:
             assert image.format=="JPEG" and image.size==(320,180)
             assert image.getexif().get(315)=="TransCora QA" and image.info.get("icc_profile")
+            profile=image.info["icc_profile"]
+            parsed=ImageCms.ImageCmsProfile(io.BytesIO(profile)).profile
+            assert parsed.xcolor_space.strip()=="RGB"
+            assert struct.unpack(">6H",profile[24:36])==parsed.creation_date.timetuple()[:6]
             return dict(name=path.name,size=image.size,artist=image.getexif()[315],
-                        icc=sha256(image.info["icc_profile"]).hexdigest(),
+                        icc=profile.hex(),
                         pixels=sha256(image.convert("RGB").tobytes()).hexdigest())
     assert path.suffix.lower()==".mp4"
-    probe=json.loads(media(tools.ffprobe,"-of","json","-show_streams",path))
+    probe=json.loads(media(tools.ffprobe,"-count_frames","-of","json","-show_streams",path))
     video, = [s for s in probe["streams"] if s["codec_type"]=="video"]
     audio, = [s for s in probe["streams"] if s["codec_type"]=="audio"]
-    data=media(tools.ffmpeg,"-i",path,"-map","0:v:0","-f","rawvideo","-pix_fmt","rgb24","-")
+    data=media(tools.ffmpeg,"-i",path,"-map","0:v:0","-fps_mode","passthrough","-f","rawvideo","-pix_fmt","rgb24","-")
     pcm=media(tools.ffmpeg,"-i",path,"-map","0:a:0","-f","s16le","-")
     frame_size=video["width"]*video["height"]*3
     assert data and pcm and len(data)%frame_size==0 and len(pcm)%(audio["channels"]*2)==0
     frames=len(data)//frame_size
+    assert frames==int(video["nb_read_frames"]), (frames,video)
     samples=len(pcm)//(audio["channels"]*2)
     print("DECODED",ascii(path.name),frames,video["avg_frame_rate"],video.get("duration"),
           samples,audio["channels"],audio["sample_rate"],audio.get("duration"),flush=True)
@@ -144,7 +151,8 @@ def compare(label, exe, folder):
             assert files[0]==first and all(p.parent==output for p in files)
             assert {p for p in output.rglob("*") if p.suffix.lower() in {".jpg",".jpeg",".mp4"}}==set(files)
             results[kind]=dict(defaults=defaults,status=states,files=[output_record(p,tools) for p in files])
-            print("OUTPUT",label,kind,json.dumps(results[kind]),flush=True)
+            print("OUTPUT",label,kind,json.dumps(results[kind] if kind=="videos" else
+                  [{k:v for k,v in row.items() if k!="icc"} for row in results[kind]["files"]]),flush=True)
         assert window.save_session()
         assert not errors, errors
     finally:
@@ -180,6 +188,13 @@ def run():
         assert digest(exe)==before
     previous,candidate=[json.loads(Path(name+".json").read_text(encoding="utf-8"))
                         for name in ("previous","candidate")]
+    for old,new in zip(previous["photos"]["files"],candidate["photos"]["files"],strict=True):
+        a,b=(bytes.fromhex(row.pop("icc")) for row in (old,new))
+        offsets=[i for i,(u,v) in enumerate(zip(a,b,strict=True)) if u!=v]
+        print("ICC DIFFERENCES",offsets,struct.unpack(">6H",a[24:36]),struct.unpack(">6H",b[24:36]),flush=True)
+        # Pillow constructs the output sRGB profile independently on each run.
+        # Only the validated dateTimeNumber may differ, including its seconds.
+        assert a[:24]==b[:24] and a[36:]==b[36:]
     for kind in ("photos","videos"):
         for key,value in previous[kind].items():
             assert value==candidate[kind][key], (kind,key,value,candidate[kind][key])
