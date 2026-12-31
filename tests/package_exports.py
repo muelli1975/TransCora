@@ -164,6 +164,8 @@ def compare(label, exe, folder):
     for kind, filename in (("photos","image-settings.json"),("videos","settings.json")):
         settings=json.loads((exe.parent/filename).read_text(encoding="utf-8"))
         assert Path(settings.pop("output_folder"))==exe.parent/"QA output"/kind
+        # No file picker ran. Each installation must retain its own initial directory.
+        assert Path(settings.pop("input_folder"))==exe.parent
         assert settings["defaults"]==results[kind]["defaults"]
         results[kind]["settings"]=settings
     Path(label+".json").write_text(json.dumps(results),encoding="utf-8")
