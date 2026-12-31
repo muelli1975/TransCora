@@ -20,6 +20,53 @@ jobs:
     - uses: muelli1975/StereoFine/.github/actions/early-start@86a4f3b7e1c8ebbc53d8da39dd2cb75f61fd4984
       with:
         token: ${{ github.token }}
+  compare-starts:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[pair-start]')
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: muelli1975/StereoFine
+        ref: 86a4f3b7e1c8ebbc53d8da39dd2cb75f61fd4984
+        persist-credentials: false
+        path: checks
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /tests/package_sources.py
+          /tests/early_start.py
+          /tests/ui_evidence.py
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - run: python -m pip install Pillow==11.3.0
+    - name: Authenticate both ZIPs against the two specified runs
+      shell: pwsh
+      env:
+        NOTE: ${{ github.event.head_commit.message }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if ($env:NOTE -notmatch '\[pair-start\] (\d+ [0-9a-f]{64}) (\d+ [0-9a-f]{64})\b') { throw 'Expected two run numbers and SHA-256 values' }
+        $before = $Matches[1]
+        $after = $Matches[2]
+        New-Item -ItemType Directory baseline | Out-Null
+        Push-Location baseline
+        $env:NOTE = "[startup-test] $before"
+        python ../checks/tests/package_sources.py --startup
+        if ($LASTEXITCODE) { throw 'Cannot authenticate the baseline' }
+        Pop-Location
+        $env:NOTE = "[startup-test] $after"
+        python checks/tests/package_sources.py --startup
+    - name: Alternate starts with new and saved settings
+      run: python tests/compare_starts.py
   response:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[response-test]')
     runs-on: windows-2022
