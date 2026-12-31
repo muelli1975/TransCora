@@ -1,108 +1,16 @@
 """Walk the packaged TransCora controls, using real Tk focus in both directions."""
-from pathlib import Path
 import ctypes
 import hashlib
 import json
 import os
 import subprocess
 import sys
-import time
 import traceback
 
-sys.path.insert(0, str(Path("checks/tests").resolve()))
+sys.path.insert(0, os.environ["NAVIGATION_SUPPORT"])
 from wheel_timing import build, dist, exe, load_shipped
 from ui_display import info, scale, u
-
-
-def controls(parent):
-    for child in parent.winfo_children():
-        if child.winfo_toplevel() is parent.winfo_toplevel() and child.winfo_viewable():
-            yield child
-            yield from controls(child)
-
-
-def settle(root, seconds=.025):
-    end = time.monotonic()+seconds
-    while True:
-        root.update()
-        if time.monotonic() >= end:
-            return
-        time.sleep(.003)
-
-
-def key(root, symbol, shift=False):
-    target = root.focus_get()
-    assert target is not None
-    if symbol == "KP_Enter":
-        # Tk's synthetic keysym omits the extended-key bit on Windows.
-        # Send the physical keypad Enter scan code to the focused control.
-        from ctypes import wintypes as W
-        post = u.PostMessageW
-        post.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM]
-        post.restype = W.BOOL
-        assert post(target.winfo_id(), 0x0100, 0x0D, 0x011C0001)
-        assert post(target.winfo_id(), 0x0101, 0x0D, 0xC11C0001)
-        settle(root,.12)
-        return
-    target.event_generate("<KeyPress-"+symbol+">", state=int(shift))
-    root.update()
-    (root.focus_get() or target).event_generate("<KeyRelease-"+symbol+">", state=int(shift))
-    settle(root)
-
-
-def visible(widget):
-    assert widget.winfo_viewable(), widget
-    left, top = widget.winfo_rootx(), widget.winfo_rooty()
-    w, h = widget.winfo_width(), widget.winfo_height()
-    assert w > 1 and h > 1, widget
-    hit = widget.winfo_containing(left+w//2, top+h//2)
-    assert hit is widget or str(hit).startswith(str(widget)+"."), (widget,hit,left,top,w,h)
-    for parent in widget_parents(widget):
-        if parent.winfo_class() == "Canvas":
-            start = top-parent.winfo_rooty()
-            assert 0 <= start and start+h <= parent.winfo_height(), (widget,start,h,parent.winfo_height())
-
-
-def widget_parents(widget):
-    while widget is not widget.winfo_toplevel():
-        widget = widget.master
-        yield widget
-
-
-def cycle(top, first, label):
-    first.focus_set()
-    settle(top, .12)
-    assert top.focus_get() is first, (label,first,top.focus_get())
-    path = []
-    while True:
-        item = top.focus_get()
-        assert item is not None and item.winfo_toplevel() is top
-        if path and item is first:
-            break
-        assert item not in path and len(path)<180, (label, item, path)
-        assert not hasattr(item,"instate") or not item.instate(["disabled"]), item
-        visible(item)
-        path.append(item)
-        key(top,"Tab")
-    assert len(path)>1
-    required = []
-    for item in controls(top):
-        if item.winfo_class() in ("TButton", "TMenubutton", "TCombobox", "TSpinbox",
-                                   "TEntry", "TCheckbutton", "TRadiobutton", "Treeview"):
-            if not item.instate(["disabled"]) and str(item.cget("takefocus")) != "0":
-                required.append(item)
-        elif item.winfo_class()=="Label" and str(item.cget("takefocus")) not in ("","0"):
-            owner = item.master
-            if getattr(owner,"_state","normal") == "normal":
-                required.append(item)
-    missing = [str(w) for w in required if w not in path]
-    assert not missing, (label, "missing", missing)
-    for expected in reversed(path):
-        key(top,"Tab",True)
-        assert top.focus_get() is expected, (label,expected,top.focus_get())
-        visible(expected)
-    print("TAB CYCLE",label,len(path),len(required),flush=True)
-    return path
+from keyboard_navigation import cycle, key, settle, visible
 
 
 def check(dpi, lang):
