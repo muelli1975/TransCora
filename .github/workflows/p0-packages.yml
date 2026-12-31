@@ -256,7 +256,7 @@ jobs:
       with:
         persist-credentials: false
         repository: muelli1975/StereoFine
-        ref: d49262489005ed775356e7cefd5d60aee067b251
+        ref: b3d0e7c9ef0d1bfaf5a1bc587c8c7c71a81f6245
         path: qa-tools
         sparse-checkout: .github/actions/release-desktop
     - name: Check first visible window and restart from the archive
