@@ -17,6 +17,7 @@ import uuid
 from .model import Job, Options, app_root, frame_rate, LAYOUTS, COMPATIBILITY_NOTE, ANAGLYPH_PLAYER_NOTE
 from .naming import filename_layout, reserve_output
 from .toolchain import Toolchain, process_options
+from . import animation_input as anim
 from .mp4 import packed_stereo_boxes
 from .video import requested_rate, rate_filters, rate_ticks
 from .sdr_color import rgb_input, SDR_TAGS
@@ -57,7 +58,17 @@ def capture(args: list[str], cancel: threading.Event | None = None, timeout: flo
         stop_process(process)
 
 
+def animation_source(tools, path, cancel):
+    def check():
+        if cancel is not None and cancel.is_set():
+            raise Cancelled()
+    return anim.video_input(path, getattr(tools, 'ffmpeg', None), check)
+
+
 def probe(tools: Toolchain, path: Path, cancel: threading.Event | None = None, expected_videos: int = 1) -> dict:
+    if path.suffix.lower() in anim.EXTENSIONS:
+        with animation_source(tools, path, cancel) as actual:
+            return probe(tools, actual, cancel, expected_videos)
     if not path.is_file():
         raise ValueError(f"Datei fehlt: {path}")
     args = [str(tools.ffprobe), "-v", "error", "-protocol_whitelist", "file,pipe",
@@ -425,7 +436,11 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
     def stage(text):
         if phase:
             phase(('BD-3D: ' if options.target == 'bd3d' else 'Testen: ')+text)
-    info = inspect_source(tools, job.source, cancel, options.layout, phase=stage)
+    stamp = anim.sequence_stamp(job.source)
+    with animation_source(tools, job.source, cancel) as actual:
+        info = inspect_source(tools, actual, cancel, options.layout, phase=stage)
+    if stamp:
+        info['sequence_stamp'] = stamp
     after = job.source.stat()
     if not before or (before.st_mtime_ns, before.st_size) != (after.st_mtime_ns, after.st_size):
         raise ValueError("Die Quelldatei wurde während der Prüfung geändert.")
@@ -443,8 +458,11 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
         if side.get("side_data_type") in {"Spherical Mapping", "Display Matrix"}:
             raise ValueError("Gedrehte oder VR-projizierte Quelle: In dieser Version bitte vorher als normales SBS/OU vorbereiten.")
     hint_warning = None
+    wiggle = (job.source.suffix.lower() in anim.EXTENSIONS or
+              (job.source.suffix.lower() == '.mp4' and (job.source.stem.lower().endswith('_wiggle')
+               or any(f'_wiggle_{fps}fps_' in job.source.stem.lower() for fps in (30, 60)))))
     try:
-        hint = filename_layout(job.source.stem)
+        hint = None if wiggle else filename_layout(job.source.stem)
     except ValueError as error:
         if options.layout == "auto":
             raise
@@ -480,6 +498,8 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
                 review_warnings.append(warnings[-1])
         if multiview.get('playlist'):
             warnings.append('Blu-ray-ISO: Längste Film-Playlist '+multiview['playlist']+' ausgewählt.')
+    elif wiggle and options.layout == "auto":
+        layout, swap = 'mono', False
     elif options.layout == "auto":
         if not hint:
             hint = geometry_hint
@@ -578,7 +598,8 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
         except ValueError:
             raise ValueError("Quelle liegt nicht unter der gespeicherten Ordnerwurzel.") from None
     naming_options = replace(options, layout=layout, swap=swap) if options.target == "framerate" else options
-    output = reserve_output(job.source, folder, naming_options, catalog[options.method]["suffix"], reserved)
+    name = job.source.with_name(job.source.parent.name + '.png') if stamp else job.source
+    output = reserve_output(name, folder, naming_options, catalog[options.method]["suffix"], reserved)
     duration = 0.0
     try:
         duration = float(video.get("duration") or info.get("format", {}).get("duration") or 0)
@@ -586,7 +607,8 @@ def plan_job(tools: Toolchain, job: Job, output_root: Path, reserved: set[str],
             duration = 0.0
     except (ValueError, TypeError):
         pass
-    reason = (f"{multiview['kind'].upper()} · Zwei vollständige Halbbilder aus dem Bitstream" if multiview else
+    reason = ("Mono / 2D · Animation" if wiggle and options.layout == 'auto' else
+              f"{multiview['kind'].upper()} · Zwei vollständige Halbbilder aus dem Bitstream" if multiview else
               f"{LAYOUTS[layout]} · " + ((f"erkannt am Dateizusatz in {job.source.name}" if filename_layout(job.source.stem)
                   else 'erkannt an Stereo-Metadaten und Halbbildgeometrie') if options.layout == "auto" else "manuell gewählt"))
     warnings = list(dict.fromkeys(warnings))

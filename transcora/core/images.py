@@ -21,7 +21,7 @@ from .storage import write_json
 
 from .heif import EXTENSIONS as HEIF_EXTENSIONS
 
-EXTENSIONS = HEIF_EXTENSIONS | {'.jpg', '.jpeg', '.jps', '.png', '.pns', '.tif', '.tiff', '.bmp', '.webp', '.mpo'}
+EXTENSIONS = HEIF_EXTENSIONS | {'.jpg', '.jpeg', '.jps', '.png', '.pns', '.tif', '.tiff', '.bmp', '.webp', '.avif', '.mpo'}
 TASKS = {'convert': 'Bilder konvertieren', 'mpo': 'MPO verlustfrei teilen'}
 LAYOUTS = {'auto': 'Automatisch', 'mono': 'Mono / 2D', 'full_sbs': 'Full-SBS', 'half_sbs': 'Half-SBS',
            'full_ou': 'Full-OU', 'half_ou': 'Half-OU', 'row_interleaved': 'Zeilenverschachtelt'}
@@ -165,7 +165,7 @@ def inspect(path: Path, *, require_equal_size=True, cancel=None):
         mpo = image.format == 'MPO'
         if (mpo and count != 2) or (not mpo and count != 1):
             raise ValueError('Nur einzelne Bilder oder MPO mit genau zwei Halbbildern werden unterstützt.')
-        if image.mode.startswith('I') or image.mode == 'F':
+        if image.mode in ('I', 'F'):
             raise ValueError('16-Bit-/Fließkommabilder sind noch nicht freigegeben; 8-Bit-Kopie verwenden.')
         size = image.size
         orientation = image.getexif().get(274, 1)
@@ -308,6 +308,8 @@ def plans(jobs: list[ImageJob], output: Path, cancel: threading.Event, *, reserv
 def normalized(source: Path, frame=0):
     from PIL import Image, ImageOps
     with Image.open(source) as original:
+        if original.format != 'MPO' and getattr(original, 'is_animated', False):
+            raise ValueError('Animation in der Videoeingabe öffnen / Open animations as video')
         original.seek(frame)
         profile = original.info.get('icc_profile')
         image = ImageOps.exif_transpose(original).copy()
@@ -315,6 +317,8 @@ def normalized(source: Path, frame=0):
 
 
 def normalize_pixels(image, profile=None):
+    if image.mode.startswith('I;16'):
+        image = image.convert('I').point(lambda value: value * (1.0 / 257) + 0.5).convert('L')
     alpha = image.getchannel('A') if 'A' in image.getbands() else (
         image.convert('RGBA').getchannel('A') if 'transparency' in image.info else None)
     image = image.convert('RGB')

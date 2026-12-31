@@ -1,6 +1,7 @@
 from __future__ import annotations
 from . import ui_standard as ui, windows_dpi
 from ..dialog_buttons import DialogButton, window_button
+from ..core import animation_input as anim
 from .remaining import RemainingTime
 from .batch_finish import BatchFinish
 
@@ -1104,7 +1105,9 @@ class Window:
         existing = {os.path.normcase(str(job.source.resolve())) for job in self.jobs}
         added = []
         for path in paths:
-            path = Path(path).resolve()
+            path = anim.first_frame(path).resolve()
+            if path.suffix.lower() in anim.EXTENSIONS and not anim.is_animation(path):
+                continue
             key = os.path.normcase(str(path))
             if key in existing or path.suffix.lower() not in VIDEO_EXTENSIONS:
                 continue
@@ -1149,6 +1152,9 @@ class Window:
                     if excluded_output is not None and resolved.is_relative_to(excluded_output):
                         continue
                     if folder not in resolved.parents:
+                        continue
+                    if resolved.suffix.lower() in anim.EXTENSIONS and (
+                            anim.first_frame(resolved) != resolved or not anim.is_animation(resolved)):
                         continue
                     paths.append(resolved)
             self.events.put(("paths", (sorted(paths, key=lambda p: str(p).casefold()), folder)))

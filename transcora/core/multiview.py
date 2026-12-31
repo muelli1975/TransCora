@@ -429,7 +429,7 @@ def input_args(plan, copyts=False, seconds=None):
         if seconds is None:
             args += ['-i', str(runtime['source'])]
         return args
-    return (['-ss', str(seconds)] if seconds is not None else [])+['-i', str(plan.source)]
+    return (['-ss', str(seconds)] if seconds is not None else [])+['-i', str(plan.info.get('animation_path', plan.source))]
 
 
 @contextmanager
@@ -437,6 +437,13 @@ def runtime(tools, plan, cancel, seconds=None, emit=None):
     """Own compressed temporary inputs and decoder lifetime for one operation."""
     desc = plan.info.get('multiview')
     if not desc or desc['kind'] != 'mvc':
+        from .engine import animation_source, anim
+        if plan.source.suffix.lower() in anim.EXTENSIONS:
+            if plan.info.get('sequence_stamp') != anim.sequence_stamp(plan.source):
+                raise ValueError('PNG-Folge geändert / PNG sequence changed')
+            with animation_source(tools, plan.source, cancel) as actual:
+                yield replace(plan, info=dict(plan.info, animation_path=str(actual))), None
+            return
         yield plan, None
         return
     from .engine import stop_process, Cancelled
