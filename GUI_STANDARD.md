@@ -27,6 +27,12 @@ Die Anwendung bestimmt Beschriftung, Aktion und Sperren. Das lokale Theme legt f
 
 Die Kästchen haben regulär 24 × 24 logische Pixel. Das lokale Theme verbindet Kästchen und Beschriftung zu einem Tabziel. Die Leertaste schaltet den Wert. Tab und Umschalt+Tab müssen verborgene und gesperrte Optionen überspringen. `tests/checkbox_controls.py` prüft Klick, Fokus, Haken, gesperrte Werte, Maße und Sichtbarkeit in einer scrollbaren Liste bei drei Skalierungen. Die kompakte Größe im Test ist ein zusätzlicher Prüffall.
 
+## Prüfung der Dialoge und Pakete
+
+Vor dem Einblenden müssen Dialogtasten dieselben Maße anfordern wie im sichtbaren Fenster. Die Tasten der Hauptanwendung verwenden die gemeinsame Tastatursteuerung. Eigenständig geöffnete Dialoge behalten die lokale Steuerung.
+
+Für den Vergleich der Reaktionszeiten und des Speicherbedarfs unter Windows gilt `[response-test] LAUFNUMMER SHA256`. Die Prüfsumme gehört zur ZIP-Datei der regulären Fassung. Die Prüfung vergleicht die beiden Programme auf demselben Desktop.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](transcora/gui/ui_standard.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.
