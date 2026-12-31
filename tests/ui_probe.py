@@ -211,6 +211,19 @@ def _ui04_probe(root):
                     continue
                 text = item.get() if isinstance(item, ttk.Combobox) else str(item.cget('text'))
                 items.append([text, x-left, y-top, w, h, item.winfo_reqwidth()])
+            samples = data.setdefault('picker_width', {})[key] = []
+            for field in walk(root):
+                if not isinstance(field, ttk.Button) or field.cget('text') not in ('Auswählen …', 'Choose'):
+                    continue
+                x, y, w, h = rect(field)
+                face = style.lookup(field.cget('style') or 'TButton', 'font') or 'TkDefaultFont'
+                used = measure(face, field.cget('text'))
+                samples.append([str(field.cget('text')), used, field.winfo_reqwidth(), rect(field)])
+                if (w < used + 8 or w < field.winfo_reqwidth() - 1 or x < left or x + w > left + width
+                        or h < field.winfo_reqheight() - 1):
+                    data['problems'].append(['picker clip', key, samples[-1]])
+            if not samples:
+                data['problems'].append(['missing folder button', key])
             headings[key] = [width, items]
             for label in (('TransCora',), ('3D-Videos und Stereofotos konvertieren', 'Convert 3D videos and stereo photos')):
                 matches = [it for it in items if it[0] in label]
