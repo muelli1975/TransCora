@@ -5,7 +5,7 @@ Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.10](docs/Gesta
 ## Geltungsbereich und Nachweise
 
 - Die [lokale Normfassung 0.10](docs/Gestaltungs-und-Bedienstandard_0.10.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/8e0d1252da6f81817bb52036827ceb2e16095954/docs/Gestaltungs-und-Bedienstandard_0.10.md). Die Git-Dateikennung lautet `90a03f633439ec91d6ef7999cd6343ceb539255e`. Der Abgleich funktioniert ohne Netzwerk.
-- Der gemeinsame Tk-Baustein `ui_standard.py` hat den Implementierungsstand 0.8. Für Kopfzeilen und das Anwendungsfenster ist der jeweilige Aufrufer zuständig.
+- Die Konstante `STANDARD` in [`ui_standard.py`](transcora/gui/ui_standard.py) nennt die Fassung des gemeinsamen Tk-Bausteins. Für Kopfzeilen und das Anwendungsfenster ist der jeweilige Aufrufer zuständig.
 - Die Windows-Messung 0.5 prüft in der Messfassung zusätzliche interne Zustände. Die reguläre Fassung wird von außen auf Fensterstart, Bedienung und Schließen geprüft. Maßgeblich sind die tatsächlich ausgeführten Fälle mit Archivprüfsumme. Eine bestandene Quellprüfung lässt noch keine Aussage über den Paketstart zu.
 - `python tests/test_ui_actions.py` prüft Normkopie, Baustein, Pflichtaktionen und Gegenproben. Bei einer neuen Fassung Referenz, lokale Kopie und Prüfwerte gemeinsam aktualisieren. Vor dem Austausch die unten aufgeführten Besonderheiten am Programm nachprüfen.
 
