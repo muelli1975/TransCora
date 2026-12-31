@@ -51,6 +51,15 @@ class RequiredActions(unittest.TestCase):
                         with self.subTest(app=app,lang=lang,dialog=i,case=case), self.assertRaises(ValueError):
                             check_actions(app,r)
 
+    def test_require_observed_map(self):
+        for app in ("Dreamhild","TransCora","Scalerina","RestoRenate"):
+            row=fixture(app,"en")
+            self.assertTrue(row["dialog_checks"])
+            for state in row["dialog_checks"].values():
+                state["opens"]=None
+            with self.assertRaises(ValueError):
+                check_actions(app,row)
+
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)
         self.assertIn('Queue …',required_dialogs('Dreamhild','en'))

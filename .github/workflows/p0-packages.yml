@@ -231,6 +231,7 @@ jobs:
     - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       shell: powershell
     - run: python tests/test_ui_evidence.py
+    - run: python tests/test_ui_actions.py
     - name: Install pinned build dependency
       run: python -m pip install -r requirements-build.txt
     - name: Verify the button roles, keyboard activation and standalone dialogs

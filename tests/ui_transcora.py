@@ -299,7 +299,35 @@ def exercise(h, proc, row, name):
     wait_for(lambda: not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h)
 
 
-def run(dpi, name, lang):
+def deliberate_switch(h, parent, start, row):
+    """Send an ordinary Alt+Tab only after capturing passive startup state."""
+    assert u.GetForegroundWindow()==h and u.IsWindowVisible(parent)
+    row["explorer_before"]=parent
+    row["switch_at"]=round(time.monotonic()-start,3)
+    u.keybd_event(18,0,0,0)
+    try:
+        key(9)
+    finally:
+        u.keybd_event(18,0,2,0)
+    wait_for(lambda:u.GetForegroundWindow()==parent,3)
+    row["explorer_active_at"]=round(time.monotonic()-start,3)
+    until=time.monotonic()+2.5
+    readings=[]
+    row["passive_after_alt_tab"]=readings
+    while True:
+        active=u.GetForegroundWindow()
+        readings.append([round(time.monotonic()-start,3),active])
+        if active!=parent:
+            raise AssertionError(("Lost foreground after explicit switch",active,parent,h))
+        if time.monotonic()>=until:
+            break
+        time.sleep(.025)
+    row["after_switch"]=sample(h,start)
+    assert u.GetForegroundWindow()==parent and not row["after_switch"]["foreground"]
+    assert row["after_switch"]["responded"] and row["after_switch"]["enabled"]
+
+
+def run(dpi, name, lang, switch_away=False):
     scale(dpi)
     row = dict(dpi=dpi, lang=lang, exe=sha, build=build)
     (exe.parent/'settings.json').write_text(json.dumps(dict(schema_version=2,language=lang)), encoding='utf-8')
@@ -308,10 +336,16 @@ def run(dpi, name, lang):
         proc, start, parent = explorer_launch()
         h, title, _ = wait_for(lambda: next((w for w in windows(proc.pid) if 'TransCora' in w[1]), None), 40)
         row.update(visible=round(time.monotonic()-start, 3), title=title, first=sample(h, start))
+        if switch_away:
+            state=row["first"]
+            assert all(state[k] for k in ("foreground","focus","active","enabled","responded")),state
+            assert row["visible"]<=3.5 and state["delay"]<=.35
+            deliberate_switch(h,parent,start,row)
+            assert checked(archive,APP,VERSION,digest(exe))==build
+            return row
         time.sleep(.55)
         row['settled'] = sample(h, start)
         print('EXPLORER', row, flush=True)
-        exercise(h, proc, row, name)
         for state in (row['first'],row['settled']):
             if not all(state[key] for key in ('foreground','focus','active','enabled','responded')):
                 raise ValueError(f'Background or unresponsive start: {state}')
@@ -319,6 +353,7 @@ def run(dpi, name, lang):
                 raise ValueError('Blocked UI thread')
         if row['visible'] > 3.5:
             raise ValueError('Slow Explorer launch')
+        exercise(h, proc, row, name)
         if len(row['input'])!=18 or max(row['input'].values()) > .75:
             raise ValueError('Missing or slow input response')
         if checked(archive,APP,VERSION,digest(exe))!=build:
@@ -352,7 +387,9 @@ if __name__ == '__main__':
         for lang, order in [('de',sys.argv[4:]),('en',sys.argv[4:][::-1])]:
             for d in order:
                 results.append(run(int(d),f'{sys.argv[3]}-{lang}-{d}',lang))
+        for dpi in (144,96,120):
+            results.append(run(dpi,f'alt-tab-{dpi}',"de",switch_away=True))
     finally:
         scale(96)
-    if len(results)!=6 or any('error' in r or r.get('exit') != 0 for r in results):
+    if len(results)!=9 or any('error' in r or r.get('exit') != 0 for r in results):
         raise SystemExit('Incomplete Explorer checks')
