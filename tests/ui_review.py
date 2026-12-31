@@ -178,8 +178,13 @@ def check(h,result,windows,proc,out,name,press,app):
             x,y,w,height = item['rect']
             if y >= top and y+height <= bottom:
                 break
-            u.SetCursorPos(pt.x+round((ax-x0-50)*sx),pt.y+round(((top+bottom)//2-y0)*sy))
-            u.mouse_event(0x800,0,0,120 if y<top else -120,0)
+            # Wheel events over gaps in the settings body can be ignored.
+            # Use the measured scrollbar arrow and re-read the hit test.
+            arrow=top+(bottom-ay)-1 if y<top else ay
+            u.SetCursorPos(pt.x+round((ax-x0)*sx),pt.y+round((arrow-y0)*sy))
+            u.mouse_event(2,0,0,0,0)
+            time.sleep(.06)
+            u.mouse_event(4,0,0,0,0)
             time.sleep(.12)
         raise AssertionError(f'no safe pointer target for {path}: {item}')
 
@@ -227,7 +232,7 @@ def check(h,result,windows,proc,out,name,press,app):
             shown=after['options'] if popup else []
             item['options']=['Laden','Speichern unter …','Löschen'] if lang=='de' else ['Load','Save as …','Delete']
         result['menus'].append(dict(index=n,path=path,hit=item['hit'],bounds=rect(item['rect']),
-            options=item['options'],shown=shown,popup=popup,focus=focus(h),
+            options=item['options'],value=item['value'],shown=shown,popup=popup,focus=focus(h),
             closed=not preset_popup() and not after.get('shown') and not any(w[0]!=h for w in windows(proc.pid)),
             unchanged=item['value']==after['value']))
         if not result['menus'][-1]['closed'] or not result['menus'][-1]['focus']:

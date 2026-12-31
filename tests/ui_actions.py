@@ -87,8 +87,14 @@ def check_transcora_menus(row):
         popup = record.get('popup')
         require(popup and popup[0]<popup[2] and popup[1]<popup[3]
                 and popup[0]<bounds[2] and bounds[0]<popup[2], f'no matching popup at {index}')
-        require(record.get('options') and record.get('shown') == record['options'],
-                f'wrong list at {index}')
+        labels = record.get('options')
+        require(labels and isinstance(labels,list), f'empty list at {index}')
+        if field[1] == 'Combobox':
+            current = record['value']
+            # Editable custom values may legitimately match no list entry.
+            selected = labels.index(current) if current in labels else -1
+            labels = [('✓  ' if i == selected else '    ') + v for i,v in enumerate(labels)]
+        require(record.get('shown') == labels, f'wrong list or checkmark at {index}')
 
 
 def check_actions(app, row):

@@ -18,10 +18,11 @@ def fixture(app,lang):
                ['.c','Menu','Hidden',5,100,[25,580,100,30]]]),
            menus=[[0,'Alpha',[20,40,120,70]], [1,'Beta',[20,80,120,110]]],expected_menus=2)
     if app == 'TransCora':
-        r['probe']['fields'] = [[f'.combo{n}'] for n in range(10)]
+        r['probe']['fields'] = [[f'.combo{n}', 'Menubutton' if n==1 else 'Combobox'] for n in range(10)]
         r.update(expected_menus=10,rate_restored=True,menus=[
             dict(index=n,path=f'.combo{n}',hit=True,focus=True,closed=True,unchanged=True,
-                 bounds=[40,120,190,148],popup=[40,148,190,210],options=['a','b'],shown=['a','b'])
+                 bounds=[40,120,190,148],popup=[40,148,190,210],options=['a','b'],value='a',
+                 shown=['a','b'] if n==1 else ['✓  a','    b'])
             for n in range(10)])
     if app in HELP:
         r.update(help=[HELP[app][i],[20,30,640,480],96],help_focus=True,help_return=True)
@@ -118,8 +119,12 @@ class RequiredActions(unittest.TestCase):
         for lang in ('de','en'):
             row=fixture('TransCora',lang)
             check_actions('TransCora',row)
+            custom=deepcopy(row)
+            custom['menus'][8].update(value='custom',shown=['    a','    b'])
+            check_actions('TransCora',custom)
             for key,bad in (('index',8),('path','.combo8'),('hit',False),('closed',False),
                             ('focus',False),('unchanged',False),('shown',[]),('shown',['wrong']),
+                            ('shown',['    a','✓  b']),('shown',['a','b']),
                             ('bounds',[20,720,170,748]),('popup',None),('popup',[200,148,220,210])):
                 case=deepcopy(row)
                 case['menus'][5][key]=bad
