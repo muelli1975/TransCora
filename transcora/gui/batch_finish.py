@@ -1,4 +1,5 @@
 """Optional session-only action after a completely successful batch."""
+from transcora.gui import ui_standard as ui
 from ..dialog_buttons import DialogButton
 import math
 import os
@@ -80,8 +81,8 @@ class BatchFinish:
 
     def add_controls(self, parent, row):
         frame = ttk.Frame(parent)
-        frame.grid(row=row, column=0, sticky='ew', pady=(6, 0))
-        ttk.Label(frame, text='Nach dem Stapel').pack(side='left', padx=(0, 8))
+        frame.grid(row=row, column=0, sticky='ew', pady=(ui.GAP_CONTROL, 0))
+        ttk.Label(frame, text='Nach dem Stapel').pack(side='left', padx=(0, ui.GAP_CONTROL))
         combo = ttk.Combobox(frame, textvariable=self.choice, state='readonly', width=26,
                              values=[self.owner.t(text) for text in CHOICES])
         if sys.platform == 'win32':
@@ -120,10 +121,10 @@ class BatchFinish:
         dialog.title(self.owner.t('Computer herunterfahren'))
         dialog.transient(self.owner.root)
         dialog.resizable(False, False)
-        body = ttk.Frame(dialog, padding=16)
+        body = ttk.Frame(dialog, padding=ui.INSET)
         body.pack(fill='both', expand=True)
         self.note = ttk.Label(body, wraplength=380)
-        self.note.pack(anchor='w', pady=(0, 12))
+        self.note.pack(anchor='w', pady=(0, ui.INSET))
         self.cancel_button = DialogButton(body, text=self.owner.t('Abbrechen'), command=self.cancel)
         self.cancel_button.pack(anchor='e')
         dialog.protocol('WM_DELETE_WINDOW', self.cancel)

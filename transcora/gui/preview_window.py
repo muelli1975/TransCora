@@ -1,4 +1,5 @@
 """Still-frame controls with one editable clock and a timeline."""
+from transcora.gui import ui_standard as ui
 from fractions import Fraction
 import math
 import tkinter as tk
@@ -20,7 +21,7 @@ class PreviewWindow:
         self.dialog.configure(background="#181818")
         self.dialog.geometry("820x600")
         self.dialog.minsize(500, 400)
-        frame = ttk.Frame(self.dialog, padding=12)
+        frame = ttk.Frame(self.dialog, padding=ui.INSET)
         frame.pack(fill="both", expand=True)
         frame.columnconfigure(0, weight=1)
         frame.rowconfigure(3, weight=1)
@@ -29,17 +30,17 @@ class PreviewWindow:
         self.displayed_time = "00:00"
         ttk.Label(frame, text="Zeitposition").grid(row=0, column=0, sticky="w")
         self.time_entry = ttk.Entry(frame, textvariable=self.time_var, width=16)
-        self.time_entry.grid(row=0, column=1, padx=8)
+        self.time_entry.grid(row=0, column=1, padx=ui.GAP_CONTROL)
         self.time_entry.bind("<Return>", lambda event: self.request())
         self.scale = Timeline(frame, from_=0, to=1, command=self.position_changed, state="disabled")
-        self.scale.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(12, 0))
+        self.scale.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(ui.INSET, 0))
         self.scale.bind("<ButtonRelease-1>", self.slider_released)
         self.scale.bind("<KeyRelease>", self.slider_released)
         self.position_label = ttk.Label(frame, text="Videodauer wird ermittelt …")
         self.position_label.grid(row=0, column=2, sticky="w")
         self.view_frame = ttk.Frame(frame)
-        self.view_frame.grid(row=2, column=0, columnspan=3, sticky='ew', pady=(8,0))
-        ttk.Label(self.view_frame, text=self.t('Kontrollbildansicht')).pack(side='left', padx=(0,8))
+        self.view_frame.grid(row=2, column=0, columnspan=3, sticky='ew', pady=(ui.GAP_CONTROL, 0))
+        ttk.Label(self.view_frame, text=self.t('Kontrollbildansicht')).pack(side='left', padx=(0, ui.GAP_CONTROL))
         self.view_choices = ('parallel', 'cross', 'anaglyph')
         self.view_titles = ('Parallelblick · L/R', 'Kreuzblick · R/L', 'Anaglyph · Rot/Cyan')
         self.view_combo = ttk.Combobox(self.view_frame, state='readonly', width=27,
@@ -49,7 +50,7 @@ class PreviewWindow:
         self.view_frame.grid_remove()
         self.bd_preview = False
         self.image_view = ImageView(frame, self.localizer)
-        self.image_view.grid(row=3, column=0, columnspan=3, pady=10, sticky="nsew")
+        self.image_view.grid(row=3, column=0, columnspan=3, pady=ui.GAP_CONTROL, sticky="nsew")
         self.image_label = self.image_view.canvas
         self.note = ttk.Label(frame, text="Gleiche Filterkette wie im Export · 8-Bit-Anzeige, ohne Videokompression",
                               wraplength=640)

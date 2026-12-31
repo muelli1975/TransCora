@@ -1,4 +1,5 @@
 """Shared compact settings and a viewport that preserves the job list and footer."""
+from transcora.gui import ui_standard as ui
 import tkinter as tk
 from tkinter import ttk, font
 from .windows_dpi import pixels
@@ -9,7 +10,7 @@ class SettingsArea:
     def __init__(self, parent):
         self.px = pixels(parent)
         self.frame = ttk.Frame(parent)
-        self.frame.grid(row=4, column=0, sticky='ew', pady=(0, 8))
+        self.frame.grid(row=4, column=0, sticky='ew', pady=(0, ui.GAP_CONTROL))
         self.frame.columnconfigure(0, weight=1)
         self.canvas = tk.Canvas(self.frame, height=self.px(240), width=1, background=APP_BG,
                                 highlightthickness=0, borderwidth=0)
@@ -143,10 +144,10 @@ class SettingsArea:
 
 def section(parent, row, title):
     outer = ttk.Frame(parent)
-    outer.grid(row=row, column=0, sticky='ew', pady=(2, 6))
+    outer.grid(row=row, column=0, sticky='ew', pady=(ui.GAP_LABEL, ui.GAP_CONTROL))
     outer.columnconfigure(1, weight=1)
     ttk.Label(outer, text=title, width=10, foreground=GOLD_LIGHT,
-              font=('Segoe UI', 9, 'bold')).grid(row=0, column=0, sticky='nw', pady=(17,0))
+              font=('Segoe UI', 9, 'bold')).grid(row=0, column=0, sticky='nw', pady=(ui.GAP_CONTROL, 0))
     body = ttk.Frame(outer)
     body.grid(row=0, column=1, sticky='ew')
     for i in range(3):
@@ -159,7 +160,7 @@ class CurrentFile:
     def __init__(self, parent, localizer, row):
         self.localizer = localizer
         self.label = ttk.Label(parent, foreground=MUTED, width=1)
-        self.label.grid(row=row, column=0, sticky='ew', pady=(3,0))
+        self.label.grid(row=row, column=0, sticky='ew', pady=(ui.GAP_LABEL, 0))
         self.name = ''
         self.index = self.count = 0
         self.label.bind('<Configure>', lambda event:self.render())

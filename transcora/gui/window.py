@@ -102,7 +102,7 @@ class Window:
 
     def build_header(self, parent):
         header = ttk.Frame(parent)
-        header.grid(row=0, column=0, sticky="ew", pady=(0, 4))
+        header.grid(row=0, column=0, sticky="ew", pady=(0, ui.GAP_LABEL))
         self.add_language_control(header)
         brand = ttk.Frame(header)
         brand.pack(side="left")
@@ -110,7 +110,7 @@ class Window:
                   borderwidth=0, padding=0, font=ui.heading_font(self.root)).pack(side="left")
         ttk.Label(brand, text="3D-Videos und Stereofotos konvertieren", foreground=MUTED,
                   borderwidth=0, padding=0, font=ui.heading_font(self.root, subtitle=True)).pack(
-                      side="left", padx=self.px(12), pady=(self.px(8), 0))
+                      side="left", padx=self.px(ui.INSET), pady=(self.px(ui.GAP_CONTROL), 0))
 
     def add_language_control(self, parent):
         combo = ttk.Combobox(parent, textvariable=self.language_var,
@@ -205,7 +205,7 @@ class Window:
         self.image_tab = ttk.Frame(self.notebook)
         self.notebook.add(self.video_tab, text='Videos')
         self.notebook.add(self.image_tab, text='Bilder')
-        outer = ttk.Frame(self.video_tab, padding=10)
+        outer = ttk.Frame(self.video_tab, padding=ui.INSET)
         outer.pack(fill="both", expand=True)
         outer.columnconfigure(0, weight=1)
         outer.rowconfigure(2, weight=1)
@@ -213,10 +213,10 @@ class Window:
         self.language_controls = []
         self.build_header(outer)
         toolbar = ttk.Frame(outer)
-        toolbar.grid(row=1, column=0, sticky="ew", pady=(0, 4))
+        toolbar.grid(row=1, column=0, sticky="ew", pady=(0, ui.GAP_LABEL))
         for text, callback in (("Dateien hinzufügen", self.add_files), ("Ordner hinzufügen", self.add_folder),
                                ("Entfernen", self.remove), ("Liste laden", self.load), ("Liste speichern", self.save)):
-            self.button(toolbar, text, callback).pack(side="left", padx=(0, 5))
+            self.button(toolbar, text, callback).pack(side="left", padx=(0, ui.GAP_CONTROL))
         self.preset_button = ttk.Menubutton(toolbar, text="Voreinstellungen")
         self.preset_button.pack(side="right")
         self.controls.append((self.preset_button, "normal"))
@@ -252,12 +252,12 @@ class Window:
             self.tree.bind('<Command-A>', self.select_all)
         self.selection_text = TextVar(self.localizer, value="Vorgaben für neue Dateien")
         scope = ttk.Frame(outer)
-        scope.grid(row=3,column=0,sticky='ew',pady=(6,4))
+        scope.grid(row=3,column=0,sticky='ew',pady=(ui.GAP_CONTROL, ui.HALF_CONTROL))
         ttk.Label(scope,textvariable=self.selection_text,foreground=MUTED).pack(side='left')
         self.reset_button = self.button(scope,'Standardeinstellungen',self.reset_defaults)
         self.reset_button.pack(side='right')
         self.remove_completed_button = self.button(scope, 'Fertige entfernen', self.remove_completed)
-        self.remove_completed_button.pack(side='right', padx=(0, 6))
+        self.remove_completed_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
         completed_button(self)
         self.settings_area = SettingsArea(outer)
         fields = self.settings_area.body
@@ -290,7 +290,7 @@ class Window:
             parent,row,col = routes.get(key,(parent,row,col))
             frame = ttk.Frame(parent)
             self.option_frames[key] = frame
-            frame.grid(row=row, column=col, sticky="ew", padx=(0, 8), pady=3)
+            frame.grid(row=row, column=col, sticky="ew", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
             if key == 'video_size':
                 self.video_size_caption = TextVar(self.localizer, value=label)
                 ttk.Label(frame, textvariable=self.video_size_caption).pack(anchor='w')
@@ -309,7 +309,7 @@ class Window:
         combo(fields, 0, 0, "layout", "Quelllayout")
         self.variables["swap"] = tk.BooleanVar(value=self.defaults.swap)
         swap = checkbox(source_fields, text="L/R tauschen", variable=self.variables["swap"], command=lambda: self.option_changed("swap"))
-        swap.grid(row=0, column=1, sticky="sw", padx=(0, 8), pady=5)
+        swap.grid(row=0, column=1, sticky="sw", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         self.swap_control = swap
         self.controls.append((swap, "normal"))
         combo(fields, 0, 2, "target", "Ziel")
@@ -318,7 +318,7 @@ class Window:
         combo(fields, 1, 1, "profile", "Anaglyph-Ausgabeprofil")
         combo(fields, 1, 2, "container", "Dateiformat")
         suffix_frame = ttk.Frame(save_fields)
-        suffix_frame.grid(row=1, column=0, sticky="ew", padx=(0, 8), pady=3)
+        suffix_frame.grid(row=1, column=0, sticky="ew", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         ttk.Label(suffix_frame, text="Dateinamenszusatz · frei editierbar").pack(anchor="w")
         self.variables["suffix"] = tk.StringVar()
         suffix = ttk.Combobox(suffix_frame, textvariable=self.variables["suffix"], state="normal", width=22)
@@ -328,7 +328,7 @@ class Window:
         self.combos["suffix"] = suffix
         self.controls.append((suffix, "normal"))
         self.title_frame = ttk.Frame(output_fields)
-        self.title_frame.grid(row=1, column=0, sticky="ew", padx=(0, 8), pady=3)
+        self.title_frame.grid(row=1, column=0, sticky="ew", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         ttk.Label(self.title_frame, text="Disc-Titel").pack(anchor="w")
         self.variables['disc_title'] = tk.StringVar()
         title_entry = ttk.Entry(self.title_frame, textvariable=self.variables['disc_title'])
@@ -337,13 +337,13 @@ class Window:
             title_entry.bind(event, lambda e: self.option_changed('disc_title'))
         self.controls.append((title_entry, 'normal'))
         self.fps_frame = ttk.Frame(format_fields)
-        self.fps_frame.grid(row=0, column=1, sticky="ew", padx=(0, 8), pady=3)
+        self.fps_frame.grid(row=0, column=1, sticky="ew", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         ttk.Label(self.fps_frame, text="Bildrate (fps)").pack(anchor="w")
         fps_controls = ttk.Frame(self.fps_frame)
         fps_controls.pack(fill='x')
         self.variables['fps_mode'] = tk.StringVar(value=self.t(FPS_MODES[self.defaults.fps_mode]))
         fps_mode = ttk.Combobox(fps_controls, textvariable=self.variables['fps_mode'], values=[self.t(v) for v in FPS_MODES.values()], state='readonly', width=1)
-        fps_mode.pack(side='left', fill='x', expand=True, padx=(0, 4))
+        fps_mode.pack(side='left', fill='x', expand=True, padx=(0, ui.GAP_LABEL))
         fps_mode.bind('<<ComboboxSelected>>', lambda e: self.option_changed('fps_mode'))
         self.combos['fps_mode'] = fps_mode
         self.controls.append((fps_mode, 'readonly'))
@@ -361,24 +361,24 @@ class Window:
             'bd_mode' if (self.selected_jobs()[0].options if self.selected_jobs() else self.defaults).target == 'bd3d' else 'video_size'))
         self.output_name = TextVar(self.localizer, )
         output_example = ttk.Label(save_fields, textvariable=self.output_name, foreground=GOLD_LIGHT, width=1)
-        output_example.grid(row=1, column=1, columnspan=2, sticky="ew", pady=(3, 0))
+        output_example.grid(row=1, column=1, columnspan=2, sticky="ew", pady=(ui.GAP_LABEL, 0))
         output_example.bind('<Configure>',lambda e:output_example.configure(wraplength=max(1,e.width)))
         output = ttk.Frame(save_fields)
-        output.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 8))
+        output.grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, ui.GAP_CONTROL))
         output.columnconfigure(1, weight=1)
-        ttk.Label(output, text="Ausgabeordner").grid(row=0, column=0, padx=(0, 8))
+        ttk.Label(output, text="Ausgabeordner").grid(row=0, column=0, padx=(0, ui.GAP_CONTROL))
         self.output_var = tk.StringVar(value=self.output_folder)
         entry = ttk.Entry(output, textvariable=self.output_var)
         entry.grid(row=0, column=1, sticky="ew")
         entry.bind("<FocusOut>", lambda event: self.invalidate_all())
         self.controls.append((entry, "normal"))
-        self.button(output, "Auswählen", self.choose_output).grid(row=0, column=2, padx=(8, 0))
+        self.button(output, "Auswählen", self.choose_output).grid(row=0, column=2, padx=(ui.GAP_CONTROL, 0))
         folder_checks = ttk.Frame(output)
-        folder_checks.grid(row=0, column=3, sticky="w", padx=(10, 0))
+        folder_checks.grid(row=0, column=3, sticky="w", padx=(ui.GAP_CONTROL, 0))
         self.recursive = tk.BooleanVar(value=self.recursive_value)
         check = checkbox(folder_checks, text="Unterordner mitverarbeiten", variable=self.recursive)
         self.recursive_control = check
-        check.pack(side="left", padx=(0, 10))
+        check.pack(side="left", padx=(0, ui.GAP_CONTROL))
         self.controls.append((check, "normal"))
         self.warning = TextVar(self.localizer, )
         self.attention = TextVar(self.localizer, )
@@ -441,16 +441,16 @@ class Window:
         show_details()
         actions = ttk.Frame(outer)
         self.batch_finish.add_controls(outer, 13)
-        actions.grid(row=14, column=0, sticky="ew", pady=(8, 0))
+        actions.grid(row=14, column=0, sticky="ew", pady=(ui.GAP_CONTROL, 0))
         self.advanced_button = self.button(actions, "Erweitert ▸", self.toggle_advanced)
         self.advanced_button.pack(side="left")
-        self.button(actions, "Kontrollbild", self.show_preview).pack(side="left", padx=5)
+        self.button(actions, "Kontrollbild", self.show_preview).pack(side="left", padx=ui.GAP_CONTROL)
         ttk.Button(actions, text="Log", command=self.show_log).pack(side="left")
         combo(self.advanced, 0, 0, "codec", "Videocodec")
         combo(self.advanced, 0, 1, "rate_mode", "Qualitätssteuerung")
         numeric = ttk.Frame(self.advanced)
         self.numeric_fields = numeric
-        numeric.grid(row=0, column=2, sticky="ew", padx=(0, 8), pady=3)
+        numeric.grid(row=0, column=2, sticky="ew", padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         self.rate_fields = {}
         numeric.columnconfigure(0, weight=1)
         # Both alternatives occupy the same grid cell; switching does not grow
@@ -469,7 +469,7 @@ class Window:
             self.controls.append((number, "normal"))
             self.combos[key] = number
         self.bd_video = ttk.Frame(self.advanced)
-        self.bd_video.grid(row=0,column=0,columnspan=3,sticky='ew',pady=3)
+        self.bd_video.grid(row=0,column=0,columnspan=3,sticky='ew',pady=ui.HALF_CONTROL)
         self.bd_video.columnconfigure(1,weight=1)
         ttk.Label(self.bd_video,text='Video',width=9).grid(row=0,column=0,sticky='w')
         combo(self.bd_video, 0, 1, "bd_bitrate_mbps", "Bitrate")
@@ -477,10 +477,10 @@ class Window:
         self.option_frames['bd_bitrate_mbps'].grid_configure(sticky='w')
         self.rate_fields["bd_bitrate_mbps"] = self.option_frames["bd_bitrate_mbps"]
         self.video_dimensions = ttk.Frame(self.option_frames['video_size'])
-        self.video_dimensions.pack(fill='x', pady=(4, 0))
+        self.video_dimensions.pack(fill='x', pady=(ui.GAP_LABEL, 0))
         for key in ('video_width', 'video_height'):
             if key == 'video_height':
-                ttk.Label(self.video_dimensions, text='×').pack(side='left', padx=4)
+                ttk.Label(self.video_dimensions, text='×').pack(side='left', padx=ui.HALF_CONTROL)
             var = tk.StringVar(value=str(getattr(self.defaults, key)))
             self.variables[key] = var
             entry = ttk.Entry(self.video_dimensions, textvariable=var, width=7)
@@ -489,14 +489,14 @@ class Window:
                 entry.bind(event, lambda e, k=key: self.option_changed(k))
             self.combos[key] = entry
             self.controls.append((entry, 'normal'))
-        ttk.Label(self.video_dimensions, text='px').pack(side='left', padx=(4, 0))
+        ttk.Label(self.video_dimensions, text='px').pack(side='left', padx=(ui.GAP_LABEL, 0))
         self.screen_fields = ttk.Frame(self.option_frames["video_size"])
-        self.screen_fields.pack(fill='x',pady=(4,0))
+        self.screen_fields.pack(fill='x',pady=(ui.GAP_LABEL, 0))
         screen_values = ttk.Frame(self.screen_fields)
         screen_values.pack(fill='x')
         for key in ('screen_width', 'screen_height'):
             if key == 'screen_height':
-                ttk.Label(screen_values, text='×').pack(side='left', padx=5)
+                ttk.Label(screen_values, text='×').pack(side='left', padx=ui.GAP_CONTROL)
             self.variables[key] = tk.StringVar(value=str(getattr(self.defaults, key)))
             entry = ttk.Entry(screen_values, textvariable=self.variables[key], width=8)
             entry.pack(side='left', fill='x', expand=True)
@@ -506,17 +506,17 @@ class Window:
             self.controls.append((entry, 'normal'))
         combo(fields, 1, 0, 'row_first', 'Erste Bildschirmzeile')
         self.audio_row = ttk.Frame(self.advanced)
-        self.audio_row.grid(row=1,column=0,columnspan=3,sticky='ew',pady=(6,3))
+        self.audio_row.grid(row=1,column=0,columnspan=3,sticky='ew',pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self.audio_row.columnconfigure(2,weight=1)
         ttk.Label(self.audio_row,text='Audio',width=9).grid(row=0,column=0,sticky='w')
         self.advanced_audio_button = self.button(self.audio_row, 'Tonoptionen …', self.show_audio_options)
-        self.advanced_audio_button.grid(row=0,column=1,sticky='w',padx=(0,8))
+        self.advanced_audio_button.grid(row=0,column=1,sticky='w',padx=(0, ui.GAP_CONTROL))
         self.audio_summary = TextVar(self.localizer, )
         audio_summary = ttk.Label(self.audio_row,textvariable=self.audio_summary,foreground=MUTED,width=1)
         audio_summary.grid(row=0,column=2,sticky='ew')
         audio_summary.bind('<Configure>',lambda e:audio_summary.configure(wraplength=max(1,e.width)))
         self.format_audio_button = self.button(format_fields,'Tonoptionen …',self.show_audio_options)
-        self.format_audio_button.grid(row=0,column=2,sticky='sw',padx=(0,8),pady=3)
+        self.format_audio_button.grid(row=0,column=2,sticky='sw',padx=(0, ui.GAP_CONTROL),pady=ui.HALF_CONTROL)
         # Keep the main window usable at its minimum height. Audio controls live
         # in a reusable dialog so their values and state follow the same selection.
         self.audio_dialog = AppWindow(self.root, initially_hidden=True, background=APP_BG)
@@ -526,7 +526,7 @@ class Window:
         self.audio_dialog.resizable(False, False)
         self.audio_dialog.protocol('WM_DELETE_WINDOW', self.close_audio_options)
         self.audio_dialog.bind('<Escape>', lambda e: self.close_audio_options())
-        audio_fields = ttk.Frame(self.audio_dialog, padding=12)
+        audio_fields = ttk.Frame(self.audio_dialog, padding=ui.INSET)
         audio_fields.pack(fill='both', expand=True)
         for col in (0, 1, 2):
             audio_fields.columnconfigure(col, weight=1, uniform='audio')
@@ -534,7 +534,7 @@ class Window:
         combo(audio_fields, 0, 1, 'audio_tracks', 'Tonspuren')
         combo(audio_fields, 0, 2, 'audio_channels', 'Tonkanäle')
         selection = ttk.Frame(audio_fields)
-        selection.grid(row=1, column=0, sticky='ew', padx=(0, 8), pady=3)
+        selection.grid(row=1, column=0, sticky='ew', padx=(0, ui.GAP_CONTROL), pady=ui.HALF_CONTROL)
         ttk.Label(selection, text='Spurnummern · z. B. 1, 3 oder 2-4').pack(anchor='w')
         self.variables['audio_selection'] = tk.StringVar(value=self.defaults.audio_selection)
         audio_selection = ttk.Entry(selection, textvariable=self.variables['audio_selection'])
@@ -545,14 +545,14 @@ class Window:
         self.combos['audio_selection'] = audio_selection
         self.audio_note = TextVar(self.localizer, )
         ttk.Label(audio_fields, textvariable=self.audio_note, foreground=MUTED, wraplength=self.px(360)).grid(
-            row=1, column=1, columnspan=2, sticky='w', pady=3)
+            row=1, column=1, columnspan=2, sticky='w', pady=ui.HALF_CONTROL)
         ttk.Label(audio_fields, text='Einstellungen werden sofort übernommen.', foreground=MUTED).grid(
-            row=2, column=0, columnspan=2, sticky='w', pady=(12, 0))
+            row=2, column=0, columnspan=2, sticky='w', pady=(ui.INSET, 0))
         DialogButton(audio_fields, text='Schließen', command=self.close_audio_options).grid(
-            row=2, column=2, sticky='e', pady=(12, 0))
+            row=2, column=2, sticky='e', pady=(ui.INSET, 0))
         self.status = TextVar(self.localizer, value="Bereit")
         progress_info = ttk.Frame(outer)
-        progress_info.grid(row=10, column=0, sticky="ew", pady=(6, 3))
+        progress_info.grid(row=10, column=0, sticky="ew", pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         progress_info.columnconfigure(0, weight=1)
         self.status_label = ttk.Label(progress_info, textvariable=self.status, wraplength=px(800))
         self.status_label.grid(row=0, column=0, sticky="w")
@@ -562,7 +562,7 @@ class Window:
         self.progress = ttk.Progressbar(outer, mode="determinate", maximum=100)
         self.progress.grid(row=11, column=0, sticky="ew")
         timing = ttk.Frame(outer)
-        timing.grid(row=12, column=0, sticky="ew", pady=(3, 0))
+        timing.grid(row=12, column=0, sticky="ew", pady=(ui.GAP_LABEL, 0))
         ttk.Label(timing, textvariable=self.elapsed_time, foreground=MUTED).pack(side='left')
         ttk.Label(timing, textvariable=self.elapsed, foreground=MUTED).pack(side='left', padx=(24, 0))
         footer = actions
@@ -578,7 +578,7 @@ class Window:
         self.abort_button.pack(side="right")
         self.start_text = TextVar(self.localizer, 'Start')
         self.start_button = self.button(footer, "Start", self.start_or_pause, style="Primary.TButton", textvariable=self.start_text)
-        self.start_button.pack(side="right", padx=5)
+        self.start_button.pack(side="right", padx=ui.GAP_CONTROL)
         self.test_button = self.button(footer, "Testen", lambda: self.check(False), style="Primary.TButton")
         self.test_button.pack(side="right")
         from .images_panel import ImagePanel
@@ -641,12 +641,12 @@ class Window:
         dialog = AppWindow(self.root, initially_hidden=True, background=APP_BG)
         dialog.title(title)
         dialog.transient(self.root)
-        frame = ttk.Frame(dialog, padding=12)
+        frame = ttk.Frame(dialog, padding=ui.INSET)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Name der Voreinstellung').pack(anchor='w')
         name = tk.StringVar()
         entry = ttk.Entry(frame, textvariable=name, width=40)
-        entry.pack(fill='x', pady=8)
+        entry.pack(fill='x', pady=ui.GAP_CONTROL)
         note = ttk.Label(frame, text='Ein vorhandener Name ersetzt die gespeicherte Voreinstellung.', wraplength=self.px(330))
         note.pack(anchor='w')
         def save(event=None):
@@ -656,11 +656,11 @@ class Window:
             except (OSError, ValueError) as error:
                 note.configure(text=str(error))
         buttons = ttk.Frame(frame)
-        buttons.pack(fill='x', pady=(10, 0))
+        buttons.pack(fill='x', pady=(ui.GAP_CONTROL, 0))
         cancel_button = DialogButton(buttons, text='Abbrechen', command=dialog.destroy)
         accept_button = DialogButton(buttons, text='Speichern', command=save)
         accept_button.pack(side='right')
-        cancel_button.pack(side='right', padx=(0, 8))
+        cancel_button.pack(side='right', padx=(0, ui.GAP_CONTROL))
         entry.bind('<KP_Enter>', save)
         entry.bind('<Return>', save)
         dialog.bind('<Escape>', lambda e: dialog.destroy())
@@ -916,7 +916,7 @@ class Window:
         bd3d = options.target == 'bd3d'
         dual = options.target == 'dual'
         rows = options.target == 'row_interleaved'
-        self.screen_fields.pack(fill='x',pady=(4,0)) if rows else self.screen_fields.pack_forget()
+        self.screen_fields.pack(fill='x',pady=(ui.GAP_LABEL, 0)) if rows else self.screen_fields.pack_forget()
         self.combos['row_first'].configure(state='readonly' if rows else 'disabled')
         for key in ('screen_width', 'screen_height'):
             self.combos[key].configure(state='normal' if rows else 'disabled')
@@ -939,7 +939,7 @@ class Window:
             state='disabled' if framerate or rows else 'readonly')
         if framerate or rows:
             self.variables['video_size'].set(self.t('Monitorauflösung' if rows else 'Original'))
-        self.video_dimensions.pack_forget() if rows else self.video_dimensions.pack(fill='x',pady=(4,0))
+        self.video_dimensions.pack_forget() if rows else self.video_dimensions.pack(fill='x',pady=(ui.GAP_LABEL, 0))
         custom_size = not bd3d and not framerate and not rows and options.video_size == "custom"
         self.video_size_caption.set('Ausgabegröße je Halbbild' if bd3d or dual else 'Ausgabegröße')
         for key in ('video_width', 'video_height'):
@@ -1553,7 +1553,7 @@ class Window:
         dialog = AppWindow(self.root, initially_hidden=True)
         dialog.title("TransCora · Log")
         dialog.configure(background=APP_BG)
-        holder = ttk.Frame(dialog, padding=8)
+        holder = ttk.Frame(dialog, padding=ui.GAP_CONTROL)
         holder.pack(fill='both', expand=True)
         holder.columnconfigure(0, weight=1)
         holder.rowconfigure(0, weight=1)
@@ -1596,7 +1596,7 @@ class Window:
         if self.root.tk.call('tk','windowingsystem')=='aqua':
             text.bind('<Command-a>',select_all)
         button = self.button(dialog, 'Logs löschen', lambda: self.clear_logs(text))
-        button.pack(anchor='e', padx=8, pady=8)
+        button.pack(anchor='e', padx=ui.GAP_CONTROL, pady=ui.GAP_CONTROL)
         button.configure(state='disabled' if self.busy else 'normal')
         def forget(event):
             if event.widget == dialog:

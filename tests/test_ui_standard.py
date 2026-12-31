@@ -9,6 +9,12 @@ ADAPTER = ROOT / "transcora/gui"
 
 
 class StandardTests(unittest.TestCase):
+    def test_spacing_roles(self):
+        ui = self.ui
+        self.assertEqual((ui.GAP_LABEL, ui.GAP_CONTROL, ui.INSET, ui.GAP_SECTION), (4, 8, 12, 16))
+        self.assertEqual(2 * ui.HALF_CONTROL, ui.GAP_CONTROL)
+        self.assertEqual(2 * ui.HALF_SECTION, ui.GAP_SECTION)
+
     def test_control_hints_and_escape(self):
         root = self.window()
         field = self.ttk.Entry(root)
@@ -71,7 +77,7 @@ class StandardTests(unittest.TestCase):
         self.assertFalse(self.errors, self.errors)
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '522256697ae9abb718110c14c372a42616789642dd4575643e721a9752a3f878'}.items():
+        for name, digest in {'ui_standard.py': 'dfbd40c5dbf3125fe5072930097ec3d77a51c7bd8c4f8de49ae6fbed5923c28f'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 

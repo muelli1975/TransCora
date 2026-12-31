@@ -1,4 +1,5 @@
 """Full-resolution pixels with a fit display and scrollable one-to-one inspection."""
+from transcora.gui import ui_standard as ui
 import tkinter as tk
 from tkinter import ttk
 from .theme import SECONDARY_BG, MUTED
@@ -13,9 +14,9 @@ class ImageView(ttk.Frame):
         self.fit = tk.BooleanVar(value=True)
         self.columnconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
-        bar = ttk.Frame(self); bar.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, 5))
+        bar = ttk.Frame(self); bar.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, ui.GAP_LABEL))
         ttk.Radiobutton(bar, text='An Fenster anpassen', variable=self.fit, value=True, command=self.render).pack(side='left')
-        ttk.Radiobutton(bar, text='1:1 · Originalpixel', variable=self.fit, value=False, command=self.render).pack(side='left', padx=12)
+        ttk.Radiobutton(bar, text='1:1 · Originalpixel', variable=self.fit, value=False, command=self.render).pack(side='left', padx=ui.INSET)
         self.dimensions = TextVar(localizer)
         ttk.Label(bar, textvariable=self.dimensions, foreground=MUTED).pack(side='right')
         self.canvas = tk.Canvas(self, background=SECONDARY_BG, borderwidth=0, highlightthickness=0)
