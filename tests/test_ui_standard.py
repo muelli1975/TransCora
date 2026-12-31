@@ -106,6 +106,24 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(symbol.cget("text"), "ⓘ")
         self.assertFalse(self.errors, self.errors)
 
+    def press_and_repeat(self, root, button, key):
+        if key == "KP_Enter" and root.tk.call("tk", "windowingsystem") == "win32":
+            # Both Enter keys use VK_RETURN. Only the keypad key has the
+            # extended bit, which Tk event_generate cannot set on Windows.
+            import ctypes
+            from ctypes import wintypes
+            post = ctypes.windll.user32.PostMessageW
+            post.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+            post.restype = wintypes.BOOL
+            for flags in (0x011C0001, 0x411C0001, 0x411C0001):
+                self.assertTrue(post(button.winfo_id(), 0x0100, 0x0D, flags))
+            self.assertTrue(post(button.winfo_id(), 0x0101, 0x0D, 0xC11C0001))
+        else:
+            for _ in range(3):
+                button.event_generate("<KeyPress-" + key + ">")
+            button.event_generate("<KeyRelease-" + key + ">")
+        root.update()
+
     def test_start_does_not_cancel_on_key_repeat(self):
         root = self.window()
         hits = []
@@ -122,22 +140,7 @@ class StandardTests(unittest.TestCase):
         for key in ("Return", "KP_Enter", "space"):
             count = len(hits)
             self.ui.action(button, "start")
-            if key == "KP_Enter" and root.tk.call("tk", "windowingsystem") == "win32":
-                # Both Enter keys use VK_RETURN. Only the keypad key has the
-                # extended bit, which Tk event_generate cannot set on Windows.
-                import ctypes
-                from ctypes import wintypes
-                post = ctypes.windll.user32.PostMessageW
-                post.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
-                post.restype = wintypes.BOOL
-                for flags in (0x011C0001, 0x411C0001, 0x411C0001):
-                    self.assertTrue(post(button.winfo_id(), 0x0100, 0x0D, flags))
-                self.assertTrue(post(button.winfo_id(), 0x0101, 0x0D, 0xC11C0001))
-            else:
-                for _ in range(3):
-                    button.event_generate("<KeyPress-" + key + ">")
-                button.event_generate("<KeyRelease-" + key + ">")
-            root.update()
+            self.press_and_repeat(root, button, key)
             self.assertEqual(len(hits) - count, 1, key)
         self.assertEqual(len(hits), 3)
         button.state(["disabled"])
@@ -146,6 +149,91 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(len(hits), 3)
         self.assertEqual(before, button.winfo_geometry())
         self.assertFalse(self.errors, self.errors)
+
+    def dialog_module(self):
+        from importlib import import_module
+        import sys
+        sys.path.insert(0, str(ADAPTER.parent.parent))
+        self.addCleanup(sys.path.pop, 0)
+        return import_module("transcora.dialog_buttons")
+
+    def dialog_module(self):
+        from importlib import import_module
+        import sys
+        sys.path.insert(0, str(ADAPTER.parent.parent))
+        self.addCleanup(sys.path.pop, 0)
+        return import_module("transcora.dialog_buttons")
+
+    def test_dialog_actions(self):
+        buttons = self.dialog_module()
+        root = self.window()
+        style = self.ttk.Style(root)
+        style.theme_use("clam")
+        top = self.tk.Toplevel(root)
+        top.geometry("+40+40")
+        hits = []
+        for source in ("Input.TButton", "", "Primary.TButton", "Dialog.TButton"):
+            button = buttons.DialogButton(top, text="Übernehmen", style=source,
+                                          command=lambda: hits.append(1))
+            top.withdraw()
+            button.pack()
+            top.update_idletasks()
+            before = (button.winfo_reqwidth(), button.winfo_reqheight())
+            top.deiconify()
+            root.update()
+            self.assertEqual(before, (button.winfo_reqwidth(), button.winfo_reqheight()))
+            name = button.cget("style")
+            self.assertEqual(style.layout(name)[0][0], "Standard04.normal")
+            self.assertEqual(button.bindtags()[0], "Standard04Keys")
+            self.assertEqual(button.bindtags().count("Standard04Keys"), 1)
+            self.assertEqual(name, "DialogAction.TButton")
+            self.assertNotIn("DialogAction.border", style.element_names())
+            for event in ("<ButtonPress-1>", "<FocusOut>", "<KeyPress>"):
+                self.assertFalse(button.bind(event), event)
+            self.assertEqual(int(style.lookup(name, "width")), -11)
+            self.assertEqual(tuple(map(int, root.tk.splitlist(style.lookup(name, "padding")))), (9, 5))
+            size = (button.winfo_width(), button.winfo_height())
+            print("DIALOG_METRICS", source or "default", size, style.lookup(name, "font"))
+            button.focus_force()
+            root.update()
+            for state, color in (((), self.ui.TEXT), (("focus",), self.ui.TEXT),
+                                 (("active",), self.ui.TEXT), (("disabled", "active"), self.ui.MUTED)):
+                self.assertEqual(style.lookup(name, "foreground", state), color)
+                button.state(["!active", "!disabled", *state])
+                root.update()
+                self.assertEqual(size, (button.winfo_width(), button.winfo_height()))
+            for disabled in (False, True):
+                button.state(["disabled" if disabled else "!disabled", "!active"])
+                for key in ("Return", "KP_Enter", "space"):
+                    count = len(hits)
+                    self.press_and_repeat(root, button, key)
+                    self.assertEqual(len(hits) - count, int(not disabled), (source, key))
+            button.destroy()
+        self.assertFalse(self.errors, self.errors)
+
+    def test_dialog_actions_without_application(self):
+        buttons = self.dialog_module()
+        try:
+            root = self.tk.Tk()
+        except self.tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(root.destroy)
+        top = self.tk.Toplevel(root)
+        hits = []
+        button = buttons.DialogButton(top, text="OK", command=lambda: hits.append(1))
+        button.pack()
+        top.update()
+        button.focus_force()
+        top.update()
+        self.assertNotIn("Standard04Keys", button.bindtags())
+        for disabled in (False, True):
+            button.state(["disabled" if disabled else "!disabled"])
+            for key in ("Return", "space"):
+                count = len(hits)
+                button.event_generate("<KeyPress-%s>" % key)
+                button.event_generate("<KeyRelease-%s>" % key)
+                root.update()
+                self.assertEqual(len(hits) - count, int(not disabled))
 
     def test_long_popup_preserves_selection(self):
         root = self.window()
