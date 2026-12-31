@@ -14,7 +14,7 @@ jobs:
         include:
         - os: ubuntu-24.04
           label: Linux_x64
-        - os: macos-15
+        - os: ${{ contains(github.event.head_commit.message, 'apple-run=') && 'macos-26' || 'macos-15' }}
           label: macOS_AppleSilicon
         - os: macos-15-intel
           label: macOS_Intel
@@ -54,9 +54,35 @@ jobs:
         expected = re.search(r"\b"+target+r"=([a-f0-9]{64})\b",note)[1]
         def api(path):
             return json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/{path}"]))
-        source = api("runs/"+run)
-        assert source["event"]=="push" and source["head_branch"]=="development/1.3"
-        assert source["path"]==".github/workflows/p0-packages.yml" and source["conclusion"]=="success"
+        # A cancelled Apple Silicon job can be replaced by a dedicated run.
+        # All other jobs of the original attempt must still have passed or been skipped.
+        def checked_source(number):
+            data = api(f"runs/{number}")
+            assert data["event"] == "push" and data["head_branch"] == "development/1.3"
+            assert data["path"] == ".github/workflows/p0-packages.yml"
+            assert data["status"] == "completed"
+            return data
+
+        source = checked_source(run)
+        replacement = re.search(r"\bapple-run=(\d+)\b", note)
+        if replacement:
+            alternate = checked_source(replacement[1])
+            assert alternate["conclusion"] == "success"
+            attempt = source["run_attempt"]
+            report = api(f"runs/{run}/attempts/{attempt}/jobs?per_page=100")
+            jobs = report["jobs"]
+            assert report["total_count"] == len(jobs)
+            assert source["conclusion"] in ("failure", "cancelled")
+            cancelled, = [job for job in jobs if job["conclusion"] not in ("success", "skipped")]
+            assert cancelled["conclusion"] == "cancelled"
+            assert cancelled["name"].endswith(", macOS_AppleSilicon)")
+            if target == "macOS_AppleSilicon":
+                run, source = replacement[1], alternate
+            else:
+                selected, = [job for job in jobs if job["name"].endswith(f", {target})")]
+                assert selected["conclusion"] == "success" and selected["head_sha"] == source["head_sha"]
+        else:
+            assert source["conclusion"] == "success"
         name = f"TransCora-1.3-{target}-Test-{run}-{source['run_attempt']}"
         item, = [t for t in api("runs/"+run+"/artifacts?per_page=100")["artifacts"] if t["name"]==name]
         assert not item["expired"] and item["workflow_run"]["head_sha"]==source["head_sha"]
