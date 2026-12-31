@@ -461,15 +461,14 @@ class ControlHint:
     def __init__(self, widget, text, enabled=lambda: True):
         self.control, self.text, self.enabled = widget, text, enabled
         self.window = self.timer = self.bridge = None
-        for seq in ("<Enter>", "<FocusIn>"):
-            widget.bind(seq, self.schedule, add="+")
-        for seq in ("<ButtonPress>", "<FocusOut>", "<Unmap>", "<Destroy>", "<Escape>"):
-            widget.bind(seq, self.hide, add="+")
+        # CTk delegates pointer bindings to canvas and label. Key or focus
+        # bindings there would make both decorations separate Tab targets.
+        widget.bind("<Enter>", self.schedule, add="+")
+        widget.bind("<ButtonPress>", self.hide, add="+")
         widget.bind("<Leave>", self.leave, add="+")
-        # CustomTkinter delegates its public bind method to canvas and label.
-        if hasattr(widget, "_canvas"):
-            for seq in ("<FocusIn>", "<FocusOut>", "<Destroy>", "<Unmap>"):
-                tk.Misc.bind(widget, seq, self.schedule if seq == "<FocusIn>" else self.hide, add="+")
+        tk.Misc.bind(widget, "<FocusIn>", self.schedule, add="+")
+        for seq in ("<FocusOut>", "<Escape>", "<Unmap>", "<Destroy>"):
+            tk.Misc.bind(widget, seq, self.hide, add="+")
 
     def stay(self, event=None):
         if self.bridge is not None:
@@ -548,11 +547,19 @@ def field_metrics(root, *, compact=False, input_menus=False):
             sample = cls(holder, style=name)
             minimum = sample.winfo_reqheight()
             heights[target] = max(minimum, logical_px(root, target), heights.get(target, 0))
-            samples.append((name, target, side, minimum))
-        for name, target, side, minimum in samples:
+            samples.append((cls, name, target, side, minimum))
+        for cls, name, target, side, minimum in samples:
             space = heights[target] - minimum
             x = logical_px(root, side)
-            style.configure(name, padding=(x, space // 2, x, space - space // 2))
+            # Theme arrows can determine the initial height. In that case
+            # adding one pixel to a text inset need not enlarge the field.
+            for _ in range(4):
+                style.configure(name, padding=(x, space // 2, x, space - space // 2))
+                measured = cls(holder, style=name).winfo_reqheight()
+                missing = heights[target] - measured
+                if missing <= 0:
+                    break
+                space += missing
     finally:
         holder.destroy()
 
