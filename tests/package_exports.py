@@ -1,5 +1,6 @@
 """Compare a real photo and video batch from two verified Windows packages."""
 from dataclasses import asdict
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import io
@@ -54,7 +55,10 @@ def output_record(path, tools):
             profile=image.info["icc_profile"]
             parsed=ImageCms.ImageCmsProfile(io.BytesIO(profile)).profile
             assert parsed.xcolor_space.strip()=="RGB"
-            assert struct.unpack(">6H",profile[24:36])==parsed.creation_date.timetuple()[:6]
+            stamp=struct.unpack(">6H",profile[24:36])
+            print("PROFILE HEADER",stamp,profile[:40].hex(),flush=True)
+            created=datetime(*stamp,tzinfo=timezone.utc)
+            assert abs((datetime.now(timezone.utc)-created).total_seconds())<600,created
             return dict(name=path.name,size=image.size,artist=image.getexif()[315],
                         icc=profile.hex(),
                         pixels=sha256(image.convert("RGB").tobytes()).hexdigest())
