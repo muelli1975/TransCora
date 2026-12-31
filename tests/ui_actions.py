@@ -68,6 +68,29 @@ def check_menu_targets(row):
     require(not expected, f'missing menu clicks: {sorted(expected)}')
 
 
+def check_transcora_menus(row):
+    """Only an actual popup at the current target counts after scrolling."""
+    expected = row['probe']['fields']
+    menus = row['menus']
+    require(len(menus) == row['expected_menus'] == len(expected) == 10, 'incomplete selectors')
+    require(len({item[0] for item in expected}) == 10, 'duplicate selectors')
+    require(row.get('rate_restored') is True, 'frame-rate mode not restored')
+    x,y,w,h = row['client']
+    for index,(field,record) in enumerate(zip(expected,menus)):
+        require(isinstance(record,dict) and record.get('path') == field[0]
+                and record.get('index') == index, f'wrong selector {index}')
+        require(all(record.get(key) is True for key in ('hit','focus','closed','unchanged')),
+                f'bad interaction at {index}')
+        bounds = record.get('bounds')
+        require(bounds and inside(bounds,row['work']) and inside(bounds,(x,y,x+w,y+h)),
+                f'field outside client at {index}')
+        popup = record.get('popup')
+        require(popup and popup[0]<popup[2] and popup[1]<popup[3]
+                and popup[0]<bounds[2] and bounds[0]<popup[2], f'no matching popup at {index}')
+        require(record.get('options') and record.get('shown') == record['options'],
+                f'wrong list at {index}')
+
+
 def check_actions(app, row):
     lang = row['lang']
     index = ('de', 'en').index(lang)
@@ -83,7 +106,10 @@ def check_actions(app, row):
             and inside(change, row['work']) and inside(change, (x, y, x + w, y + h)),
             'no visible keyboard navigation inside the application')
     require(row['frame'] == row['restored'], 'window did not restore its bounds')
-    check_menu_targets(row)
+    if app == 'TransCora':
+        check_transcora_menus(row)
+    else:
+        check_menu_targets(row)
     if app in HELP:
         title, bounds, _ = row['help']
         require(title == HELP[app][index] and inside(bounds, row['work']), 'wrong F1 title or bounds')

@@ -156,15 +156,86 @@ def check(h,result,windows,proc,out,name,press,app):
                 result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
         u.SetCursorPos(2,2)
         break
-    fields=[(n,i) for n,i in enumerate(p['fields']) if seen(i[-1])]
+    def preset_popup():
+        hwnd = 0
+        while True:
+            hwnd = u.FindWindowExW(None, hwnd, '#32768', None)
+            if not hwnd:
+                return None
+            pid = W.DWORD()
+            u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+            if pid.value == proc.pid and u.IsWindowVisible(hwnd):
+                return box(hwnd)
+
+    def visible_field(path):
+        for _ in range(25):
+            item = positions()['fields'][path]
+            if item['hit'] and seen(item['rect']):
+                return item
+            if 'settings_scroll' not in p or not focus(h):
+                break
+            ax,ay,top,bottom = p['settings_scroll']
+            x,y,w,height = item['rect']
+            if y >= top and y+height <= bottom:
+                break
+            u.SetCursorPos(pt.x+round((ax-x0-50)*sx),pt.y+round(((top+bottom)//2-y0)*sy))
+            u.mouse_event(0x800,0,0,120 if y<top else -120,0)
+            time.sleep(.12)
+        raise AssertionError(f'no safe pointer target for {path}: {item}')
+
+    def choose_mode(path,key):
+        item=visible_field(path)
+        if not click(item['rect'],True) or not positions()['fields'][path]['shown']:
+            raise AssertionError('frame-rate mode did not open')
+        for code in (key,13):
+            u.keybd_event(code,0,0,0)
+            time.sleep(.04)
+            u.keybd_event(code,0,2,0)
+            time.sleep(.12)
+
+    fields=p['fields']
+    if not live or len(fields)!=10 or fields[1][1]!='Menubutton':
+        raise AssertionError('expected a live probe and ten TransCora selectors')
+    mode=fields[6][0]
+    rate=fields[7][0]
+    initial=positions()['fields']
+    expected=['Quelle beibehalten','Zielbildrate wählen'] if lang=='de' else ['Keep source','Choose frame rate']
+    if initial[mode]['options']!=expected or initial[mode]['value']!=expected[0] or initial[rate]['enabled']:
+        raise AssertionError('unexpected initial frame-rate controls')
     result['expected_menus']=len(fields)
     result['menus']=[]
-    for n,i in fields:
-        if not click(i[-1],True):break
-        cap=snap('field'+str(n))
-        result['menus'].append([n,i[2],rect(i[-1])])
-        esc()
-        if not u.IsWindowVisible(h):return
+    for n,(path,kind,*_) in enumerate(fields):
+        if path==rate:
+            choose_mode(mode,40)  # Down, Return in disposable test settings.
+            if positions()['fields'][mode]['value']!=expected[1]:
+                raise AssertionError('custom frame rate not selected')
+        item=visible_field(path)
+        if not item['enabled'] or not focus(h) or not click(item['rect'],True):
+            raise AssertionError(f'inactive selector {path}')
+        try:
+            snap('field'+str(n))
+            if kind=='Menubutton':
+                popup=preset_popup()
+                shown=None
+            else:
+                shown=positions()['fields'][path]['shown']
+                popup=next((box(win) for win,_,_ in windows(proc.pid) if win!=h),None)
+        finally:
+            esc()
+        after=positions()['fields'][path]
+        if kind=='Menubutton':
+            shown=after['options'] if popup else []
+            item['options']=['Laden','Speichern unter …','Löschen'] if lang=='de' else ['Load','Save as …','Delete']
+        result['menus'].append(dict(index=n,path=path,hit=item['hit'],bounds=rect(item['rect']),
+            options=item['options'],shown=shown,popup=popup,focus=focus(h),
+            closed=not preset_popup() and not after.get('shown') and not any(w[0]!=h for w in windows(proc.pid)),
+            unchanged=item['value']==after['value']))
+        if not result['menus'][-1]['closed'] or not result['menus'][-1]['focus']:
+            raise AssertionError(f'menu stayed open or lost focus: {path}')
+        if path==rate:
+            choose_mode(mode,38)  # Restore the original mode with Up, Return.
+            final=positions()['fields']
+            result['rate_restored']=final[mode]['value']==expected[0] and not final[rate]['enabled']
     result['dialogs']=[]
     result['dialog_checks']={}
     for label in required_dialogs(app,lang):
@@ -211,12 +282,6 @@ def check(h,result,windows,proc,out,name,press,app):
         result['dialog_checks'][label]=dict(opens=count,focus=focus(h),seconds=round(elapsed,3))
         if not closed or single_dialog():
             raise AssertionError(f'dialog still visible: {caption}')
-    if u.GetForegroundWindow()==h and app in ('Freeda','AnaChroma','StereoFine') and fields:
-        x,y,_,_=rect(fields[-1][1][-1])
-        u.SetCursorPos(x+12,y+5)
-        for j,d in enumerate([-3,-40,48]):
-            u.mouse_event(0x800,0,0,d*120,0)
-            snap('wheel'+str(j))
     if u.GetForegroundWindow()==h:
         u.ShowWindow(h,3)
         snap('max')

@@ -17,6 +17,12 @@ def fixture(app,lang):
                ['.b','Menu','Beta',5,100,[25,85,100,30]],
                ['.c','Menu','Hidden',5,100,[25,580,100,30]]]),
            menus=[[0,'Alpha',[20,40,120,70]], [1,'Beta',[20,80,120,110]]],expected_menus=2)
+    if app == 'TransCora':
+        r['probe']['fields'] = [[f'.combo{n}'] for n in range(10)]
+        r.update(expected_menus=10,rate_restored=True,menus=[
+            dict(index=n,path=f'.combo{n}',hit=True,focus=True,closed=True,unchanged=True,
+                 bounds=[40,120,190,148],popup=[40,148,190,210],options=['a','b'],shown=['a','b'])
+            for n in range(10)])
     if app in HELP:
         r.update(help=[HELP[app][i],[20,30,640,480],96],help_focus=True,help_return=True)
     for label,title in required_dialogs(app,lang).items():
@@ -104,6 +110,22 @@ class RequiredActions(unittest.TestCase):
         row['client'] = [10, 20, 1170, 840]
         row['menus'] = [[0, 'Alpha', (25, 50, 175, 95)], [1, 'Beta', (25, 110, 175, 155)]]
         check_actions(app, row)
+
+    def test_visible_transcora_selectors(self):
+        for lang in ('de','en'):
+            row=fixture('TransCora',lang)
+            check_actions('TransCora',row)
+            for key,bad in (('index',8),('path','.combo8'),('hit',False),('closed',False),
+                            ('focus',False),('unchanged',False),('shown',[]),('shown',['wrong']),
+                            ('bounds',[20,720,170,748]),('popup',None),('popup',[200,148,220,210])):
+                case=deepcopy(row)
+                case['menus'][5][key]=bad
+                with self.subTest(lang=lang,key=key), self.assertRaises(ValueError):
+                    check_actions('TransCora',case)
+            with self.assertRaises(ValueError):
+                check_actions('TransCora',dict(row,rate_restored=False))
+            with self.assertRaises(ValueError):
+                check_actions('TransCora',dict(row,menus=row['menus'][:-1],expected_menus=9))
 
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)

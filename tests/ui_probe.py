@@ -29,19 +29,40 @@ def _ui04_probe(root):
     def on_map(event):
         if isinstance(event.widget, tk.Toplevel):
             mapped.append(str(event.widget))
+    def field_state(w):
+        path = str(w)
+        x,y,width,height = rect(w)
+        hit = all(str(root.tk.call('winfo','containing',x+width-10,yy)) == path
+                  for yy in (y+1,y+height//2,y+height-2))
+        state = dict(rect=rect(w), hit=hit, enabled=not w.instate(['disabled']))
+        if isinstance(w,ttk.Combobox):
+            lb = path + '.popdown.f.l'
+            opened = root.tk.call('winfo','exists',lb) and root.tk.call('winfo','ismapped',lb)
+            state.update(value=w.get(), options=list(map(str,w.cget('values'))),
+                         shown=list(map(str,root.tk.call(lb,'get',0,'end'))) if opened else [])
+        else:
+            menu = root.nametowidget(str(w.cget('menu')))
+            last = menu.index('end')
+            state.update(value=str(w.cget('text')), options=[] if last is None else
+                         [str(menu.entrycget(i,'label')) for i in range(last+1)
+                          if menu.type(i) not in ('separator','tearoff')])
+        return state
     def positions():
         if request.is_file():
             marker = request.read_text(encoding='ascii')
             request.unlink()
-            visible = {}
+            visible, fields = {}, {}
             for widget in walk(root):
+                if isinstance(widget, (ttk.Menubutton, ttk.Combobox)):
+                    fields[str(widget)] = field_state(widget)
+                    continue
                 if not (isinstance(widget,ttk.Button) or hasattr(widget,'role')):
                     continue
                 x,y,w,h = rect(widget)
-                target = root.winfo_containing(x+w//2,y+h//2)
-                hit = target is widget or str(target).startswith(str(widget)+'.')
+                target = root.tk.call("winfo","containing",x+w//2,y+h//2)
+                hit = str(target) == str(widget) or str(target).startswith(str(widget)+'.')
                 visible[str(widget)] = [rect(widget),hit]
-            current = dict(marker=marker,buttons=visible,mapped=mapped)
+            current = dict(marker=marker,buttons=visible,mapped=mapped,fields=fields)
             temp = response.with_suffix('.tmp')
             temp.write_text(json.dumps(current),encoding='utf-8')
             temp.replace(response)
