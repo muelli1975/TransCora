@@ -81,6 +81,45 @@ jobs:
         python checks/tests/package_sources.py --startup
     - name: Alternate starts with new and saved settings
       run: python tests/compare_starts.py
+  conversion:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[conversion-test]')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: muelli1975/StereoFine
+        ref: c8c2f7a769ca358fb542893aedb039992d184a34
+        path: checks
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /tests/packaged_modules.py
+          /tests/package_sources.py
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - run: python -m pip install -r requirements-build.txt
+    - name: Resolve the selected regular ZIP and its declared predecessor
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+        PREDECESSOR: '{"version":"1.2","commit":"fd30fd1c2514f042940d420be7530c54c63172ee","files":[["TransCora_1.2_Windows_x64.zip","3d6a9fe13db2c896438ed6a110df2a800cecbf4bb855f79bf796963a59f4ffe7"]]}'
+      run: |
+        $env:NOTE = $env:NOTE.Replace('[conversion-test]', '[response-test]')
+        python checks/tests/package_sources.py
+    - name: Compare exported media, batch interruption, journal recovery and saved settings
+      env:
+        PYTHONUTF8: '1'
+      run: python -u tests/package_exports.py
   response:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[response-test]')
     runs-on: windows-2022
