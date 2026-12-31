@@ -20,7 +20,7 @@ from transcora.core.storage import write_json, new_run_log, validate_preset_name
 from transcora.core.toolchain import Toolchain
 from transcora.core.journal import Journal, Completion, request, restore, processing_text
 from transcora.core.batch_pause import BatchPause
-from .theme import checkbox, set_control_state, GOLD_LIGHT, MUTED, SECONDARY_BG, TEXT, APP_BG
+from .theme import checkbox, set_control_state, MUTED, SECONDARY_BG, TEXT, APP_BG
 from .localization import TextVar
 from .settings_area import SettingsArea, section, CurrentFile
 from .file_list import FileListSorter, remove_entries, completed_button

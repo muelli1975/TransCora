@@ -1314,6 +1314,89 @@ class GuiTests(unittest.TestCase):
                 self.root.tk.call('after', 'cancel', callback)
             self.root.destroy()
 
+    def test_application_button_roles_and_single_activation(self):
+        from transcora.gui import ui_standard
+        from unittest.mock import call
+        window = self.window
+        style = ttk.Style(self.root)
+
+        def verify(button, role):
+            name = button.cget('style')
+            self.assertTrue(button.winfo_ismapped())
+            self.assertEqual(button.bindtags().count('Standard04Keys'), 1)
+            self.assertEqual(style.layout(name)[0][0], 'Standard04.' + role)
+            for states, options in [(('!active', '!disabled'), {}), (('active',), {'hover': True}),
+                                    (('disabled',), {'disabled': True})]:
+                self.assertEqual(style.lookup(name, 'foreground', states), ui_standard.colors(role, **options)[2])
+
+        def press(button, key):
+            button.focus_force()
+            self.root.update()
+            self.assertEqual(self.root.focus_get(), button)
+            for _ in range(2):
+                button.event_generate('<KeyPress-' + key + '>')
+            button.event_generate('<KeyRelease-' + key + '>')
+            self.root.update()
+
+        for panel, tab, target in [(window, window.video_tab, 'check'),
+                                   (window.images, window.image_tab, 'run')]:
+            window.notebook.select(tab)
+            self.root.update()
+            start = panel.start_button
+            test, = [b for b in start.master.winfo_children() if isinstance(b, ttk.Button)
+                     and b != start and b.cget('style') == 'Primary.TButton']
+            verify(start, 'start')
+            verify(test, 'start')
+            verify(panel.abort_button, 'danger')
+            with patch.object(panel, target) as run:
+                press(start, 'Return')
+                press(test, 'space')
+                self.assertEqual(run.call_args_list, [call(True), call(False)])
+                panel.processing = True
+                panel.set_busy(True)
+                self.root.update()
+                self.assertTrue(test.instate(['disabled']))
+                self.assertFalse(panel.pause.requested.is_set())
+                press(start, 'Return')
+                self.assertTrue(panel.pause.requested.is_set())
+                verify(start, 'start')
+                press(start, 'space')
+                self.assertFalse(panel.pause.requested.is_set())
+                press(panel.abort_button, 'Return')
+                self.assertTrue(panel.cancel.is_set())
+                self.assertTrue(panel.abort_button.instate(['disabled']))
+                self.assertEqual(run.call_count, 2)
+                panel.set_busy(False)
+
+    def test_preset_save_is_neutral_and_escape_cancels(self):
+        from transcora.dialog_buttons import DialogButton
+
+        def descendants(parent):
+            for widget in parent.winfo_children():
+                yield widget
+                yield from descendants(widget)
+
+        for key in ('Escape', 'Return', 'space'):
+            saved = []
+            self.window.preset_dialog(saved.append)
+            self.root.update()
+            dialog = self.root.grab_current()
+            entry, = [w for w in descendants(dialog) if isinstance(w, ttk.Entry)]
+            entry.insert(0, 'Test')
+            buttons = [w for w in descendants(dialog) if isinstance(w, DialogButton)]
+            self.assertEqual(len(buttons), 2)
+            for button in buttons:
+                self.assertEqual(button.bindtags().count('Standard04Keys'), 1)
+                self.assertFalse(button.bind('<KeyPress>'))
+                self.assertEqual(ttk.Style(button).layout(button.cget('style'))[0][0], 'Standard04.normal')
+            accept, = [btn for btn in buttons if btn.cget('text') == self.window.t('Speichern')]
+            accept.focus_force()
+            self.root.update()
+            accept.event_generate('<KeyPress-' + key + '>')
+            self.root.update()
+            self.assertFalse(dialog.winfo_exists())
+            self.assertEqual(saved, [] if key == 'Escape' else ['Test'])
+
     def test_audio_focus_does_not_move_visible_button_during_click(self):
         window = self.window
         self.root.minsize(860, 550)

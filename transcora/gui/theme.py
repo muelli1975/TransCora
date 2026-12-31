@@ -14,8 +14,6 @@ MUTED = "#b8b8b8"
 DISABLED = "#727272"
 GOLD = "#9c7c38"
 GOLD_LIGHT = "#c6a95e"
-DANGER = "#7f3939"
-DANGER_HOVER = "#944545"
 
 
 def checkbox(parent, text, variable, command=None):
@@ -66,23 +64,7 @@ def apply_theme(root):
                     bordercolor=BORDER, padding=(9, 5), focusthickness=1, focuscolor=GOLD_LIGHT)
     style.map("TButton", background=[("disabled", SECONDARY_BG), ("active", HOVER_BG)],
               foreground=[("disabled", DISABLED)], bordercolor=[("disabled", BORDER), ("active", BORDER)])
-    # Apply the dialog hover border to neutral buttons in child windows only.
-    dialog_edge = [("disabled", BORDER), ("active", GOLD)]
-    style.map("WindowAction.TButton", bordercolor=dialog_edge, darkcolor=dialog_edge, lightcolor=dialog_edge)
-    root.option_add("*Toplevel*TButton.style", "WindowAction.TButton", "widgetDefault")
-    style.configure("Primary.TButton", background=SECONDARY_BG, foreground=GOLD_LIGHT,
-                    bordercolor=GOLD, darkcolor=GOLD, lightcolor=GOLD)
-    style.map("Primary.TButton", background=[("disabled", SECONDARY_BG), ("active", GOLD_LIGHT)],
-              foreground=[("disabled", DISABLED), ("active", APP_BG)],
-              bordercolor=[("disabled", BORDER), ("active", GOLD_LIGHT)],
-              darkcolor=[("disabled", BORDER), ("active", GOLD_LIGHT)],
-              lightcolor=[("disabled", BORDER), ("active", GOLD_LIGHT)])
-    style.configure("Danger.TButton", background=SECONDARY_BG, foreground=TEXT,
-                    bordercolor=DANGER, darkcolor=DANGER, lightcolor=DANGER)
-    style.map("Danger.TButton", background=[("disabled", SECONDARY_BG), ("active", DANGER_HOVER)],
-              foreground=[("disabled", DISABLED)], bordercolor=[("disabled", BORDER), ("active", DANGER_HOVER)],
-              darkcolor=[("disabled", BORDER), ("active", DANGER_HOVER)],
-              lightcolor=[("disabled", BORDER), ("active", DANGER_HOVER)])
+    # ui_standard sets the button roles and their states on Map.
     style.configure("TMenubutton", background=SECONDARY_BG, foreground=TEXT,
                     bordercolor=BORDER, padding=(9, 5), arrowcolor=GOLD_LIGHT)
     style.map("TMenubutton", background=[("active", HOVER_BG)], foreground=[("disabled", DISABLED)])
@@ -121,15 +103,14 @@ def apply_theme(root):
     root.option_add("*TCombobox*Listbox.selectForeground", TEXT)
 
     # Colour only the outer edge. Keep the existing padding, hover and disabled states.
-    for role in ('TButton', 'Primary.TButton', 'TMenubutton', 'TEntry',
-                 'TSpinbox', 'TCombobox', 'WindowAction.TButton', 'Danger.TButton'):
+    for role in ('TMenubutton', 'TEntry', 'TSpinbox', 'TCombobox'):
         edge = style.map(role, 'bordercolor')
         style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
         if role == 'TEntry':
             for option in ('lightcolor', 'darkcolor'):
                 bevel = style.map(role, option)
                 style.map(role, **{option: [('focus', '!disabled', style.lookup(role, option)), *bevel]})
-        if role.endswith(('TButton', 'TMenubutton')):
+        if role == 'TMenubutton':
             # Hide the dotted inner mark without changing the size of the widget.
             style.map(role, focuscolor=[('focus', '!disabled', '!active',
                                           style.lookup(role, 'background', ('focus',)))])
