@@ -20,7 +20,20 @@ def exercise(win, label, compact):
     before = ttk.Button(frame,text="1")
     before.pack()
     hidden = tk.Frame(frame)
-    theme.checkbox(hidden,label,tk.BooleanVar(win)).pack()
+    # A normal redraw must use CTk's border alone, even with the checkmark on.
+    from unittest.mock import patch
+    passive = theme.checkbox(hidden, label, tk.BooleanVar(win))
+    with patch.object(passive, "_edge", wraps=passive._edge) as extra:
+        passive._draw()
+        assert colors(passive._canvas,"border_parts")=={"#757575"}
+        passive.select()
+        assert colors(passive._canvas,"border_parts")=={theme.GOLD}
+        theme.set_control_state(passive,"disabled")
+        assert colors(passive._canvas,"border_parts")=={theme.DISABLED}
+        assert colors(passive._canvas,"checkmark")=={theme.TEXT}
+        extra.assert_not_called()
+    theme.set_control_state(passive,"normal")
+    passive.pack()
     var = tk.BooleanVar(win)
     events = []
     check = theme.checkbox(frame,label,var,lambda: events.append(var.get()))

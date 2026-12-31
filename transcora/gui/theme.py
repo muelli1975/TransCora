@@ -78,7 +78,9 @@ class _CheckBox(ctk.CTkCheckBox):
 
     def _draw(self, no_color_updates=False):
         super()._draw(no_color_updates)
-        self._edge()
+        # CTk already draws the normal checked and unchecked borders.
+        if self._over or self._focused:
+            self._edge()
 
     def _edge(self):
         enabled = self._state == 'normal'
