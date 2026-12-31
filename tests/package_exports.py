@@ -58,9 +58,14 @@ def output_record(path, tools):
     audio, = [s for s in probe["streams"] if s["codec_type"]=="audio"]
     data=media(tools.ffmpeg,"-i",path,"-map","0:v:0","-f","rawvideo","-pix_fmt","rgb24","-")
     pcm=media(tools.ffmpeg,"-i",path,"-map","0:a:0","-f","s16le","-")
-    assert len(data)==24*video["width"]*video["height"]*3 and len(pcm)>=48000*4
+    frame_size=video["width"]*video["height"]*3
+    assert data and pcm and len(data)%frame_size==0 and len(pcm)%(audio["channels"]*2)==0
+    frames=len(data)//frame_size
+    samples=len(pcm)//(audio["channels"]*2)
+    print("DECODED",ascii(path.name),frames,video["avg_frame_rate"],video.get("duration"),
+          samples,audio["channels"],audio["sample_rate"],audio.get("duration"),flush=True)
     assert video["codec_name"]=="h264" and audio["codec_name"]=="aac"
-    return dict(name=path.name,video={k:video.get(k) for k in
+    return dict(name=path.name,frames=frames,samples=samples,video={k:video.get(k) for k in
                 ("codec_name","width","height","avg_frame_rate","color_range","color_space","color_transfer","color_primaries","sample_aspect_ratio")},
                 audio=[audio["codec_name"],audio["channels"],audio["sample_rate"]],
                 pixels=sha256(data).hexdigest(),pcm=sha256(pcm).hexdigest())
@@ -77,6 +82,8 @@ def compare(label, exe, folder):
     assert all(Path(p).resolve().is_relative_to(exe.parent) for p in (tools.ffmpeg,tools.ffprobe))
     if label=="previous":
         fixtures(folder,tools.ffmpeg)
+    original=output_record(folder/"Film ä 1 Full-SBS.mp4", tools)
+    assert original["frames"]==24 and original["samples"]>=48000
     errors = []
     root=tk.Tk()
     root.report_callback_exception=lambda *e: errors.append("".join(traceback.format_exception(*e)))
@@ -177,6 +184,8 @@ def run():
         for key,value in previous[kind].items():
             assert value==candidate[kind][key], (kind,key,value,candidate[kind][key])
         print("BATCH MATCH",kind,flush=True)
+    for item in candidate["videos"]["files"]:
+        assert item["frames"]==24 and item["samples"]>=48000 and item["audio"][1:]==[2,"48000"],item
 
 
 if __name__=="__main__":
