@@ -37,9 +37,34 @@ def load_list(path: Path) -> tuple[list[Job], Path | None]:
     return [Job.from_dict(d) for d in entries], Path(output).expanduser().resolve() if output else None
 
 
+def expire_logs(folder):
+    """Remove only this application's stale diagnostics, never follow links."""
+    import re
+    import time
+    try:
+        if folder.is_symlink() or getattr(folder, "is_junction", lambda: False)():
+            return
+        cutoff = time.time() - 86400
+        for path in folder.iterdir():
+            try:
+                if not re.fullmatch('[0-9]{8}-[0-9]{6}(?:-[0-9]{6})?\\.log', path.name):
+                    continue
+                if path.is_file() and not path.is_symlink() and path.stat().st_mtime < cutoff:
+                    with path.open('rb') as stream:
+                        header = stream.readline(4096)
+                    if not (header.rstrip() == b'TransCora: Laufprotokoll'):
+                        continue
+                    path.unlink()
+            except OSError:
+                continue
+    except OSError:
+        # Cleanup must not prevent startup on read-only or disconnected storage.
+        return
+
+
 def run_logs(folder: Path) -> list[Path]:
     import re
-    if not folder.is_dir():
+    if folder.is_symlink() or getattr(folder, "is_junction", lambda: False)() or not folder.is_dir():
         return []
     return sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink()
                   and re.fullmatch(r'\d{8}-\d{6}(?:-\d{6})?\.log', p.name))
@@ -53,9 +78,21 @@ def new_run_log(output: Path) -> Path:
     with path.open('x', encoding='utf-8') as log:
         log.write('TransCora: Laufprotokoll\n')
     # Delete only TransCora's own dated logs. Always preserve this running log.
-    previous = [p for p in run_logs(folder) if p != path]
+    previous = []
+    for old in run_logs(folder):
+        if old == path:
+            continue
+        try:
+            with old.open('rb') as stream:
+                if stream.readline(128).rstrip() == b'TransCora: Laufprotokoll':
+                    previous.append(old)
+        except OSError:
+            continue
     for old in previous[:-9]:
-        old.unlink()
+        try:
+            old.unlink()
+        except OSError:
+            continue
     return path
 
 

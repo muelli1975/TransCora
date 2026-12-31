@@ -28,7 +28,7 @@ from transcora.core.batch_pause import BatchPause
 from transcora.core.engine import Cancelled, execute, methods, plan_job, preview
 from transcora.core.model import Job, LAYOUTS, PROFILES, TARGETS, Options, VIDEO_EXTENSIONS, app_root, FPS_CHOICES, FPS_MODES, COMPATIBILITY_NOTE, ANAGLYPH_PLAYER_NOTE, AUDIO_FORMATS, AUDIO_TRACKS, AUDIO_CHANNELS, VIDEO_SIZES, BD_BITRATES, BD_MODES, ROW_ORDERS
 from transcora.core.naming import effective_suffix, suffix_choices, reserve_output, filename_layout, fps_suffix, default_disc_title, suffix_label, suffix_value, suffix_player
-from transcora.core.storage import load_list, save_list, write_json, new_run_log, delete_run_logs, load_presets, save_presets, validate_preset_name
+from transcora.core.storage import expire_logs, load_list, save_list, write_json, new_run_log, delete_run_logs, load_presets, save_presets, validate_preset_name
 from transcora.core.toolchain import Toolchain
 from transcora.gui.native import bind_dialog_caption, install_tk_titlebars
 from transcora.gui.preview_window import PreviewWindow
@@ -63,6 +63,7 @@ class Window:
         self.catalog = methods()
         self.defaults = Options()
         self.language = 'de'
+        expire_logs(app_root() / 'logs')
         self.input_folder = str(app_root())
         self.output_folder = str(app_root() / "output")
         self.recursive_value = False

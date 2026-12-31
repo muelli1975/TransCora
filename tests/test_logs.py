@@ -12,7 +12,7 @@ class LogTests(unittest.TestCase):
             folder = output/'logs'
             folder.mkdir()
             for number in range(15):
-                (folder/f'20250101-0000{number:02}.log').write_text('old')
+                (folder/f'20250101-0000{number:02}.log').write_text('TransCora: Laufprotokoll\nold')
             foreign = folder/'important.log'
             foreign.write_text('keep')
             current = new_run_log(output)
