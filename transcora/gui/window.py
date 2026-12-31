@@ -372,7 +372,7 @@ class Window:
         entry.grid(row=0, column=1, sticky="ew")
         entry.bind("<FocusOut>", lambda event: self.invalidate_all())
         self.controls.append((entry, "normal"))
-        self.button(output, "Auswählen", self.choose_output).grid(row=0, column=2, padx=(self.px(ui.GAP_CONTROL), 0))
+        self.button(output, "Auswählen …", self.choose_output).grid(row=0, column=2, padx=(self.px(ui.GAP_CONTROL), 0))
         folder_checks = ttk.Frame(output)
         folder_checks.grid(row=0, column=3, sticky="w", padx=(self.px(ui.GAP_CONTROL), 0))
         self.recursive = tk.BooleanVar(value=self.recursive_value)
@@ -1207,7 +1207,7 @@ class Window:
                 messagebox.showerror(self.t("Speichern"), self.t(str(error)), parent=self.root)
 
     def choose_output(self):
-        value = filedialog.askdirectory(title=self.t("Ausgabeordner wählen"), initialdir=self.output_var.get())
+        value = filedialog.askdirectory(title=self.t("Ausgabeordner auswählen"), initialdir=self.output_var.get())
         if value:
             self.output_var.set(value)
             self.invalidate_all()

@@ -932,7 +932,7 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(job.options.target,'anaglyph')
             self.assertEqual(panel.defaults.target,'keep')
         for panel in (self.window,panel):
-            buttons=[widget for widget,_ in panel.controls if isinstance(widget,ttk.Button) and widget.cget('text')=='Auswählen']
+            buttons=[widget for widget,_ in panel.controls if isinstance(widget,ttk.Button) and widget.cget('text')=='Auswählen …']
             self.assertEqual(len(buttons),1)
 
     def test_late_timing_bar_keeps_footer_and_list_inside_small_window(self):

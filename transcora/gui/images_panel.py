@@ -168,7 +168,7 @@ class ImagePanel:
         row = ttk.Frame(save_fields); row.grid(row=0, column=0,columnspan=3, sticky='ew', pady=(0, self.owner.px(ui.GAP_CONTROL))); row.columnconfigure(1, weight=1)
         ttk.Label(row, text='Ausgabeordner').grid(row=0, column=0, padx=(0, self.owner.px(ui.GAP_CONTROL)))
         entry = ttk.Entry(row, textvariable=self.output); entry.grid(row=0, column=1, sticky='ew'); self.controls.append((entry, 'normal'))
-        self.button(row, 'Auswählen', self.choose_output).grid(row=0, column=2, padx=(self.owner.px(ui.GAP_CONTROL), 0))
+        self.button(row, 'Auswählen …', self.choose_output).grid(row=0, column=2, padx=(self.owner.px(ui.GAP_CONTROL), 0))
         check = checkbox(row, text='Unterordner mitverarbeiten', variable=self.recursive)
         check.grid(row=0,column=3,sticky='w',padx=(self.owner.px(ui.GAP_CONTROL), 0)); self.controls.append((check, 'normal'))
         self.detail = TextVar(owner.localizer, value='Dateien hinzufügen oder eine gespeicherte Liste laden.')
@@ -398,7 +398,7 @@ class ImagePanel:
 
     def add_folder(self):
         if self.busy: return
-        value = filedialog.askdirectory(parent=self.root, initialdir=self.input_folder)
+        value = filedialog.askdirectory(parent=self.root, title=self.t("Eingabeordner auswählen"), initialdir=self.input_folder)
         if value:
             root = Path(value).resolve(); self.input_folder = value; output = Path(self.output.get()).expanduser().resolve()
             excluded_output = output if output != root and output.is_relative_to(root) else None
@@ -406,7 +406,7 @@ class ImagePanel:
             self.add_paths(sorted(p for p in paths if p.is_file() and (excluded_output is None or not p.is_relative_to(excluded_output))), root)
 
     def choose_output(self):
-        value = filedialog.askdirectory(parent=self.root, initialdir=self.output.get())
+        value = filedialog.askdirectory(parent=self.root, title=self.t("Ausgabeordner auswählen"), initialdir=self.output.get())
         if value: self.output.set(value)
 
     def remove(self):

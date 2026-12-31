@@ -1211,3 +1211,6 @@ EN.update({'Erweitert \u2026': 'Advanced \u2026', 'Erweiterte Videoeinstellungen
 EN.update({'Farbformat / Farbtiefe': 'Colour format / bit depth',
            'Polfilter: Vollbild ohne Skalierung. 4:4:4 erhält getrennte Farbzeilen; 4:2:0 würde die Farben beider Halbbilder vermischen.':
            'Polarised: Full screen without scaling. 4:4:4 keeps colour rows separate; 4:2:0 would mix the colours of both views.'})
+
+EN.update({'Auswählen …': 'Choose', 'Ausgabeordner auswählen': 'Choose output folder',
+           'Eingabeordner auswählen': 'Choose input folder'})
