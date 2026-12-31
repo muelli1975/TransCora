@@ -241,6 +241,7 @@ jobs:
     - run: python tests/test_ui_actions.py
     - name: Install pinned build dependency
       run: python -m pip install -r requirements-build.txt
+    - run: python tests/checkbox_controls.py
     - name: Verify the button roles, keyboard activation and standalone dialogs
       env:
         TRANSCORA_REQUIRE_GUI: '1'

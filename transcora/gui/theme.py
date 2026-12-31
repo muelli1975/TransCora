@@ -1,4 +1,5 @@
 """Stereo tools' shared Nachtgold palette and ttk widget states."""
+import tkinter as tk
 from tkinter import ttk
 from . import ui_standard
 import customtkinter as ctk
@@ -16,11 +17,90 @@ GOLD = "#9c7c38"
 GOLD_LIGHT = "#c6a95e"
 
 
+class _CheckBox(ctk.CTkCheckBox):
+    """Keep the original box and caption as one keyboard target."""
+    _over = _focused = _space_down = False
+    _release = None
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        label = self._text_label
+        label.configure(takefocus=self.register(lambda _: int(self.winfo_viewable() and self._state == 'normal')))
+        label.bind('<FocusIn>', self._focus_in)
+        label.bind('<FocusOut>', self._focus_out)
+        label.bind('<KeyPress-space>', self._press_space)
+        label.bind('<KeyRelease-space>', self._release_space)
+
+    def _press_space(self, event):
+        if self._release is not None:
+            self.after_cancel(self._release)
+            self._release = None
+        if not self._space_down and self._state == 'normal':
+            self._space_down = True
+            self.toggle()
+        return 'break'
+
+    def _clear_space(self):
+        self._space_down = False
+        self._release = None
+
+    def _release_space(self, event):
+        if self._release is None:
+            self._release = self.after_idle(self._clear_space)
+        return 'break'
+
+    def _focus_in(self, event):
+        self._focused = True
+        self._edge()
+        # A tab into a scrolled catalogue must expose the entire checkbox.
+        parent = self.master
+        while parent is not None:
+            if isinstance(parent, tk.Canvas) and parent.cget('scrollregion'):
+                y = self.winfo_rooty() - parent.winfo_rooty()
+                bottom = y + self.winfo_height() - parent.winfo_height()
+                offset = min(y, 0) or max(bottom, 0)
+                if offset:
+                    upper, lower = parent.yview()
+                    parent.yview_moveto(upper + offset*(lower-upper)/max(1,parent.winfo_height()))
+            parent = parent.master
+
+    def _focus_out(self, event):
+        self._focused = self._space_down = False
+        self._edge()
+
+    def _on_enter(self, event=0):
+        self._over = True
+        self._edge()
+
+    def _on_leave(self, event=0):
+        self._over = False
+        self._edge()
+
+    def _draw(self, no_color_updates=False):
+        super()._draw(no_color_updates)
+        self._edge()
+
+    def _edge(self):
+        enabled = self._state == 'normal'
+        color = self._fg_color if self._check_state else self._border_color
+        if enabled and self._over and self._hover:
+            color = self._hover_color
+        color = self._apply_appearance_mode(color)
+        canvas = self._canvas
+        canvas.itemconfig('border_parts', fill=color, outline=color)
+        canvas.delete('key_edge')
+        if self._focused and enabled and not self._over:
+            w = round(self._apply_widget_scaling(self._checkbox_width)) - 1
+            h = round(self._apply_widget_scaling(self._checkbox_height)) - 1
+            r = round(self._apply_widget_scaling(self._corner_radius))
+            for line in ((r,0,w-r,0),(r,h,w-r,h),(0,r,0,h-r),(w,r,w,h-r)):
+                canvas.create_line(*line, fill=GOLD_LIGHT, width=1, dash=(3,2), tags='key_edge')
+
+
 def checkbox(parent, text, variable, command=None):
-    """Use the same checkbox widget and settings as Freeda and AnaChroma."""
-    return ctk.CTkCheckBox(parent, text=text, variable=variable, command=command,
+    return _CheckBox(parent, text=text, variable=variable, command=command,
                            bg_color=APP_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
-                           border_color=BORDER, checkmark_color=TEXT, text_color=TEXT,
+                           border_color='#757575', checkmark_color=TEXT, text_color=TEXT,
                            text_color_disabled=DISABLED, corner_radius=4,
                            font=('Segoe UI' if sys.platform == 'win32' else 'Helvetica', 12))
 
