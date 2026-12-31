@@ -5,6 +5,17 @@ from ui_review import box
 from unittest.mock import patch
 
 
+def hovered_audio_edges(im, left, right, y):
+    # A single pair of pixels also matches antialiased letters of the folder
+    # picker and its neighbour. Require two continuous vertical strokes at
+    # the measured button width before sending any mouse button event.
+    def gold(x, row):
+        r,g,b=im.getpixel((x,row))[:3]
+        return r>110 and r>g+18 and g>b+28 and b<100
+    return all(any(all(gold(x,row) for row in range(y-4,y+5))
+                   for x in range(edge-5,edge+6)) for edge in (left,right))
+
+
 def check_audio(h, result, windows, proc, folder, name, press, app):
     assert APP == app == 'TransCora' and result['monitor'] == 144
     probe = result['probe']
@@ -39,9 +50,6 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
     ImageGrab.grab().save(folder/(name+'-scroll.png'))
     # Locate the hovered button by both edges of its gold outline.
     start=px-round(width*sx/2)
-    def gold(p):
-        r,g,b=p[:3]
-        return r>110 and r>g+18 and g>b+28 and b<100
     # The header and table affect the visible slice of the scrolling pane.
     # Search by hover only. Never click until both measured edges match.
     step = max(1, round(height*sy/3))
@@ -50,8 +58,7 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
         u.SetCursorPos(px,cy)
         time.sleep(.28)
         im = ImageGrab.grab()
-        if all(any(gold(im.getpixel((left+i,cy))) for i in range(-5,6))
-               for left in [start,start+round(width*sx)]):
+        if hovered_audio_edges(im, start, start+round(width*sx), cy):
             break
     else:
         raise AssertionError(f'No hover outline for {label} after scrolling')
