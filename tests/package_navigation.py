@@ -17,7 +17,8 @@ from keyboard_navigation import cycle, key, settle, visible
 def check(dpi, lang):
     load_shipped()
     import tkinter as tk
-    from transcora.gui import windows_dpi
+    from control_states import check_states
+    from transcora.gui import windows_dpi, theme
     from transcora.core.model import app_root
     from transcora.gui.window import Window
     assert app_root()==dist
@@ -39,8 +40,22 @@ def check(dpi, lang):
         for tab, panel, name in [(window.video_tab,window,"video"),(window.image_tab,window.images,"images")]:
             window.notebook.select(tab)
             settle(root,.3)
+            if name == "video":
+                boxes = {"swap": window.swap_control, "folders": window.recursive_control}
+            else:
+                folders, = [control for control, _ in panel.controls
+                            if isinstance(control, type(window.swap_control))
+                            and control.cget("variable") is panel.recursive]
+                boxes = {"swap": panel.combos["swap"], "folders": folders}
+            for label, box in boxes.items():
+                check_states(box, box._text_label, f"TransCora-{dpi}-{lang}-{name}-{label}", 2,
+                             configure=theme.set_control_state, neutral=panel.advanced_button)
             for expanded in (False,True):
                 assert bool(panel.advanced_section.winfo_ismapped())==expanded
+                if name == "images" and expanded:
+                    box = panel.combos["metadata"]
+                    check_states(box, box._text_label, f"TransCora-{dpi}-{lang}-images-metadata", 2,
+                                 configure=theme.set_control_state, neutral=panel.advanced_button)
                 path = cycle(root,window.notebook,f"{dpi}-{lang}-{name}-{expanded}")
                 assert panel.tree in path and panel.advanced_button in path
                 assert window.notebook.select()==str(tab)
