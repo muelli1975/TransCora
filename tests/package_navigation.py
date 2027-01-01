@@ -48,12 +48,18 @@ def check(dpi, lang):
                             and control.cget("variable") is panel.recursive]
                 boxes = {"swap": panel.combos["swap"], "folders": folders}
             for label, box in boxes.items():
+                # Let the shipped focus handler expose rows below the fold.
+                box._text_label.focus_set()
+                settle(root, .18)
                 check_states(box, box._text_label, f"TransCora-{dpi}-{lang}-{name}-{label}", 2,
                              configure=theme.set_control_state, neutral=panel.advanced_button)
             for expanded in (False,True):
                 assert bool(panel.advanced_section.winfo_ismapped())==expanded
                 if name == "images" and expanded:
                     box = panel.combos["metadata"]
+                    # Let the shipped focus handler expose rows below the fold.
+                    box._text_label.focus_set()
+                    settle(root, .18)
                     check_states(box, box._text_label, f"TransCora-{dpi}-{lang}-images-metadata", 2,
                                  configure=theme.set_control_state, neutral=panel.advanced_button)
                 path = cycle(root,window.notebook,f"{dpi}-{lang}-{name}-{expanded}")
