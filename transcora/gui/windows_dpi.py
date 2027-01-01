@@ -38,5 +38,5 @@ def scale_controls(root):
         style.configure(name, arrowsize=px(15))
     for name in ('TButton', 'TMenubutton'):
         style.configure(name, padding=(px(9), px(5)))
-    style.configure('Treeview', rowheight=px(25))
+    style.configure('Treeview', rowheight=px(24))
     style.configure('Horizontal.TProgressbar', thickness=px(12))

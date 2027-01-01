@@ -667,6 +667,7 @@ class Window:
         dialog.bind('<Escape>', lambda e: dialog.destroy())
         self.localizer.apply()
         dialog.update_idletasks()
+        ui.place_dialog(dialog, 'preset-name')
         dialog.deiconify()
         dialog.grab_set()
         entry.focus_set()
@@ -1307,7 +1308,7 @@ class Window:
         if not self.commit_entries():
             return
         self.refresh_controls()
-        self.audio_dialog.geometry(f'+{self.root.winfo_rootx()+30}+{self.root.winfo_rooty()+100}')
+        ui.place_dialog(self.audio_dialog, 'audio')
         self.audio_dialog.deiconify()
         self.audio_dialog.lift()
         self.audio_dialog.grab_set()
@@ -1610,6 +1611,7 @@ class Window:
         dialog.bind('<Destroy>', forget)
         self.localizer.apply()
         dialog.update_idletasks()
+        ui.place_dialog(dialog, 'log')
         dialog.deiconify()
 
     def clear_logs(self, text=None):

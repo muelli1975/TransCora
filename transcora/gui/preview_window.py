@@ -56,6 +56,7 @@ class PreviewWindow:
                               wraplength=640)
         self.note.grid(row=4, column=0, columnspan=3, sticky="w")
         self.dialog.update_idletasks()
+        ui.place_dialog(self.dialog, 'video-preview', (820, 600))
         self.dialog.deiconify()
 
     def controls(self):

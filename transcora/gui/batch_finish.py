@@ -132,6 +132,7 @@ class BatchFinish:
         self.deadline = time.monotonic() + 30
         self.tick()
         dialog.update_idletasks()
+        ui.place_dialog(dialog, 'shutdown')
         dialog.deiconify()
         dialog.grab_set()
         self.cancel_button.focus_set()

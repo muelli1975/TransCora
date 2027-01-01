@@ -500,6 +500,7 @@ class ImagePanel:
         self.owner.localizer.text(text, '\n\n'.join(str(j.source)+'\n'+j.detail for j in selected))
         self.owner.localizer.apply()
         dialog.update_idletasks()
+        ui.place_dialog(dialog, 'image-details', (720, 420))
         dialog.deiconify()
 
     def set_busy(self, value):
@@ -676,6 +677,7 @@ class ImagePanel:
                     ttk.Label(dialog, text='Gleiche Exportgröße und Kompression wie im Export.', foreground=MUTED).pack(anchor='w', padx=self.owner.px(ui.INSET), pady=(0, self.owner.px(ui.GAP_CONTROL)))
                     self.owner.localizer.apply()
                     dialog.update_idletasks()
+                    ui.place_dialog(dialog, 'image-preview', (820, 600))
                     dialog.deiconify()
                     self.status.set('Kontrollbild bereit.')
                 elif kind == 'done':
