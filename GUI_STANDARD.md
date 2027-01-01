@@ -44,7 +44,7 @@ Bei der Abnahme beide Sprachen, 100, 125 und 150 %, erneutes Öffnen, Neustart s
 
 ## Geltungsbereich und Nachweise
 
-- Die [lokale Normfassung 0.10](docs/Gestaltungs-und-Bedienstandard_0.10.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/88fe218a64ec662ba032be23755ea4c3771b7bf7/docs/Gestaltungs-und-Bedienstandard_0.10.md). Die Git-Dateikennung lautet `931a23acf8070f409d668ff32f5b5adede0eea2a`. Der Abgleich funktioniert ohne Netzwerk.
+- Die [lokale Normfassung 0.10](docs/Gestaltungs-und-Bedienstandard_0.10.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/7668e7e547191770d0ae425f230c2f15c47fffc0/docs/Gestaltungs-und-Bedienstandard_0.10.md). Die Git-Dateikennung lautet `30cf22e0dc2b1f424f2110f9a972dcb41b6ca1f7`. Der Abgleich funktioniert ohne Netzwerk.
 - Die Konstante `STANDARD` in [`ui_standard.py`](transcora/gui/ui_standard.py) nennt die Fassung des gemeinsamen Tk-Bausteins. Für Kopfzeilen und das Anwendungsfenster ist der jeweilige Aufrufer zuständig.
 - Die Windows-Messung 0.5 prüft in der Messfassung zusätzliche interne Zustände. Die reguläre Fassung wird von außen auf Fensterstart, Bedienung und Schließen geprüft. Maßgeblich sind die tatsächlich ausgeführten Fälle mit Archivprüfsumme. Eine bestandene Quellprüfung lässt noch keine Aussage über den Paketstart zu.
 - `python tests/test_ui_actions.py` prüft Normkopie, Baustein, Pflichtaktionen und Gegenproben. Bei einer neuen Fassung Referenz, lokale Kopie und Prüfwerte gemeinsam aktualisieren. Vor dem Austausch die unten aufgeführten Besonderheiten am Programm nachprüfen.
