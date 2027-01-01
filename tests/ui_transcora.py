@@ -324,6 +324,7 @@ def exercise(h, proc, row, name):
             dh = wait_for(lambda: next((w[0] for w in windows(proc.pid)
                           if w[0] != h and 'option' in w[1].lower() and u.GetForegroundWindow() == w[0]), None))
             times['audio'+str(i)] = round(time.monotonic()-start, 3)
+            assert u.SetCursorPos(4, 4)
             time.sleep(.35)
             title = next(title for hw,title,_ in windows(proc.pid) if hw==dh)
             bounds = box(dh)
@@ -344,6 +345,12 @@ def exercise(h, proc, row, name):
     with Image.open(out/f'{name}-audio0.png') as a, Image.open(out/f'{name}-audio1.png') as b:
         region=row['audio'][0][1]
         changed = ImageChops.difference(a.crop(region),b.crop(region)).getbbox()
+        if changed:
+            from collections import Counter
+            first, second = a.crop(region).crop(changed), b.crop(region).crop(changed)
+            pairs = ((first.getpixel((x, y)), second.getpixel((x, y)))
+                     for y in range(first.height) for x in range(first.width))
+            print('AUDIO differing colors', Counter((x, y) for x, y in pairs if x != y).most_common(6))
         assert changed is None, (region, changed)
     require_focus()
     # No click or simulated focus adjustment before this key.

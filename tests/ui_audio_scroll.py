@@ -82,6 +82,12 @@ def check_audio(h, result, windows, proc, folder, name, press, app):
         else:
             raise AssertionError('Audio dialog did not open in the foreground')
         result['audio_elapsed']['audio'+str(i)] = round(time.monotonic()-started,3)
+        # The launcher can be underneath the middle combobox. Compare
+        # identical keyboard-focus states, independent of pointer enter/leave.
+        point = W.POINT()
+        assert u.GetCursorPos(c.byref(point))
+        assert u.SetCursorPos(4, 4)
+        print('AUDIO pointer before neutral capture', name, i, point.x, point.y)
         time.sleep(.4)
         ImageGrab.grab().save(folder/(name+f'-after{i}.png'))
         current = windows(proc.pid)

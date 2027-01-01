@@ -1448,6 +1448,7 @@ class GuiTests(unittest.TestCase):
                     self.root.update()
                     self.assertTrue(window.audio_dialog.winfo_viewable())
                     self.assertEqual(window.audio_dialog.title(), caption)
+                    self.assertEqual(self.root.focus_get(), window.combos['audio_tracks'])
                     expected = (('Tonformat', 'Tonspuren', 'Tonkanäle') if language=='de'
                                 else ('Audio format', 'Audio tracks', 'Audio channels'))
                     for field, text in zip(('audio_format', 'audio_tracks', 'audio_channels'), expected):
