@@ -392,7 +392,7 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(window.jobs[0].options.mono_eye, 'right')
         self.assertIn('_mono_r', window.output_name.get())
         window.language = 'en'; window.apply_language()
-        self.assertEqual(window.variables['mono_eye'].get(), 'Right half-image')
+        self.assertEqual(window.variables['mono_eye'].get(), 'Right view')
         window.variables['target'].set('Half-SBS'); window.option_changed('target')
         self.root.update()
         self.assertFalse(window.option_frames['mono_eye'].winfo_ismapped())
@@ -806,7 +806,7 @@ class GuiTests(unittest.TestCase):
 
         for language in ('de', 'en'):
             self.window.language = language; self.window.apply_language()
-            expected = ('Linkes Halbbild', 'Rechtes Halbbild') if language == 'de' else ('Left half-image', 'Right half-image')
+            expected = ('Linkes Halbbild', 'Rechtes Halbbild') if language == 'de' else ('Left view', 'Right view')
             for panel in (self.window, self.window.images):
                 self.assertEqual(tuple(panel.combos['row_first'].cget('values')), expected)
             self.window.variables['row_first'].set(expected[1]); self.window.option_changed('row_first')

@@ -13,7 +13,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Pause vorgemerkt': 'Pause requested',
  'Fortsetzen': 'Resume',
  'Stapel pausiert': 'Batch paused',
- 'Halbbild': 'Half-image',
+ 'Halbbild': 'View',
  'Bereits verarbeitet.': 'Already processed.',
  'Journal: ': 'Journal: ',
  'Journal nicht gespeichert: ': 'Journal not saved: ',
@@ -33,7 +33,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                   'processing time; check '
                                                                                   'your target player. CRF '
                                                                                   'depends on the codec.',
- ' M2TS enthält beide Halbbilder, jedoch keine Blu-ray-Disc-Struktur.': ' M2TS contains both half-images, '
+ ' M2TS enthält beide Halbbilder, jedoch keine Blu-ray-Disc-Struktur.': ' M2TS contains both views, '
                                                                         'without a Blu-ray disc structure.',
  ' Zielbitrate = Videodurchschnitt, kein festes Dateigrößenlimit.': ' Target bitrate = average video '
                                                                     'bitrate, without a fixed file-size '
@@ -42,7 +42,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  ' → 23,976 fps (24000/1001) · ': ' → 23.976 fps (24000/1001) · ',
  ' → {0} fps ({1}) · Laufzeit unverändert': ' → {0} fps ({1}) · Duration unchanged',
  '). Unter Erweitert AAC wählen oder MKV verwenden.': '). Select AAC under Advanced or use MKV.',
- '-Halbbild: ': ' half-image: ',
+ '-Halbbild: ': ' view: ',
  '10 Bit: Feinere Abstufungen; kein HDR-Modus.': '10 bit: finer gradations; no HDR mode.',
  '1080p · 23,976 fps · AVC/MVC · Hohe Qualität. Andere konstante Quellbildraten werden direkt angepasst.': '1080p '
                                                                                                            '· '
@@ -70,8 +70,8 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                   'frames are retained; '
                                                                                   'audio is slowed by 0.1%.',
  '3D-Kennzeichnung: AVC-Basis + zweites MVC-Halbbild · Linkes Halbbild zuerst': '3D metadata: AVC base + '
-                                                                                'second MVC half-image · '
-                                                                                'Left half-image first',
+                                                                                'second MVC view · '
+                                                                                'Left view first',
  '3D-Kennzeichnung: Keine SBS/OU-Kennzeichnung': '3D metadata: no SBS/OU flag',
  '3D-Kennzeichnung: {0}': '3D metadata: {0}',
  '4:2:0 benötigt gerade Ausgabemaße; diese Quelle muss zuerst passend vorbereitet werden.': '4:2:0 requires '
@@ -127,7 +127,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                           'version.',
  'BD-3D-Werkzeuge fehlen. TransCora.zip vollständig entpacken.': 'BD-3D tools are missing. Extract '
                                                                  'TransCora.zip completely.',
- 'BD-3D: AVC-Basis oder zweites MVC-Halbbild fehlt im Multiplex.': 'BD-3D: AVC base or second MVC half-image '
+ 'BD-3D: AVC-Basis oder zweites MVC-Halbbild fehlt im Multiplex.': 'BD-3D: AVC base or second MVC view '
                                                                    'is missing from the multiplex.',
  'BD-3D: Audio und Video beginnen nicht synchron.': 'BD-3D: audio and video do not start in sync.',
  'BD-3D: Audiospur mit nicht freigegebener Kanalbelegung; Mono, Stereo, 5.1 oder 7.1 verwenden.': 'BD-3D: '
@@ -143,9 +143,9 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                'resolution or AVC level.',
  'BD-3D: BT.709-Farbkennzeichnung in beiden Bildspuren setzen': 'BD-3D: set BT.709 colour metadata in both '
                                                                 'image tracks',
- 'BD-3D: Beide Halbbilder fehlen in der fertigen Ausgabe.': 'BD-3D: both half-images are missing from the '
+ 'BD-3D: Beide Halbbilder fehlen in der fertigen Ausgabe.': 'BD-3D: both views are missing from the '
                                                             'finished output.',
- 'BD-3D: Beide Halbbilder in hoher Qualität kodieren': 'BD-3D: encode both half-images at high quality',
+ 'BD-3D: Beide Halbbilder in hoher Qualität kodieren': 'BD-3D: encode both views at high quality',
  'BD-3D: Beschädigte UDF-Dateiallokation.': 'BD-3D: damaged UDF file allocation.',
  'BD-3D: Bildrate oder Farbkennzeichnung falsch.': 'BD-3D: incorrect frame rate or colour metadata.',
  'BD-3D: Bildzeiten und beide Halbbilder werden beim Export vollständig geprüft. Gewählter Ton wird als LPCM gespeichert.': 'BD-3D: '
@@ -153,7 +153,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                                             'timing '
                                                                                                                             'and '
                                                                                                                             'both '
-                                                                                                                            'half-images '
+                                                                                                                            'views '
                                                                                                                             'are '
                                                                                                                             'fully '
                                                                                                                             'checked '
@@ -169,7 +169,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'BD-3D: Blu-ray-Struktur unvollständig.': 'BD-3D: incomplete Blu-ray structure.',
  'BD-3D: Der Disc-Titel wurde nicht korrekt gespeichert.': 'BD-3D: disc title was not saved correctly.',
  'BD-3D: Die Dekodierung beider Halbbilder enthält nicht die erwartete Bildanzahl.': 'BD-3D: decoding both '
-                                                                                     'half-images did not '
+                                                                                     'views did not '
                                                                                      'produce the expected '
                                                                                      'frame count.',
  'BD-3D: Die native Bildfolge wurde unerwartet verändert.': 'BD-3D: the native image sequence was '
@@ -194,7 +194,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'BD-3D: Fertige Ausgabe und Blu-ray-Struktur prüfen': 'BD-3D: check finished output and Blu-ray structure',
  'BD-3D: Fertige Ausgabe vollständig dekodieren und beide Halbbilder prüfen': 'BD-3D: fully decode the '
                                                                               'finished output and check '
-                                                                              'both half-images',
+                                                                              'both views',
  'BD-3D: Für Ausgabe und Prüfdaten werden ungefähr {0} GB freier Platz benötigt.': 'BD-3D: output and '
                                                                                    'verification data '
                                                                                    'require approximately '
@@ -211,7 +211,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                    'the finished output',
  'BD-3D: Kodierte Bilder oder Parameter fehlen.': 'BD-3D: encoded frames or parameters are missing.',
  'BD-3D: Kodierte Halbbilder oder Bildparameter wurden beim Verpacken verändert.': 'BD-3D: encoded '
-                                                                                   'half-images or image '
+                                                                                   'views or image '
                                                                                    'parameters were changed '
                                                                                    'during packaging.',
  'BD-3D: Kodierung fehlgeschlagen · {0}': 'BD-3D: encoding failed · {0}',
@@ -254,14 +254,14 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'BD-3D: Zu wenige Bilder für eine verlässliche Timing-Prüfung.': 'BD-3D: too few frames for a reliable '
                                                                   'timing check.',
  'Begonnene Ausgabe verworfen': 'Incomplete output discarded',
- 'Beide Halbbilder teilen': 'Split both half-images',
+ 'Beide Halbbilder teilen': 'Split both views',
  'Beispiel-Ausgabename: ': 'Example output name: ',
  'Bereit': 'Ready',
  'Bereit.': 'Ready.',
  'Beschädigter MPO-Index oder unvollständiges JPEG-Halbbild.': 'Damaged MPO index or incomplete JPEG '
-                                                               'half-image.',
+                                                               'view.',
  'Bild lässt sich nicht in zwei gleich große Halbbilder teilen.': 'Image cannot be divided into two equal '
-                                                                  'half-images.',
+                                                                  'views.',
  'Bild mit FFmpeg verarbeiten': 'Process image with FFmpeg',
  'Bild orientieren und Farbprofil lesen': 'Apply image orientation and read colour profile',
  'Bilddetails': 'Image details',
@@ -319,7 +319,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Das Pixelseitenverhältnis wurde unerwartet geändert.': 'Pixel aspect ratio was unexpectedly changed.',
  'Das gepackte Raster lässt sich nicht in zwei gleich große Halbbilder teilen.': 'The packed image cannot be '
                                                                                  'divided into two equal '
-                                                                                 'half-images.',
+                                                                                 'views.',
  'Datei': 'File',
  'Datei fehlt: {0}': 'File is missing: {0}',
  'Datei {0} von {1} · {2}': 'File {0} of {1} · {2}',
@@ -407,7 +407,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                             'contains '
                                                                                                             'genuine '
                                                                                                             'multiview '
-                                                                                                            'half-images. '
+                                                                                                            'views. '
                                                                                                             'Select '
                                                                                                             'Automatic '
                                                                                                             'or '
@@ -419,12 +419,12 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Dieses Stereo-Layout ist noch nicht freigegeben. SBS/OU-Quelle verwenden.': 'This stereo layout is not yet '
                                                                               'supported. Use an SBS/OU '
                                                                               'source.',
- 'Dieses Ziel benötigt zwei Halbbilder: ': 'This target requires two half-images: ',
+ 'Dieses Ziel benötigt zwei Halbbilder: ': 'This target requires two views: ',
  'Disc-Titel': 'Disc title',
  'Disc-Titel: Höchstens 62 Unicode-Zeichen, ohne ungültige Dateizeichen.': 'Disc title: up to 62 Unicode '
                                                                            'characters, without invalid '
                                                                            'filename characters.',
- 'Doppeltes {0}-Halbbild: {1}': 'Duplicate {0} half-image: {1}',
+ 'Doppeltes {0}-Halbbild: {1}': 'Duplicate {0} view: {1}',
  'Ein Bild in der Liste auswählen.': 'Select an image in the list.',
  'Ein vorhandener Name ersetzt die gespeicherte Voreinstellung.': 'An existing name replaces the saved '
                                                                   'preset.',
@@ -564,7 +564,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                      '(original) to 20000 pixels.',
  'JPS/PNS: Full-SBS mit rechtem Halbbild zuerst angenommen; Reihenfolge kontrollieren.': 'JPS/PNS: Full-SBS '
                                                                                          'with right '
-                                                                                         'half-image first '
+                                                                                         'view first '
                                                                                          'is assumed; check '
                                                                                          'order.',
  'Jobliste ergänzt. Alle Quellen werden vor dem Start neu geprüft.': 'Job list appended. All sources will be '
@@ -589,21 +589,21 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Dual (L/R-Spuren)': 'Dual (L/R tracks)',
  'Dual · L/R-Spuren': 'Dual · L/R tracks',
  'Dual: Zwei eigenständige Videospuren werden als L/R-Paar dekodiert.': 'Dual: Two independent video tracks are decoded as an L/R pair.',
- 'Dual: Zwei eigenständige Videospuren; Ausgabegröße gilt je Halbbild. Links ist die erste Spur, rechts die zweite.': 'Dual: Two independent video tracks; output size is per half-image. Left is the first track, right is the second.',
+ 'Dual: Zwei eigenständige Videospuren; Ausgabegröße gilt je Halbbild. Links ist die erste Spur, rechts die zweite.': 'Dual: Two independent video tracks; output size is per view. Left is the first track, right is the second.',
  'Dual: Zwei eigenständige Videospuren · Links, dann rechts': 'Dual: Two independent video tracks · Left, then right',
  'Zwei eigenständige Videospuren: Dual als Quelllayout wählen.': 'Two independent video tracks: Choose Dual as the source layout.',
  'Zwei eigenständige Videospuren: Für ein L/R-Paar Dual als Quelllayout wählen.': 'Two independent video tracks: Choose Dual as the source layout for an L/R pair.',
- 'Dual: Beide Halbbilder benötigen gleiche Auflösung und gleiches Pixelseitenverhältnis.': 'Dual: Both half-images need the same resolution and pixel aspect ratio.',
- 'Dual: Beide Videospuren sind demselben Halbbild zugeordnet.': 'Dual: Both video tracks are labelled as the same half-image.',
+ 'Dual: Beide Halbbilder benötigen gleiche Auflösung und gleiches Pixelseitenverhältnis.': 'Dual: Both views need the same resolution and pixel aspect ratio.',
+ 'Dual: Beide Videospuren sind demselben Halbbild zugeordnet.': 'Dual: Both video tracks are labelled as the same view.',
  'Die Anzahl der Videospuren entspricht nicht dem Ausgabeziel.': 'The number of video tracks does not match the output target.',
- 'Beide Halbbilder kontrollieren; die Ansicht ändert keine Ausgabeoptionen.': 'Check both half-images; the preview view does not change output settings.',
+ 'Beide Halbbilder kontrollieren; die Ansicht ändert keine Ausgabeoptionen.': 'Check both views; the preview does not change output settings.',
  'Dual-Kennung': 'Dual marker',
  'Dateinamenszusatz: {0} ({1}).': 'Filename suffix: {0} ({1}).',
  'Kontrollbildansicht': 'Preview view',
  'Parallelblick · L/R': 'Parallel view · L/R',
  'Kreuzblick · R/L': 'Cross view · R/L',
  'Anaglyph · Rot/Cyan': 'Anaglyph · Red/cyan',
- 'Ungültige Kontrollbildansicht.': 'Invalid preview view.',
+ 'Ungültige Kontrollbildansicht.': 'Invalid preview.',
  'Kontrollbild berechnen': 'Calculate preview',
  'Kontrollbild berechnen …': 'Calculate preview …',
  'Kontrollbild bereit.': 'Preview ready.',
@@ -621,7 +621,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                              'required: ',
  'L/R-Paare vorbereiten': 'Prepare L/R pairs',
  'L/R-Vorbereitung benötigt einzelne Halbbilder; MPO zuerst teilen.': 'L/R preparation requires individual '
-                                                                      'half-images; split MPO first.',
+                                                                      'views; split MPO first.',
  'L/R-Vorbereitung kopiert Dateien unverändert. Mit Testen die Paare prüfen.': 'L/R preparation copies files '
                                                                                'unchanged. Use Test to check '
                                                                                'pairs.',
@@ -634,7 +634,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Layout, Auflösung und Halbbildreihenfolge bleiben erhalten. Video wird neu kodiert; Ton gemäß Erweitert.': 'Layout, '
                                                                                                              'resolution '
                                                                                                              'and '
-                                                                                                             'half-image '
+                                                                                                             'view '
                                                                                                              'order '
                                                                                                              'are '
                                                                                                              'retained. '
@@ -646,8 +646,8 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                              'set '
                                                                                                              'under '
                                                                                                              'Advanced.',
- 'Linkes Halbbild': 'Left half-image',
- 'Linkes Halbbild zuerst': 'Left half-image first',
+ 'Linkes Halbbild': 'Left view',
+ 'Linkes Halbbild zuerst': 'Left view first',
  'Liste laden': 'Load list',
  'Liste speichern': 'Save list',
  'Logs löschen': 'Delete logs',
@@ -658,34 +658,34 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'M2TS erstellen': 'Create M2TS',
  'MP4-3D-Kennzeichnung schreiben': 'Write MP4 3D metadata',
  'MP4-Bildzeiten schreiben': 'Write MP4 frame timing',
- 'MPO mit genau zwei Halbbildern erforderlich.': 'An MPO with exactly two half-images is required.',
+ 'MPO mit genau zwei Halbbildern erforderlich.': 'An MPO with exactly two views is required.',
  'MPO verlustfrei teilen': 'Split MPO losslessly',
  'MPO-Extraktion ergibt kein selbständiges JPEG.': 'MPO extraction does not produce a standalone JPEG.',
- 'MPO-Halbbilder haben unterschiedliche Maße oder Orientierung.': 'MPO half-images have different dimensions '
+ 'MPO-Halbbilder haben unterschiedliche Maße oder Orientierung.': 'MPO views have different dimensions '
                                                                   'or orientations.',
  'MPO-Teilung und L/R-Vorbereitung erhalten die komprimierten Bilddaten unverändert.': 'MPO splitting and '
                                                                                        'L/R preparation '
                                                                                        'preserve compressed '
                                                                                        'image data '
                                                                                        'unchanged.',
- 'MPO: Erstes Halbbild als links angenommen; L/R-Reihenfolge kontrollieren.': 'MPO: first half-image assumed '
+ 'MPO: Erstes Halbbild als links angenommen; L/R-Reihenfolge kontrollieren.': 'MPO: first view assumed '
                                                                               'to be left; check L/R order.',
- 'MV-HEVC: Ein Halbbild fehlt oder bleibt zurück.': 'MV-HEVC: a half-image is missing or falling behind.',
- 'MV-HEVC: Eine Ansicht fehlt oder bleibt zurück.': 'MV-HEVC: a half-image is missing or falling behind.',
- 'MV-HEVC: Fehlende Bildzeit eines Halbbildes.': 'MV-HEVC: missing timestamp for a half-image.',
- 'MV-HEVC: Halbbilder sind zeitlich nicht synchron.': 'MV-HEVC: half-images are not synchronised in time.',
+ 'MV-HEVC: Ein Halbbild fehlt oder bleibt zurück.': 'MV-HEVC: a view is missing or falling behind.',
+ 'MV-HEVC: Eine Ansicht fehlt oder bleibt zurück.': 'MV-HEVC: a view is missing or falling behind.',
+ 'MV-HEVC: Fehlende Bildzeit eines Halbbildes.': 'MV-HEVC: missing timestamp for a view.',
+ 'MV-HEVC: Halbbilder sind zeitlich nicht synchron.': 'MV-HEVC: views are not synchronised in time.',
  'MV-HEVC: Unvollständige Stereobildfolge.': 'MV-HEVC: incomplete stereo image sequence.',
  'MV-HEVC: Zwei eindeutig als links/rechts gekennzeichnete Halbbilder sind erforderlich.': 'MV-HEVC: two '
-                                                                                           'half-images '
+                                                                                           'views '
                                                                                            'explicitly '
                                                                                            'labelled '
                                                                                            'left/right are '
                                                                                            'required.',
- 'MVC-Decoder an beiden Halbbildern testen': 'Test MVC decoder with both half-images',
+ 'MVC-Decoder an beiden Halbbildern testen': 'Test MVC decoder with both views',
  'MVC-Kennzeichnung der Quelle prüfen': 'Check MVC source metadata',
- 'MVC: Links/rechts nicht gekennzeichnet; Basis-Halbbild wird als links verwendet. Bei umgekehrter Tiefenwirkung L/R tauschen.': 'MVC: Left/right is not labelled; the base half-image is used as left. If depth appears reversed, swap L/R.',
- 'MVC: Basis-Halbbild laut Blu-ray-Playlist ': 'MVC: base half-image according to Blu-ray playlist ',
- 'MVC: Beide Halbbilder dekodieren · ': 'MVC: decode both half-images · ',
+ 'MVC: Links/rechts nicht gekennzeichnet; Basis-Halbbild wird als links verwendet. Bei umgekehrter Tiefenwirkung L/R tauschen.': 'MVC: Left/right is not labelled; the base view is used as left. If depth appears reversed, swap L/R.',
+ 'MVC: Basis-Halbbild laut Blu-ray-Playlist ': 'MVC: base view according to Blu-ray playlist ',
+ 'MVC: Beide Halbbilder dekodieren · ': 'MVC: decode both views · ',
  'MVC: Beschädigter oder verschlüsselter Transportstrom.': 'MVC: damaged or encrypted transport stream.',
  'MVC: Decoder beendet sich nach dem letzten Bild nicht.': 'MVC: decoder does not exit after the last frame.',
  'MVC: Decoder-Geometrie stimmt nicht mit der Quelle überein.': 'MVC: decoder geometry does not match the '
@@ -714,9 +714,9 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'MVC: Ungültiges Adaptationsfeld.': 'MVC: invalid adaptation field.',
  'MVC: Ursprüngliche Bildzeiten prüfen': 'MVC: check original frame timing',
  'MVC: Verlässliche Quellframerate fehlt.': 'MVC: reliable source frame rate is missing.',
- 'MVC: Vollständige Basis- und Zusatzansicht fehlen.': 'MVC: complete base and dependent half-images are '
+ 'MVC: Vollständige Basis- und Zusatzansicht fehlen.': 'MVC: complete base and dependent views are '
                                                        'missing.',
- 'MVC: Vollständiges Basis- und Zusatzhalbbild fehlen.': 'MVC: complete base and dependent half-images are '
+ 'MVC: Vollständiges Basis- und Zusatzhalbbild fehlen.': 'MVC: complete base and dependent views are '
                                                          'missing.',
  'Manuell gewähltes Layout/L/R weicht vom Dateinamen ab.': 'Manually selected layout/L/R differs from the '
                                                            'filename.',
@@ -738,7 +738,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Metadaten übernehmen': 'Copy metadata',
  'Modell: {0}': 'Model: {0}',
  'Mono / 2D': 'Mono / 2D',
- 'Mono · linkes Halbbild': 'Mono · left half-image',
+ 'Mono · linkes Halbbild': 'Mono · left view',
  'Mono/2D ist als Quelle für ‚Nur Framerate ändern‘ verfügbar; andere Ziele benötigen SBS/OU.': 'Mono/2D is '
                                                                                                 'available '
                                                                                                 'as a source '
@@ -763,7 +763,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Noch nicht geprüft': 'Not yet checked',
  'Nur Framerate ändern': 'Change frame rate only',
  'Nur Framerate ändern erhält die Halbbildreihenfolge. L/R tauschen ausschalten.': 'Change frame rate only '
-                                                                                   'retains half-image '
+                                                                                   'retains view '
                                                                                    'order. Disable Swap L/R.',
  'Nur Framerate ändern erhält gepackte SBS/OU-Quellen. Für MVC/MV-HEVC zuerst das gewünschte Ausgabe-Layout wählen.': 'Change '
                                                                                                                       'frame '
@@ -783,7 +783,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                                       'first.',
  'Nur einzelne Bilder oder MPO mit genau zwei Halbbildern werden unterstützt.': 'Only single images or MPO '
                                                                                 'files with exactly two '
-                                                                                'half-images are supported.',
+                                                                                'views are supported.',
  'Ohne Ton': 'No audio',
  'Ordner durchsuchen': 'Scan folder',
  'Ordner hinzufügen': 'Add folder',
@@ -813,7 +813,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                              'MKV '
                                                                                                              'to '
                                                                                                              'retain '
-                                                                                                             'half-image '
+                                                                                                             'view '
                                                                                                              'order; '
                                                                                                              'MP4-st3d '
                                                                                                              'does '
@@ -821,8 +821,8 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                                              'support '
                                                                                                              'this '
                                                                                                              'reversal.',
- 'Rechtes Halbbild': 'Right half-image',
- 'Rechtes Halbbild zuerst': 'Right half-image first',
+ 'Rechtes Halbbild': 'Right view',
+ 'Rechtes Halbbild zuerst': 'Right view first',
  'Restzeit: ca. {0}': 'Remaining: approx. {0}',
  'Restzeit: {0}': 'Remaining: {0}',
  'Restzeit: —': 'Remaining: —',
@@ -851,7 +851,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                                     'layout.',
  'Stereo-Metadaten: Gestauchte Achse wird je Halbbild rekonstruiert.': 'Stereo metadata: the compressed axis '
                                                                        'is reconstructed for each '
-                                                                       'half-image.',
+                                                                       'view.',
  'Stereo-Quelllayout nicht eindeutig. Layout auswählen: ': 'Stereo source layout is ambiguous. Select a '
                                                            'layout: ',
  'Technische Prüfung': 'Technical verification',
@@ -963,10 +963,10 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
  'Zielbitrate (Durchschnitt)': 'Target bitrate (average)',
  'Zum Speichern Dateien mit gleichen Einstellungen auswählen.': 'Select files with matching settings to save '
                                                                 'a preset.',
- 'Zwei vollständige Multiview-Halbbilder werden dekodiert.': 'Two complete multiview half-images will be '
+ 'Zwei vollständige Multiview-Halbbilder werden dekodiert.': 'Both full views of the multiview stream will be '
                                                              'decoded.',
  'erkannt am Dateizusatz in {0}': 'detected from the filename suffix in {0}',
- 'erkannt an Stereo-Metadaten und Halbbildgeometrie': 'detected from stereo metadata and half-image geometry',
+ 'erkannt an Stereo-Metadaten und Halbbildgeometrie': 'detected from stereo metadata and view geometry',
  'manuell gewählt': 'selected manually',
  '{0} Laufprotokolle gelöscht.': '{0} run logs deleted.',
  '{0} Listeneinträge entfernt; Quelldateien bleiben erhalten.': '{0} list entries removed; source files are '
@@ -975,7 +975,7 @@ EN = {'Log':'Log', 'Kopieren':'Copy', 'Video':'Video', 'Audio':'Audio', 'Bitrate
                                                                              '{2} blocked · {3} cancelled. '
                                                                              'Log: {4}',
  '{0} hinzugefügt · {1} Dateien insgesamt.': '{0} added · {1} files in total.',
- '{0} · Zwei vollständige Halbbilder aus dem Bitstream': '{0} · Two complete half-images from the bitstream',
+ '{0} · Zwei vollständige Halbbilder aus dem Bitstream': '{0} · Two complete views from the bitstream',
  '{0} → 23,976 fps: Ganze Stereobildpaare werden ausgelassen oder wiederholt. Laufzeit und Ton bleiben erhalten; Bewegungen können ungleichmäßiger werden. Keine Bewegungsinterpolation; Video wird nur einmal kodiert.': '{0} '
                                                                                                                                                                                                                           '→ '
                                                                                                                                                                                                                           '23.976 '
@@ -1026,10 +1026,10 @@ EN.update({
     'Dubois amber/blau (YB)': 'Dubois amber/blue (YB)',
     'Kreuzblick · Full-SBS R/L': 'Cross-view · Full-SBS R/L',
     'Kreuzblick-Ausgabe benötigt MKV für die eindeutige R/L-Kennzeichnung.': 'Cross-view output requires MKV for unambiguous R/L metadata.',
-    'Kreuzblick: Full-SBS mit rechtem Halbbild zuerst. MKV erhält die passende R/L-Kennzeichnung.': 'Cross-view: Full-SBS with the right half-image first. MKV receives matching R/L metadata.',
+    'Kreuzblick: Full-SBS mit rechtem Halbbild zuerst. MKV erhält die passende R/L-Kennzeichnung.': 'Cross-view: Full-SBS with the right view first. MKV receives matching R/L metadata.',
     'CIELAB fehlt. TransCora.zip vollständig entpacken.': 'CIELAB is missing. Extract TransCora.zip completely.',
     'CIELAB-Werkzeug stimmt nicht mit dem geprüften Build überein.': 'CIELAB tool does not match the verified build.',
-    'CIELAB: Halbbilder iterativ berechnen': 'CIELAB: calculate half-images iteratively',
+    'CIELAB: Halbbilder iterativ berechnen': 'CIELAB: calculate views iteratively',
     'CIELAB liefert unerwartete Bildmaße oder ein falsches Farbformat.': 'CIELAB returned unexpected image dimensions or colour format.',
     'Tonoptionen': 'Audio options', 'Bildeinstellungen': 'Image settings',
     'Größe': 'Size', '2048 lange Seite': '2048 long edge', 'Benutzerdefiniert': 'Custom',
@@ -1040,7 +1040,7 @@ EN.update({
     'Bildstapel abgeschlossen: {0} erfolgreich · {1} Fehler · {2} blockiert.': 'Image batch finished: {0} successful · {1} errors · {2} blocked.',
     'Bildprüfung abgeschlossen: {0} bereit · {1} blockiert.': 'Image check finished: {0} ready · {1} blocked.',
     'Farbannahme {0}={1} (fehlende SDR-Angabe)': 'Colour assumption {0}={1} (missing SDR tag)',
-    'Half-Layout: Gestauchte Achse wird je Halbbild rekonstruiert.': 'Half layout: the compressed axis is reconstructed for each half-image.',
+    'Half-Layout: Gestauchte Achse wird je Halbbild rekonstruiert.': 'Half layout: the compressed axis is reconstructed for each view.',
     'Ausgabe: {0} × {1} Pixel je Datei': 'Output: {0} × {1} pixels per file',
     'Qualität': 'Quality', 'Hohe Farbtiefe': 'High colour depth', 'Kompatibel': 'Compatible',
     '3D-Kennzeichnung: {0} · {1} · {2}': '3D metadata: {0} · {1} · {2}',
@@ -1055,7 +1055,7 @@ for source, target in list(EN.items()):
     if source != source.strip():
         EN.setdefault(source.strip(), target.strip())
 
-EN.update({'Dauer': 'Duration', 'Bildrate (fps)': 'Frame rate (fps)', 'Quelle beibehalten': 'Keep source', 'Zielbildrate wählen': 'Choose frame rate', 'Zeilenverschachtelt (Polfilter)': 'Row interleaved (polarised)', 'Monitorbreite (Pixel)': 'Monitor width (pixels)', 'Monitorhöhe (Pixel)': 'Monitor height (pixels)', 'Erste Bildschirmzeile': 'First screen row', 'Linkes Halbbild in erster Zeile': 'Left view in first row', 'Rechtes Halbbild in erster Zeile': 'Right view in first row', 'Monitorauflösung: Gerade Pixelzahlen von 2 bis 16384 verwenden.': 'Monitor resolution: use even pixel counts from 2 to 16384.', 'Ungültige Zuordnung der ersten Zeile zum Halbbild.': 'Invalid first-row view order.', 'Ungültige Bildratenwahl.': 'Invalid frame-rate selection.', 'Polfilter: Exakte Monitorauflösung, Vollbild ohne Skalierung. 4:4:4 erhält getrennte Farbzeilen.': 'Polarised: exact monitor resolution, full screen without scaling. 4:4:4 keeps colour rows separate.', 'Polfilter: Exakte Monitorauflösung, Vollbild ohne Skalierung. PNG erhält die Farbzeilen verlustfrei.': 'Polarised: exact monitor resolution, full screen without scaling. PNG preserves colour rows losslessly.', 'Kreuzblick: R/L-Anordnung; MP4 ohne Stereo-Kennzeichnung.': 'Cross-view: R/L arrangement; MP4 without stereo metadata.', 'Kreuzblick: Full-SBS mit rechtem Halbbild zuerst.': 'Cross-view: Full-SBS with the right half-image first.', 'Zeilenverschachtelt: {0} · MKV-StereoMode': 'Row interleaved: {0} · MKV StereoMode', 'Zeilenverschachtelt: {0} · MP4 ohne Stereo-Kennzeichnung': 'Row interleaved: {0} · MP4 without stereo metadata', "Mono/2D ist als Quelle für 'Layout beibehalten' verfügbar; andere Ziele benötigen SBS/OU.": "Mono/2D sources can use 'Keep layout'; other targets require SBS/OU.", 'Layout beibehalten erhält die Halbbildreihenfolge. L/R tauschen ausschalten.': 'Keep layout preserves view order. Disable Swap L/R.', 'Layout beibehalten erhält gepackte SBS/OU-Quellen. Für MVC/MV-HEVC zuerst das gewünschte Ausgabe-Layout wählen.': 'Keep layout retains packed SBS/OU sources. For MVC/MV-HEVC choose the output layout first.'})
+EN.update({'Dauer': 'Duration', 'Bildrate (fps)': 'Frame rate (fps)', 'Quelle beibehalten': 'Keep source', 'Zielbildrate wählen': 'Choose frame rate', 'Zeilenverschachtelt (Polfilter)': 'Row interleaved (polarised)', 'Monitorbreite (Pixel)': 'Monitor width (pixels)', 'Monitorhöhe (Pixel)': 'Monitor height (pixels)', 'Erste Bildschirmzeile': 'First screen row', 'Linkes Halbbild in erster Zeile': 'Left view in first row', 'Rechtes Halbbild in erster Zeile': 'Right view in first row', 'Monitorauflösung: Gerade Pixelzahlen von 2 bis 16384 verwenden.': 'Monitor resolution: use even pixel counts from 2 to 16384.', 'Ungültige Zuordnung der ersten Zeile zum Halbbild.': 'Invalid first-row view order.', 'Ungültige Bildratenwahl.': 'Invalid frame-rate selection.', 'Polfilter: Exakte Monitorauflösung, Vollbild ohne Skalierung. 4:4:4 erhält getrennte Farbzeilen.': 'Polarised: exact monitor resolution, full screen without scaling. 4:4:4 keeps colour rows separate.', 'Polfilter: Exakte Monitorauflösung, Vollbild ohne Skalierung. PNG erhält die Farbzeilen verlustfrei.': 'Polarised: exact monitor resolution, full screen without scaling. PNG preserves colour rows losslessly.', 'Kreuzblick: R/L-Anordnung; MP4 ohne Stereo-Kennzeichnung.': 'Cross-view: R/L arrangement; MP4 without stereo metadata.', 'Kreuzblick: Full-SBS mit rechtem Halbbild zuerst.': 'Cross-view: Full-SBS with the right view first.', 'Zeilenverschachtelt: {0} · MKV-StereoMode': 'Row interleaved: {0} · MKV StereoMode', 'Zeilenverschachtelt: {0} · MP4 ohne Stereo-Kennzeichnung': 'Row interleaved: {0} · MP4 without stereo metadata', "Mono/2D ist als Quelle für 'Layout beibehalten' verfügbar; andere Ziele benötigen SBS/OU.": "Mono/2D sources can use 'Keep layout'; other targets require SBS/OU.", 'Layout beibehalten erhält die Halbbildreihenfolge. L/R tauschen ausschalten.': 'Keep layout preserves view order. Disable Swap L/R.', 'Layout beibehalten erhält gepackte SBS/OU-Quellen. Für MVC/MV-HEVC zuerst das gewünschte Ausgabe-Layout wählen.': 'Keep layout retains packed SBS/OU sources. For MVC/MV-HEVC choose the output layout first.'})
 
 EN.update({'Unterordner': 'Subfolders',
  'Monitorauflösung (Pixel)': 'Monitor resolution (pixels)',
@@ -1063,13 +1063,13 @@ EN.update({'Unterordner': 'Subfolders',
                                                                                 'preserved; MP4 without '
                                                                                 'stereo metadata.'})
 
-EN.update({'Größe je Halbbild': 'Size per half-image', 'Größe des Gesamtbildes': 'Output frame size'})
+EN.update({'Größe je Halbbild': 'Size per view', 'Größe des Gesamtbildes': 'Output frame size'})
 
 # Long messages win over prefix fragments. Captures retain filenames and values.
 EN.update({
     'Auswählen':'Choose', 'Quelle':'Source', 'Ausgabe':'Output', 'Format':'Format', 'Speichern':'Save',
-    'Ausgabegröße':'Output size', 'Ausgabegröße je Halbbild':'Output size per half-image',
-    'Automatisch':'Automatic', 'Monitorauflösung':'Display resolution', '1080p · je Halbbild':'1080p · per half-image',
+    'Ausgabegröße':'Output size', 'Ausgabegröße je Halbbild':'Output size per view',
+    'Automatisch':'Automatic', 'Monitorauflösung':'Display resolution', '1080p · je Halbbild':'1080p · per view',
     'Vorgaben für neue Dateien':'Defaults for new files',
     'Erweitert ▸':'Advanced ▸', 'Erweitert ▾':'Advanced ▾',
     'Dateinamenszusatz folgt dem gewählten Ziel.':'Filename suffix follows the selected target.',
@@ -1083,7 +1083,7 @@ EN.update({
 
 EN.update({
  'Layout, Auflösung und Halbbildreihenfolge bleiben erhalten. Video wird neu kodiert; Ton gemäß Tonoptionen.':
- 'Layout, resolution and half-image order are retained. Video is re-encoded; audio follows Audio options.',
+ 'Layout, resolution and view order are retained. Video is re-encoded; audio follows Audio options.',
  'Ton passt nicht zum MP4-Ausgabeformat ({0}). Unter Tonoptionen AAC wählen oder MKV verwenden.':
  'Audio does not fit the MP4 output format ({0}). Select AAC under Audio options or use MKV.',
  '). Unter Tonoptionen AAC wählen oder MKV verwenden.': '). Select AAC under Audio options or use MKV.',
@@ -1126,14 +1126,14 @@ EN.update({
     'Frame sequential: Ausgabe-Layout wählen; die Zielbildrate gilt für vollständige Stereobildpaare.':
         'Frame sequential: choose an output layout; the target frame rate applies to complete stereo pairs.',
     'Frame sequential: Je zwei aufeinanderfolgende Halbbilder bilden ein Stereobildpaar. Die Paarbildrate ist die halbe Quellbildrate; ein ungepaartes Schlussbild wird ausgelassen.':
-        'Frame sequential: two consecutive half-images form one stereo pair. The pair frame rate is half the source frame rate; an unpaired final half-image is omitted.',
+        'Frame sequential: two consecutive views form one stereo pair. The pair frame rate is half the source frame rate; an unpaired final view is omitted.',
     'Zeilenquelle: Stereo-Zeilen werden vor Skalierung getrennt. Die halbe vertikale Detailauflösung je Halbbild bleibt erhalten.':
-        'Row-interleaved input: stereo rows are separated before scaling. Each half-image retains half the vertical detail resolution.',
+        'Row-interleaved input: stereo rows are separated before scaling. Each view retains half the vertical detail resolution.',
 })
 
 EN.update({
     'HEIF: Halbbilder anhand der Stereo-Gruppe links/rechts zugeordnet.':
-        'HEIF: half-images assigned left/right using the stereo group.',
+        'HEIF: views assigned left/right using the stereo group.',
     'HEIF-Leser fehlt. TransCora vollständig entpacken.': 'HEIF reader missing. Extract TransCora completely.',
     'HEIF-Leser meldet widersprüchliche Bildmaße.': 'HEIF reader reports inconsistent image dimensions.',
 })
@@ -1142,8 +1142,8 @@ EN.update({
     'HDR-HEIF: SDR-Kopie mit bewusster Tonwertwandlung verwenden.': 'HDR HEIF: use an SDR copy with deliberate tone mapping.',
     'HEIF enthält mehrere passende Stereo-Gruppen; das gewünschte Paar separat exportieren.':
         'HEIF contains several applicable stereo groups; export the intended pair separately.',
-    'HEIF-Stereo-Gruppe enthält keine zwei lesbaren Halbbilder.': 'HEIF stereo group does not contain two readable half-images.',
-    'HEIF-Halbbilder haben unterschiedliche Maße.': 'HEIF half-images have different dimensions.',
+    'HEIF-Stereo-Gruppe enthält keine zwei lesbaren Halbbilder.': 'HEIF stereo group does not contain two readable views.',
+    'HEIF-Halbbilder haben unterschiedliche Maße.': 'HEIF views have different dimensions.',
     'Nicht unterstützte HEIF-SDR-Farbinterpretation.': 'Unsupported HEIF SDR colour interpretation.',
     'HEIF mit nichtquadratischen Pixeln wird noch nicht unterstützt.': 'HEIF with non-square pixels is not yet supported.',
 })
@@ -1170,7 +1170,7 @@ for source, target in EN.items():
         PATTERNS.append((re.compile('^'+pattern+'$', re.S), target))
 PATTERNS.sort(key=lambda item: len(item[0].pattern), reverse=True)
 
-EN.update({'Half-SBS': 'Half-SBS', 'Half-OU': 'Half-OU', 'Full-SBS': 'Full-SBS', 'Full-OU': 'Full-OU', 'BD-3D-Bitrate': 'BD-3D bitrate', 'Videomaße: Gerade Pixelzahlen von 2 bis 16384 verwenden.': 'Video dimensions: use even pixel counts from 2 to 16384.', 'Ungültige Video-Ausgabegröße.': 'Invalid video output size.', 'BD-3D-Bitrate: 20, 25, 30, 35 oder 40 Mbit/s wählen.': 'BD-3D bitrate: choose 20, 25, 30, 35 or 40 Mbit/s.', 'Ungültige BD-3D-Bitrate.': 'Invalid BD-3D bitrate.', 'Breite (Pixel)': 'Width (pixels)', 'Höhe (Pixel)': 'Height (pixels)', 'Maße je Halbbild': 'Dimensions per half-image', 'Maße des Gesamtbildes': 'Dimensions of the complete image', 'Die deinterlacte Ausgabe ist nicht progressiv gekennzeichnet.': 'The deinterlaced output is not marked as progressive.', 'BD-3D: Die erzeugte Bildfolge entspricht nicht der festen Ausgabebildrate.': 'BD-3D: the generated frame sequence does not match the fixed output frame rate.', 'Interlaced: Ein progressives Bild je Halbbildzeit; die zeitliche Auflösung bleibt erhalten. BD-3D und die Zielbildrate passen die Bildfolge anschließend an.': 'Interlaced: one progressive frame per field time preserves temporal resolution. BD-3D and the target frame rate subsequently adapt the frame sequence.'})
+EN.update({'Half-SBS': 'Half-SBS', 'Half-OU': 'Half-OU', 'Full-SBS': 'Full-SBS', 'Full-OU': 'Full-OU', 'BD-3D-Bitrate': 'BD-3D bitrate', 'Videomaße: Gerade Pixelzahlen von 2 bis 16384 verwenden.': 'Video dimensions: use even pixel counts from 2 to 16384.', 'Ungültige Video-Ausgabegröße.': 'Invalid video output size.', 'BD-3D-Bitrate: 20, 25, 30, 35 oder 40 Mbit/s wählen.': 'BD-3D bitrate: choose 20, 25, 30, 35 or 40 Mbit/s.', 'Ungültige BD-3D-Bitrate.': 'Invalid BD-3D bitrate.', 'Breite (Pixel)': 'Width (pixels)', 'Höhe (Pixel)': 'Height (pixels)', 'Maße je Halbbild': 'Dimensions per view', 'Maße des Gesamtbildes': 'Dimensions of the complete image', 'Die deinterlacte Ausgabe ist nicht progressiv gekennzeichnet.': 'The deinterlaced output is not marked as progressive.', 'BD-3D: Die erzeugte Bildfolge entspricht nicht der festen Ausgabebildrate.': 'BD-3D: the generated frame sequence does not match the fixed output frame rate.', 'Interlaced: Ein progressives Bild je Halbbildzeit; die zeitliche Auflösung bleibt erhalten. BD-3D und die Zielbildrate passen die Bildfolge anschließend an.': 'Interlaced: one progressive frame per field time preserves temporal resolution. BD-3D and the target frame rate subsequently adapt the frame sequence.'})
 
 def translate(text, language='de'):
     text = str(text)
