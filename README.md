@@ -1,5 +1,7 @@
 # TransCora 1.2
 
+[User guide](docs/portable/README_EN.md)
+
 [Downloads and SHA-256](https://github.com/muelli1975/TransCora/releases/tag/v1.2) · [Deutsch](README_DE.md)
 
 TransCora is a local desktop program for converting stereoscopic videos and images. It supports SBS, over/under, cross-view, anaglyphs and row-interleaved output for polarised monitors. On Windows, it also creates Blu-ray 3D ISO and AVC/MVC M2TS files. MPO files can be split into their two half-images without JPEG recompression. Videos and images have separate batch lists, settings and previews.
@@ -136,4 +138,3 @@ Release packages include the matching application source. Build instructions: [B
 ## License
 
 Copyright Christoph Müller. TransCora uses the MIT License; supplied third-party tools retain their own licences. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
-

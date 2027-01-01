@@ -11,19 +11,18 @@ import platform
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / 'src'))
     from transcora import __version__
     subprocess.run([sys.executable, str(root/'scripts/prepare_heif.py')], cwd=root, check=True)
     icon_args = ['--icon', str(root/'assets/transcora.ico')] if sys.platform == 'win32' else []
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
-                    '--onedir', '--name', 'TransCora', '--collect-all=customtkinter',
+                    '--onedir', '--paths', str(root/'src'), '--name', 'TransCora', '--collect-all=customtkinter',
                     '--hidden-import=PIL._tkinter_finder', *icon_args,
                     str(root/'run_transcora.py')], cwd=root, check=True)
     output = root/'dist/TransCora'
     for name in ('assets', 'presets', 'tools', 'licenses'):
         shutil.copytree(root/name, output/name, ignore=shutil.ignore_patterns('__pycache__'), dirs_exist_ok=True)
-    shutil.copytree(root/'docs', output/'docs', dirs_exist_ok=True)
-    for name in ('transcora', 'native', 'scripts', 'tests', 'reference', 'assets', 'presets', 'licenses', 'docs', '.github'):
+    for name in ('src', 'native', 'scripts', 'tests', 'reference', 'assets', 'presets', 'licenses', 'docs', '.github'):
         shutil.copytree(root/name, output/'source'/name,
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'), dirs_exist_ok=True)
     for name in ('.gitattributes', 'run_transcora.py', 'requirements-build.txt', 'BUILD.md', 'LICENSE', 'README.md', 'README_DE.md', 'THIRD_PARTY.md'):
@@ -60,7 +59,7 @@ def main():
         for notice in notices:
             source = Path(dependency.locate_file(notice))
             shutil.copy2(source, output/'licenses'/(package+'-'+source.name))
-    for name in ('README.md', 'README_DE.md', 'BUILD.md', 'LICENSE', 'THIRD_PARTY.md'):
+    for name in ('THIRD_PARTY.md',):
         shutil.copy2(root/name, output/name)
     if sys.platform == 'darwin':
         subprocess.run(['ditto', str(root/'dist/TransCora.app'), str(output/'TransCora.app')], check=True)
@@ -68,7 +67,8 @@ def main():
         # Verify the complete bundle after copying it into the distribution.
         subprocess.run(['codesign', '--force', '--sign', '-', str(output/'TransCora.app')], check=True)
         subprocess.run(['codesign', '--verify', '--deep', '--strict', str(output/'TransCora.app')], check=True)
-    (output/'output').mkdir(exist_ok=True)
+    from portable_layout import install
+    install(output)
     manifest = {}
     for path in sorted(output.rglob('*')):
         if path.is_file():

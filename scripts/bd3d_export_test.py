@@ -14,7 +14,7 @@ import hashlib
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.core.engine import plan_job, execute, capture, Cancelled, preview
 from transcora.core.model import Options, Job
 from transcora.core.toolchain import Toolchain

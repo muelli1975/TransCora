@@ -12,7 +12,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.core.engine import capture
 from transcora.core.bd3d_export import BdTools, run
 from transcora.core.toolchain import Toolchain

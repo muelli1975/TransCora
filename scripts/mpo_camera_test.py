@@ -9,7 +9,7 @@ import threading
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from PIL import Image
 from transcora.core.images import ImageJob, ImageOptions, inspect, plans, execute_image, mpo_jpegs
 

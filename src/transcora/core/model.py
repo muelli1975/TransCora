@@ -57,7 +57,7 @@ def app_root() -> Path:
             # Settings and exports must not modify signed bundle resources.
             return folder.parents[2]
         return folder
-    return Path(__file__).resolve().parents[2]
+    return Path(__file__).resolve().parents[3]
 
 
 @dataclass

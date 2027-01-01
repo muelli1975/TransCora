@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ADAPTER = ROOT / "transcora/gui"
+ADAPTER = ROOT / "src/transcora/gui"
 
 
 class StandardTests(unittest.TestCase):
@@ -179,7 +179,7 @@ class StandardTests(unittest.TestCase):
         import sys
         from types import SimpleNamespace
         root = self.window()
-        sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(ROOT / 'src'))
         self.addCleanup(sys.path.pop, 0)
         from transcora.gui.window import Window
         from transcora.gui.images_panel import ImagePanel
@@ -205,7 +205,7 @@ class StandardTests(unittest.TestCase):
     def test_table_selection_headings_and_scaled_rows(self):
         import sys
         root = self.window()
-        sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(ROOT / 'src'))
         self.addCleanup(sys.path.pop, 0)
         from transcora.gui import theme, windows_dpi
         theme.apply_theme(root)

@@ -7,7 +7,7 @@ import sys
 import threading
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.core.bd3d import BD_RATE
 from transcora.core.bd3d_export import BdTools, verify_mux
 from transcora.core.mvc import coded_fingerprint

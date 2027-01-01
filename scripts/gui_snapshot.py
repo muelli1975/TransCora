@@ -7,7 +7,7 @@ import time
 from PIL import ImageGrab, Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.gui.window import Window
 from transcora.core.model import Job, Options, TARGETS, PROFILES
 from transcora.gui.preview_window import PreviewWindow

@@ -25,6 +25,8 @@ concurrency:
   group: transcora-build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PYTHONPATH: src
 jobs:
   linux-tests:
     runs-on: ubuntu-24.04

@@ -13,7 +13,7 @@ import zlib
 from fractions import Fraction
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.core.engine import plan_job, execute, preview, probe, capture, Cancelled
 from transcora.core.model import Job, Options
 from transcora.core.multiview import runtime, decoder, PairClock

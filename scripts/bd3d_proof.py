@@ -17,7 +17,7 @@ FFPROBE = ROOT/'tools/ffmpeg/bin/ffprobe.exe'
 ENC = TOOLS/'frim/x64/FRIMEncode64.exe'
 DEC = TOOLS/'frim/x64/FRIMDecode64.exe'
 MUX = TOOLS/'tsmuxer/tsMuxeR.exe'
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 from transcora.core.mvc import tag_generated_stream
 from transcora.core.bd3d import prepare, check_cadence, encoder_args, mux_meta, BD_RATE
 
