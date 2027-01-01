@@ -33,7 +33,7 @@ from transcora.core.storage import expire_logs, load_list, save_list, write_json
 from transcora.core.toolchain import Toolchain
 from transcora.gui.native import bind_dialog_caption, install_tk_titlebars
 from transcora.gui.preview_window import PreviewWindow
-from transcora.gui.theme import checkbox, set_control_state, apply_theme, GOLD_LIGHT, MUTED, TEXT, PANEL_BG, APP_BG, SECONDARY_BG
+from transcora.gui.theme import checkbox, set_control_state, apply_theme, GOLD_LIGHT, HOVER_BG, MUTED, TEXT, PANEL_BG, APP_BG, SECONDARY_BG
 
 
 STATUS = {"queued": "Wartet", "checking": "Prüfung", "ready": "Bereit", "blocked": "Prüfen!",
@@ -598,9 +598,9 @@ class Window:
         panel.settings_area.fit()
         self.root.after(10,panel.settings_area.layout)
 
-    def dark_menu(self, parent):
+    def dark_menu(self, parent, *, activebackground=HOVER_BG, activeforeground=TEXT):
         return tk.Menu(parent, tearoff=False, background=SECONDARY_BG, foreground=TEXT,
-            activebackground=GOLD_LIGHT, activeforeground=APP_BG, borderwidth=1,
+            activebackground=activebackground, activeforeground=activeforeground, borderwidth=1,
             relief='flat', activeborderwidth=0)
 
     def refresh_preset_menu(self):
@@ -1573,7 +1573,7 @@ class Window:
         scroll.grid(row=0, column=1, sticky='ns')
         text.configure(yscrollcommand=scroll.set)
         self.localizer.text(text, "\n\n".join(self.log_lines[-150:]) or "Noch keine technischen Meldungen.")
-        menu = self.dark_menu(text)
+        menu = self.dark_menu(text, activebackground=GOLD_LIGHT, activeforeground=APP_BG)
         text.copy_menu = menu
         def copy_selected(event=None):
             if text.tag_ranges('sel'):

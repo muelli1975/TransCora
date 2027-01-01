@@ -175,6 +175,33 @@ class StandardTests(unittest.TestCase):
         self.assertEqual((reopened.winfo_x(), reopened.winfo_y()), moved)
         self.assertFalse(self.errors, self.errors)
 
+    def test_preset_hover_in_both_lists_and_their_submenus(self):
+        import sys
+        from types import SimpleNamespace
+        root = self.window()
+        sys.path.insert(0, str(ROOT))
+        self.addCleanup(sys.path.pop, 0)
+        from transcora.gui.window import Window
+        from transcora.gui.images_panel import ImagePanel
+        from transcora.i18n import translate
+        owner = Window.__new__(Window)
+        owner.preset_menu = owner.dark_menu(root)
+        panel = SimpleNamespace(owner=owner, menu=owner.dark_menu(root), save_preset=lambda: None)
+        for lang in ('de', 'en'):
+            owner.t = panel.t = lambda label: translate(label, lang)
+            for presets in ({}, {'Test': None}):
+                owner.presets = panel.presets = presets
+                owner.refresh_preset_menu()
+                ImagePanel.preset_menu(panel)
+                for menu in (owner.preset_menu, panel.menu):
+                    children = [menu.nametowidget(menu.entrycget(i, 'menu')) for i in (0, 2)]
+                    for level in [menu, *children]:
+                        self.assertEqual(level.cget('activebackground').lower(), '#282828')
+                        self.assertEqual(level.cget('activeforeground').lower(), '#f2f2f2')
+                    for child in children:
+                        self.assertEqual(child.type(0), 'command')
+                        self.assertEqual(child.entrycget(0, 'state'), 'normal' if presets else 'disabled')
+
     def test_table_selection_headings_and_scaled_rows(self):
         import sys
         root = self.window()
