@@ -29,17 +29,17 @@ jobs:
       APP: TransCora
       TARGET: ${{ matrix.label }}
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
         repository: muelli1975/StereoFine
         ref: d49262489005ed775356e7cefd5d60aee067b251
         path: qa-tools
         sparse-checkout: .github/actions/release-desktop
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - name: Verify original run, artifact and packaged file
@@ -133,10 +133,10 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - name: Prepare virtual desktop on Linux
@@ -214,6 +214,13 @@ jobs:
         exe="$root/Start.sh"
         if [[ $RUNNER_OS == macOS ]]; then
           codesign --verify --strict "$root/$APP.app"
+          icon_bundle="$root/$APP.app"
+          icon_name=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$icon_bundle/Contents/Info.plist")
+          [[ "$icon_name" == *.icns ]] || icon_name="$icon_name.icns"
+          icon_file="$icon_bundle/Contents/Resources/$icon_name"
+          test -s "$icon_file"
+          test "$(head -c 4 "$icon_file")" = icns
+          echo "Verified bundle icon $icon_name"
           exe="$root/$APP.app/Contents/MacOS/$APP"
         elif [[ ! -x "$exe" ]]; then exe="$root/$APP"; fi
         test -x "$exe"
@@ -245,7 +252,7 @@ jobs:
         print('BUILD_IDENTITY',json.dumps(record))
         Path('evidence/build.json').write_text(json.dumps(record,indent=2))
         PY
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: TransCora-1.3-${{ matrix.label }}-Test-${{ github.run_id }}-${{ github.run_attempt }}
@@ -255,7 +262,7 @@ jobs:
         if-no-files-found: error
         retention-days: 1
         compression-level: 0
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
         repository: muelli1975/StereoFine
@@ -320,7 +327,7 @@ jobs:
             print('### Package check',record['platform'],record['status'],file=summary)
             print('```json',json.dumps(record,indent=2),'```',sep='\n',file=summary)
         PY
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       with:
         name: TransCora-${{ matrix.label }}-Checks
         path: evidence/
@@ -343,10 +350,10 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
@@ -430,7 +437,7 @@ jobs:
       env:
         TRANSCORA_REQUIRE_GUI: '1'
       run: python -m unittest -v tests.test_gui.GuiTests.test_heading_rules_avoid_per_pixel_tiling_and_keep_shared_edges tests.test_gui.GuiTests.test_heading_clicks_sort_both_lists_preserve_selection_and_numeric_metadata tests.test_gui.GuiTests.test_audio_focus_does_not_move_visible_button_during_click tests.test_gui.GuiTests.test_audio_escape_returns_to_visible_launcher
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       with:
         name: TransCora-1.3-Windows-UI-Checks
         path: ui-results/
@@ -438,7 +445,7 @@ jobs:
         retention-days: 1
         compression-level: 0
       if: (always()) && contains(github.event.head_commit.message, '[structure-test]') == false
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: TransCora-1.3-Windows-regular-${{ github.run_id }}-${{ github.run_attempt }}
