@@ -104,6 +104,18 @@ def load_center(frame, scale):
 
 def exercise(h, proc, row, name):
     """Measure until pixels in the relevant area change, with no synthetic focus."""
+    work = W.RECT()
+    assert u.SystemParametersInfoW(48, 0, c.byref(work), 0)
+    x, y, right, bottom = row['system_frame'] = box(h)
+    dx = max(work.left - x, min(0, work.right - right))
+    dy = max(work.top - y, min(0, work.bottom - bottom))
+    if dx or dy:
+        # Keep the Explorer launch above untouched. Move this interaction
+        # window into the capture area, without changing focus or size.
+        native = W.RECT()
+        assert u.GetWindowRect(h, c.byref(native))
+        assert u.SetWindowPos(h, 0, native.left + dx, native.top + dy, 0, 0, 0x15)
+        wait_for(lambda: box(h) == [x + dx, y + dy, right + dx, bottom + dy])
     pt, rect = W.POINT(), W.RECT()
     u.ClientToScreen(h, c.byref(pt))
     u.GetClientRect(h, c.byref(rect))
@@ -297,7 +309,8 @@ def exercise(h, proc, row, name):
     assert row['audio'][0][1] == row['audio'][1][1]
     with Image.open(out/f'{name}-audio0.png') as a, Image.open(out/f'{name}-audio1.png') as b:
         region=row['audio'][0][1]
-        assert ImageChops.difference(a.crop(region),b.crop(region)).getbbox() is None
+        changed = ImageChops.difference(a.crop(region),b.crop(region)).getbbox()
+        assert changed is None, (region, changed)
     require_focus()
     # No click or simulated focus adjustment before this key.
     u.SetCursorPos(4,4)
