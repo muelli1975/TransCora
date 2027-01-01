@@ -36,3 +36,5 @@ Keep download links and checksums together in the download section. Verify any p
 ## Native package checks before release
 
 Run the packaged application on every offered operating system and architecture. The first visible window must have its final geometry and controls. Use the existing release workflow to stage final archives, test them on native desktops and publish those same bytes only after every check succeeds. Apply this dependency to new release and package replacement workflows as well.
+
+Read [GUI_STANDARD.md](GUI_STANDARD.md) and its pinned common standard before editing.
