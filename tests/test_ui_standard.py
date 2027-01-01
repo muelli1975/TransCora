@@ -196,8 +196,8 @@ class StandardTests(unittest.TestCase):
                 for menu in (owner.preset_menu, panel.menu):
                     children = [menu.nametowidget(menu.entrycget(i, 'menu')) for i in (0, 2)]
                     for level in [menu, *children]:
-                        self.assertEqual(level.cget('activebackground').lower(), '#282828')
-                        self.assertEqual(level.cget('activeforeground').lower(), '#f2f2f2')
+                        self.assertEqual(str(level.cget('activebackground')).lower(), '#282828')
+                        self.assertEqual(str(level.cget('activeforeground')).lower(), '#f2f2f2')
                     for child in children:
                         self.assertEqual(child.type(0), 'command')
                         self.assertEqual(child.entrycget(0, 'state'), 'normal' if presets else 'disabled')
