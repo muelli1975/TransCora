@@ -245,6 +245,17 @@ def reserve(paths, folder, stem, suffixes, reserved):
         number += 1
 
 
+def packed_photo_size(size, layout, separate_views):
+    width, height = size
+    if separate_views:
+        return width * 2, height
+    if layout == 'full_sbs':
+        if width < 2:
+            raise ValueError('Bild lässt sich nicht in zwei gleich große Halbbilder teilen.')
+        return 2 * (width // 2), height
+    return size
+
+
 def plans(jobs: list[ImageJob], output: Path, cancel: threading.Event, *, reserved=None) -> list[ImagePlan]:
     reserved = set() if reserved is None else reserved
     result = []
@@ -282,7 +293,7 @@ def plans(jobs: list[ImageJob], output: Path, cancel: threading.Event, *, reserv
             raise ValueError('Verlustfreies Teilen benötigt eine MPO-Datei: '+source.name)
         if layout == 'mono' and opts.target != 'keep' and opts.task == 'convert':
             raise ValueError('Dieses Ziel benötigt zwei Halbbilder: '+source.name)
-        packed = (size[0]*2, size[1]) if mpo else size
+        packed = packed_photo_size(size, layout, mpo)
         if layout != 'mono' and (packed[0] if layout.endswith('sbs') else packed[1]) % 2:
             raise ValueError('Bild lässt sich nicht in zwei gleich große Halbbilder teilen.')
         if layout.startswith('half_') and opts.target.startswith('full_'):
@@ -550,6 +561,13 @@ def execute_image(tools, plan, cancel, emit, log_path):
                     image = packed
                 elif image.mode == 'RGBA' and opts.target != 'keep':
                     flattened = Image.new('RGB', image.size, 'white'); flattened.paste(image, mask=image.getchannel('A')); image = flattened
+                if plan.layout == 'full_sbs' and image.width % 2:
+                    # Remove only the center column before any stereo filter or resize.
+                    half = image.width // 2
+                    packed = Image.new(image.mode, plan.size)
+                    packed.paste(image.crop((0, 0, half, image.height)), (0, 0))
+                    packed.paste(image.crop((half + 1, 0, image.width, image.height)), (half, 0))
+                    image = packed
                 # Temporary PNGs need lossless pixels, not costly compression.
                 if opts.target == 'anaglyph' and opts.method == 'cielab':
                     from .cielab import render

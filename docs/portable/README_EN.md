@@ -99,6 +99,8 @@ Under **Advanced**, select H.264 or H.265 (MKV), CRF quality or a target bitrate
 
 ### Images and MPO
 
+For Full-SBS photos with an odd width, only the center column is omitted. Both views keep their outer edges and have equal widths.
+
 Read JPEG/JPS, PNG/PNS, TIFF, BMP, WebP and MPO containing two half-images. Convert to SBS, over/under, anaglyphs, individual half-images or row-interleaved output. Save JPEG, PNG, TIFF, AVIF, WebP Standard or WebP lossless. Image sizes include Original, 1080p, 2160p, 2048 pixels on the long edge and custom long/short edge.
 
 For **1080p** and **2160p**, **Image fitting** offers **Scale proportionally** (the existing default), **Add black bars** or **Crop to fill**. The latter two produce an exact 1920 × 1080 or 3840 × 2160 output canvas (per file for split half-images). Stereo halves receive matching borders or centred crops in their display proportions before packing. The control preview uses the same fitting and export settings.

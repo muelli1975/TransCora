@@ -30,6 +30,31 @@ class ImageTests(unittest.TestCase):
         execute_image(self.tools, plan, self.cancel, lambda *a: None, self.folder/'log.jsonl')
         return plan
 
+    def test_full_sbs_center_column_and_outside_edges(self):
+        for width in (512, 513, 515):
+            source = self.folder / f'columns{width}_full_sbs.png'
+            half = width // 2
+            image = Image.new('RGB', (width, 24), 'green')
+            image.paste('red', (0, 0, half, 24))
+            image.paste('blue', (width-half, 0, width, 24))
+            image.putpixel((width-1, 0), (23, 45, 67))
+            image.save(source)
+            original = source.read_bytes()
+            views = [image.crop((0, 0, half, 24)), image.crop((width-half, 0, width, 24))]
+            for swap in (False, True):
+                opts = ImageOptions(target='split', swap=swap, format='png', metadata=False)
+                plan = self.run_job(source, opts)
+                self.assertEqual(plan.size, (half * 2, 24))
+                self.assertEqual(len(plan.outputs), 2)
+                for path, ref in zip(plan.outputs, views[::-1] if swap else views):
+                    with Image.open(path) as output:
+                        self.assertEqual(output.size, ref.size)
+                        self.assertEqual(output.convert('RGB').tobytes(), ref.tobytes())
+            if width % 2:
+                with self.assertRaises(ValueError):
+                    self.run_job(source, replace(opts, layout='half_sbs'))
+            self.assertEqual(source.read_bytes(), original)
+
     def test_fixed_image_fitting_preserves_half_image_shape_borders_and_order(self):
         halves = []
         for colour in ((210, 30, 10), (10, 50, 210)):

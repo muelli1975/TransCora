@@ -103,6 +103,8 @@ Unter **Erweitert** lassen sich H.264 oder H.265 (MKV) und CRF-Qualität oder ei
 
 ### Bilder und MPO
 
+Bei Full-SBS-Fotos mit ungerader Breite entfällt nur die mittlere Pixelspalte. Beide Halbbilder bleiben gleich breit, die Außenkanten bleiben erhalten.
+
 Als Eingabe eignen sich JPEG/JPS, PNG/PNS, TIFF, BMP, WebP und MPO mit zwei Halbbildern. Die Umwandlung unterstützt SBS, Over/Under, Anaglyphen, einzelne Halbbilder und Zeilenverschachtelung. Als Ausgabeformate stehen JPEG, PNG, TIFF, AVIF, WebP Standard und WebP verlustfrei zur Wahl. Bildgrößen: Original, 1080p, 2160p, 2048 Pixel an der langen Seite sowie frei wählbare lange/kurze Seite.
 
 Bei **1080p** und **2160p** bietet **Bildanpassung** die Auswahl **Proportional skalieren** (bisheriger Standard), **Mit schwarzen Balken auffüllen** oder **Bildfüllend zuschneiden**. Die beiden neuen Modi erzeugen exakt 1920 × 1080 beziehungsweise 3840 × 2160 Pixel (je Datei beim Teilen der Halbbilder). Beide Halbbilder erhalten in ihren Wiedergabeproportionen die gleichen Ränder oder einen mittigen Beschnitt, bevor sie zusammengesetzt werden. Das Kontrollbild verwendet dieselbe Anpassung und dieselben Exporteinstellungen.

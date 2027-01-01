@@ -232,7 +232,7 @@ class ImagePanel:
             self.settings_area.show_end(self.combos["metadata"])
 
     def refresh_dimensions(self):
-        from transcora.core.images import ImagePlan, image_graph
+        from transcora.core.images import ImagePlan, image_graph, packed_photo_size
         from transcora.core.naming import filename_layout
         values=[]
         for job in self.selected():
@@ -247,7 +247,7 @@ class ImagePanel:
                     hint=filename_layout(job.source.stem)
                     layout='full_sbs' if mpo else (hint[0] if opts.layout=='auto' and hint else opts.layout)
                     if layout=='auto':layout='full_sbs' if job.source.suffix.lower() in {'.jps','.pns'} else 'mono'
-                    packed=(size[0]*2,size[1]) if mpo else size
+                    packed=packed_photo_size(size, layout, mpo)
                     plan=ImagePlan((job.source,),(),opts,layout,opts.swap,packed,(),())
                     _,out=image_graph(plan)
                     if opts.target=='split':out=(out[0]//2,out[1])
