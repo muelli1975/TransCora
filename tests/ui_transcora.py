@@ -9,12 +9,12 @@ import ctypes as c
 from ctypes import wintypes as W
 
 import psutil
-import win32clipboard
+import win32gui
 import win32com.client
 from PIL import ImageChops, ImageGrab
 from ui_windows import exe, sha, windows, scale, u, out, archive, APP, VERSION
 from ui_evidence import checked, digest
-from ui_ready import sample
+from ui_ready import ThreadInfo, sample
 from ui_review import box
 from PIL import Image
 import shutil
@@ -28,6 +28,45 @@ def wait_for(get, seconds=12):
             return result
         time.sleep(.025)
     raise TimeoutError(get.__name__)
+
+
+def enter_filename(dlg, path):
+    """Wait for the real file-name edit, not just the native dialog frame."""
+    def focused_edit():
+        if u.GetForegroundWindow() != dlg:
+            return None
+        state = ThreadInfo()
+        state.size = c.sizeof(state)
+        if not u.GetGUIThreadInfo(u.GetWindowThreadProcessId(dlg, None), c.byref(state)):
+            raise c.WinError()
+        edit = state.focus
+        if not edit or not u.IsChild(dlg, edit) or win32gui.GetClassName(edit) != 'Edit':
+            return None
+        # The file-name field is an Edit in a ComboBox (or edt1 on
+        # classic Windows dialogs). Exclude the search and address boxes.
+        parent = win32gui.GetParent(edit)
+        if win32gui.GetDlgCtrlID(edit) != 0x480 and win32gui.GetClassName(parent) != 'ComboBox':
+            return None
+        return edit if u.IsWindowVisible(edit) and u.IsWindowEnabled(edit) else None
+
+    edit = wait_for(focused_edit)
+    value = str(path)
+    buf = c.create_unicode_buffer(len(value) + 2)
+    result = c.c_size_t()
+    def send(message, length):
+        if not u.SendMessageTimeoutW(W.HWND(edit), message, length, c.byref(buf), 2, 1000, c.byref(result)):
+            raise c.WinError()
+    buf.value = value
+    send(0x000C, 0)  # WM_SETTEXT
+    def filename_ready():
+        if focused_edit() != edit:
+            return False
+        buf.value = ''
+        send(0x000D, len(buf))  # WM_GETTEXT, including across threads
+        return buf.value == value
+    wait_for(filename_ready)
+    print('VERIFIED FILE NAME', path.name, flush=True)
+    key(13)
 
 
 def key(code, ctrl=False):
@@ -174,22 +213,17 @@ def exercise(h, proc, row, name):
             return next((w[0] for w in windows(proc.pid)
                          if w[0] != h and u.GetForegroundWindow() == w[0]), None)
         dlg = wait_for(dialog)
-        time.sleep(.7)
-        caption = next(title for hw,title,_ in windows(proc.pid) if hw==dlg)
         allowed = ('Open','Öffnen') if tab else ('Load job list','Jobliste laden')
-        if caption not in allowed:
-            raise AssertionError(f'Unexpected file dialog: {caption}')
-        win32clipboard.OpenClipboard()
+        def expected_title():
+            return next((title for hw,title,_ in windows(proc.pid)
+                         if hw == dlg and title in allowed), None)
         try:
-            win32clipboard.EmptyClipboard()
-            win32clipboard.SetClipboardText(str(path), 13)
-        finally:
-            win32clipboard.CloseClipboard()
-        assert u.GetForegroundWindow() == dlg
-        key(86, True)
-        time.sleep(.25)
-        key(13)
-        wait_for(lambda: not u.IsWindowVisible(dlg) and u.GetForegroundWindow() == h)
+            wait_for(expected_title)
+            enter_filename(dlg, path)
+            wait_for(lambda: not u.IsWindowVisible(dlg) and u.GetForegroundWindow() == h)
+        except Exception:
+            print('FILE DIALOG FAILURE', name, tab, windows(proc.pid), u.GetForegroundWindow(), flush=True)
+            raise
         time.sleep(1.7)
         shot('loaded'+str(tab))
     def wheel():
