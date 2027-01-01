@@ -14,7 +14,8 @@ def main():
     sys.path.insert(0, str(root / 'src'))
     from transcora import __version__
     subprocess.run([sys.executable, str(root/'scripts/prepare_heif.py')], cwd=root, check=True)
-    icon_args = ['--icon', str(root/'assets/transcora.ico')] if sys.platform in ('win32', 'darwin') else []
+    icon = 'scripts/macos/transcora.png' if sys.platform == 'darwin' else 'assets/transcora.ico'
+    icon_args = ['--icon', str(root/icon)] if sys.platform in ('win32', 'darwin') else []
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
                     '--onedir', '--paths', str(root/'src'), '--name', 'TransCora', '--collect-all=customtkinter',
                     '--hidden-import=PIL._tkinter_finder', *icon_args,
