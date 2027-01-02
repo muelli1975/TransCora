@@ -26,6 +26,7 @@ class _CheckBox(ctk.CTkCheckBox):
         super().__init__(*args, **kwargs)
         label = self._text_label
         label.configure(takefocus=self.register(lambda _: int(self.winfo_viewable() and self._state == 'normal')))
+        label._refresh_indicator = self._edge
         label.bind('<FocusIn>', self._focus_in)
         label.bind('<FocusOut>', self._focus_out)
         label.bind('<KeyPress-space>', self._press_space)
@@ -78,32 +79,17 @@ class _CheckBox(ctk.CTkCheckBox):
 
     def _draw(self, no_color_updates=False):
         super()._draw(no_color_updates)
-        # CTk already draws the normal checked and unchecked borders.
-        if self._over or self._focused:
-            self._edge()
+        self._edge()
 
     def _edge(self):
-        enabled = self._state == 'normal'
-        color = self._fg_color if self._check_state else self._border_color
-        if enabled and self._over and self._hover:
-            color = self._hover_color
-        color = self._apply_appearance_mode(color)
-        canvas = self._canvas
-        canvas.itemconfig('border_parts', fill=color, outline=color)
-        canvas.delete('key_edge')
-        if self._focused and enabled and not self._over:
-            w = round(self._apply_widget_scaling(self._checkbox_width)) - 1
-            h = round(self._apply_widget_scaling(self._checkbox_height)) - 1
-            r = round(self._apply_widget_scaling(self._corner_radius))
-            for line in ((r,0,w-r,0),(r,h,w-r,h),(0,r,0,h-r),(w,r,w,h-r)):
-                canvas.create_line(*line, fill=GOLD_LIGHT, width=1, dash=(3,2), tags='key_edge')
+        ui_standard.paint_indicator(self)
 
 
 def checkbox(parent, text, variable, command=None):
     return _CheckBox(parent, text=text, variable=variable, command=command,
                            bg_color=PANEL_BG, fg_color=GOLD, hover_color=GOLD_LIGHT,
                            border_color='#757575', checkmark_color=TEXT, text_color=TEXT,
-                           text_color_disabled=DISABLED, height=28, checkbox_width=24, checkbox_height=24, corner_radius=2,
+                           text_color_disabled=DISABLED, height=28, checkbox_width=24, checkbox_height=24, corner_radius=2, border_width=2,
                            font=('Segoe UI' if sys.platform == 'win32' else 'Helvetica', 12))
 
 

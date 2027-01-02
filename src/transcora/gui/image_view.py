@@ -15,8 +15,24 @@ class ImageView(ttk.Frame):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
         bar = ttk.Frame(self); bar.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, ui.GAP_LABEL))
-        ttk.Radiobutton(bar, text='An Fenster anpassen', variable=self.fit, value=True, command=self.render).pack(side='left')
-        ttk.Radiobutton(bar, text='1:1 · Originalpixel', variable=self.fit, value=False, command=self.render).pack(side='left', padx=ui.INSET)
+        choices = []
+        def switch(event):
+            if event.state & (1 | 4 | 8 | 0x20000):
+                return
+            target = choices[1 - choices.index(event.widget)]
+            if not target.instate(["disabled"]):
+                target.focus_set()
+                target.invoke()
+            return "break"
+        for value, label in ((True, 'An Fenster anpassen'), (False, '1:1 · Originalpixel')):
+            choice = ttk.Radiobutton(bar, text=label, variable=self.fit, value=value,
+                                     command=self.render)
+            choice.configure(takefocus=choice.register(
+                lambda _, w=choice: int(w.instate(["selected", "!disabled"]) and w.winfo_viewable())))
+            choice.pack(side='left', padx=0 if value else ui.INSET)
+            for key in ("Left", "Right", "Up", "Down"):
+                choice.bind("<" + key + ">", switch)
+            choices.append(choice)
         self.dimensions = TextVar(localizer)
         ttk.Label(bar, textvariable=self.dimensions, foreground=MUTED).pack(side='right')
         self.canvas = tk.Canvas(self, background=SECONDARY_BG, borderwidth=0, highlightthickness=0)

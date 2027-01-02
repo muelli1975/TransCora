@@ -928,7 +928,12 @@ class GuiTests(unittest.TestCase):
             job.options=ImageOptions(layout='full_sbs',target='anaglyph',metadata=False)
             panel.tree.selection_set(job.id);panel.selection_changed();self.root.update()
             self.assertEqual([v.get() for v in panel.dimension_values],['200','150'])
-            panel.reset_defaults()
+            reset_before = panel.defaults
+            with patch("transcora.app_dialogs.askyesno", return_value=False):
+                panel.reset_defaults()
+            self.assertIs(panel.defaults, reset_before)
+            with patch("transcora.app_dialogs.askyesno", return_value=True):
+                panel.reset_defaults()
             self.assertEqual(job.options.target,'anaglyph')
             self.assertEqual(panel.defaults.target,'keep')
         for panel in (self.window,panel):
@@ -1582,7 +1587,12 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.window.images.combos['metadata'].cget('fg_color'), DISABLED)
         self.window.images.set_busy(False)
         self.assertEqual(self.window.images.combos['metadata'].cget('fg_color'), GOLD)
-        self.window.reset_defaults()
+        reset_before = self.window.defaults
+        with patch("transcora.app_dialogs.askyesno", return_value=False):
+            self.window.reset_defaults()
+        self.assertIs(self.window.defaults, reset_before)
+        with patch("transcora.app_dialogs.askyesno", return_value=True):
+            self.window.reset_defaults()
         self.root.update()
         self.assertEqual(self.window.defaults, Options())
         self.assertEqual(job.options, original)

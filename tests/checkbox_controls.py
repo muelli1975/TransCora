@@ -10,8 +10,16 @@ from transcora.gui import theme
 from transcora.gui.theme import ctk
 
 
-def colors(canvas, tag):
-    return {canvas.itemcget(i, "fill").lower() for i in canvas.find_withtag(tag)}
+def color(canvas, part):
+    # Read the actual image displayed on the CTk canvas.
+    image = canvas.itemcget("indicator", "image")
+    n = int(canvas.tk.call("image", "width", image))
+    if part == "mark":
+        points = ((x, y) for x in range(n//4, 3*n//4) for y in range(n//4, 3*n//4))
+        rgb = max((canvas.tk.call(image, "get", x, y) for x, y in points), key=sum)
+    else:
+        rgb = canvas.tk.call(image, "get", 0 if part == "edge" else n//5, n//3)
+    return "#%02x%02x%02x" % tuple(rgb)
 
 
 def exercise(win, label, compact):
@@ -20,18 +28,14 @@ def exercise(win, label, compact):
     before = ttk.Button(frame,text="1")
     before.pack()
     hidden = tk.Frame(frame)
-    # A normal redraw must use CTk's border alone, even with the checkmark on.
-    from unittest.mock import patch
     passive = theme.checkbox(hidden, label, tk.BooleanVar(win))
-    with patch.object(passive, "_edge", wraps=passive._edge) as extra:
-        passive._draw()
-        assert colors(passive._canvas,"border_parts")=={"#757575"}
-        passive.select()
-        assert colors(passive._canvas,"border_parts")=={theme.GOLD}
-        theme.set_control_state(passive,"disabled")
-        assert colors(passive._canvas,"border_parts")=={theme.DISABLED}
-        assert colors(passive._canvas,"checkmark")=={theme.TEXT}
-        extra.assert_not_called()
+    passive._draw()
+    assert color(passive._canvas, "edge") == "#757575"
+    passive.select()
+    assert color(passive._canvas, "edge") == theme.GOLD
+    theme.set_control_state(passive, "disabled")
+    assert color(passive._canvas, "edge") == "#333333"
+    assert color(passive._canvas, "mark") == "#b8b8b8"
     theme.set_control_state(passive,"normal")
     passive.pack()
     var = tk.BooleanVar(win)
@@ -59,27 +63,27 @@ def exercise(win, label, compact):
     before.event_generate("<Tab>")
     win.update()
     assert win.focus_get() is field and box.find_withtag("key_edge")
-    assert colors(box,"border_parts")=={"#757575"}
+    assert color(box, "edge") == "#757575"
     for child in (field,box):
         child.event_generate("<Enter>")
         win.update()
-        assert colors(box,"inner_parts")=={theme.PANEL_BG}
-        assert colors(box,"border_parts")=={theme.GOLD_LIGHT}
+        assert color(box, "fill") == theme.PANEL_BG
+        assert color(box, "edge") == theme.GOLD_LIGHT
         child.event_generate("<Button-1>")
         win.update()
-        assert var.get() and colors(box,"inner_parts")=={theme.GOLD}
-        assert colors(box,"border_parts")=={theme.GOLD_LIGHT}
-        assert colors(box,"checkmark")=={theme.TEXT}
+        assert var.get() and color(box, "fill") == theme.GOLD
+        assert color(box, "edge") == theme.GOLD_LIGHT
+        assert color(box, "mark") == theme.TEXT
         child.event_generate("<Leave>")
         win.update()
-        assert colors(box,"border_parts")=={theme.GOLD}
+        assert color(box, "edge") == theme.GOLD
         field.focus_force()
         win.update()
         for _ in range(3):
             field.event_generate("<KeyPress-space>")
         field.event_generate("<KeyRelease-space>")
         win.update()
-        assert not var.get() and not box.find_withtag("checkmark")
+        assert not var.get() and color(box, "mark") == "#202020"
     assert events==[True,False]*2,events
     var.set(True)
     theme.set_control_state(check,"disabled")
@@ -89,8 +93,8 @@ def exercise(win, label, compact):
         child.event_generate("<Enter>")
         child.event_generate("<Button-1>")
         win.update()
-        assert colors(box,"inner_parts")=={theme.DISABLED}
-        assert colors(box,"checkmark")=={theme.TEXT} and not box.find_withtag("key_edge")
+        assert color(box, "fill") == "#444444"
+        assert color(box, "mark") == "#b8b8b8" and not box.find_withtag("key_edge")
         child.event_generate("<Leave>")
     assert events==[True,False]*2 and var.get() and geometry()==initial
     theme.set_control_state(check,"normal")
@@ -123,6 +127,7 @@ def scrolled(win):
 
 
 win=tk.Tk()
+theme.ui_standard.install(win)
 win.geometry("800x600+0+0")
 try:
     for size in (1,1.25,1.5):

@@ -218,6 +218,13 @@ class ImagePanel:
 
     def reset_defaults(self):
         if self.busy or self.owner.busy:return
+        language = self.owner.language
+        if not messagebox.askyesno(
+                'Reset settings' if language == 'en' else 'Einstellungen zurücksetzen',
+                'Reset defaults for new images? Existing jobs will keep their settings.' if language == 'en' else
+                'Vorgaben für neue Bilder zurücksetzen? Bestehende Aufträge bleiben unverändert.',
+                language=language, action=('Zurücksetzen', 'Reset'), parent=self.root):
+            return
         self.defaults=ImageOptions()
         self.tree.selection_remove(*self.tree.selection()); self.selection_changed()
         self.status.set('Standardeinstellungen für neue Dateien wiederhergestellt. Bestehende Jobs behalten ihre Einstellungen.')

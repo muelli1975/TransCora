@@ -717,6 +717,13 @@ class Window:
     def reset_defaults(self):
         if self.busy:
             return
+        language = self.language
+        if not messagebox.askyesno(
+                'Reset settings' if language == 'en' else 'Einstellungen zurücksetzen',
+                'Reset defaults for new videos? Existing jobs will keep their settings.' if language == 'en' else
+                'Vorgaben für neue Videos zurücksetzen? Bestehende Aufträge bleiben unverändert.',
+                language=language, action=('Zurücksetzen', 'Reset'), parent=self.root):
+            return
         self.defaults = Options()
         self.tree.selection_remove(*self.tree.selection())
         self.selection_changed()
