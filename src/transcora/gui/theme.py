@@ -171,13 +171,9 @@ def apply_theme(root):
     root.option_add("*TCombobox*Listbox.selectForeground", TEXT)
 
     # Colour only the outer edge. Keep the existing padding, hover and disabled states.
-    for role in ('TMenubutton', 'TEntry', 'TSpinbox', 'TCombobox'):
+    for role in ('TMenubutton', 'TCombobox'):
         edge = style.map(role, 'bordercolor')
         style.map(role, bordercolor=[('focus', '!disabled', '!active', GOLD_LIGHT), *edge])
-        if role == 'TEntry':
-            for option in ('lightcolor', 'darkcolor'):
-                bevel = style.map(role, option)
-                style.map(role, **{option: [('focus', '!disabled', style.lookup(role, option)), *bevel]})
         if role == 'TMenubutton':
             # Hide the dotted inner mark without changing the size of the widget.
             style.map(role, focuscolor=[('focus', '!disabled', '!active',

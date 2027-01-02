@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.14 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.15 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.14"
+STANDARD = "0.15"
 MENU_EDGE = "#555555"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
@@ -804,9 +804,24 @@ class ControlHint:
         win.deiconify()
 
 
+def input_edges(style):
+    """Use just the outer clam edge. Leave the text inset and arrows in place."""
+    for role in ("TEntry", "TSpinbox"):
+        fill = style.lookup(role, "fieldbackground")
+        if not fill:
+            fill = style.lookup("TEntry", "fieldbackground") or BASE
+            style.configure(role, fieldbackground=fill)
+        inner = [(state, style.lookup(role, "fieldbackground", (state,)) or fill)
+                 for state in ("disabled", "readonly")] + [("!disabled", fill)]
+        style.map(role, bordercolor=[("disabled", EDGE), ("readonly", EDGE),
+                                     ("focus", LIGHT), ("!focus", EDGE)],
+                  lightcolor=inner, darkcolor=inner)
+
+
 def field_metrics(root, *, compact=False, input_menus=False):
     """Measure native border, font and arrows before packing the first form."""
     style = ttk.Style(root)
+    input_edges(style)
     row = 24 if compact else 28
     fields = [(ttk.Combobox, "TCombobox", row, 4), (ttk.Entry, "TEntry", row, 4),
               (ttk.Spinbox, "TSpinbox", row, 4), (ttk.Menubutton, "TMenubutton", 32, 9)]
