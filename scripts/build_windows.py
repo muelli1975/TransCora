@@ -23,11 +23,8 @@ def main():
     output = root/'dist/TransCora'
     for name in ('assets', 'presets', 'tools', 'licenses'):
         shutil.copytree(root/name, output/name, ignore=shutil.ignore_patterns('__pycache__'), dirs_exist_ok=True)
-    for name in ('src', 'native', 'scripts', 'tests', 'reference', 'assets', 'presets', 'licenses', 'docs', '.github'):
-        shutil.copytree(root/name, output/'source'/name,
-                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'), dirs_exist_ok=True)
-    for name in ('.gitattributes', 'run_transcora.py', 'requirements-build.txt', 'BUILD.md', 'LICENSE', 'README.md', 'README_DE.md', 'GUI_STANDARD.md', 'THIRD_PARTY.md'):
-        shutil.copy2(root/name, output/'source'/name)
+    from package_guard import copy_sources
+    copy_sources(output/'source')
     python_license = next((p for p in (Path(sys.base_prefix)/'LICENSE.txt', Path(sys.base_prefix)/'LICENSE',
                             Path(sys.base_prefix)/'lib'/f'python{sys.version_info.major}.{sys.version_info.minor}'/'LICENSE.txt')
                             if p.is_file()), None)
@@ -80,6 +77,8 @@ def main():
              else 'macOS_AppleSilicon' if platform.machine() == 'arm64' else 'macOS_Intel')
     name = 'TransCora_'+__version__+'_'+label
     archive = Path(shutil.make_archive(str(root/'dist'/name), 'zip' if sys.platform == 'win32' else 'gztar', root/'dist', 'TransCora'))
+    from package_guard import verify
+    verify(archive)
     with archive.open('rb') as source:
         digest = hashlib.file_digest(source, 'sha256').hexdigest()
     archive.with_name(archive.name+'.sha256').write_text(digest+'  '+archive.name+'\n', encoding='utf-8')
