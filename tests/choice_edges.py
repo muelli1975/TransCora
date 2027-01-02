@@ -18,9 +18,10 @@ def check_edge(test, root, widget, color, scale):
     options = {}
     if root.tk.call("tk", "windowingsystem") == "x11":
         options["xdisplay"] = os.environ["DISPLAY"]
-    else:
-        root.after(80)
-        root.update()
+    elif root.tk.call("tk", "windowingsystem") == "win32":
+        import ctypes
+        ctypes.windll.dwmapi.DwmFlush()
+        options["include_layered_windows"] = True
     image = ImageGrab.grab((x, y, x + w, y + h), **options).convert("RGB")
     # Sample each side away from corners, including the arrow/scrollbar side.
     for u, v, dx, dy in ((0, h//2, 1, 0), (w-1, h//2, -1, 0),
@@ -55,6 +56,8 @@ def check_cascade(test, root, scale):
 def run(test, root, package):
     compact = package in ("scalerina", "transcora")
     root.geometry("520x320+20+20")
+    root.lift()
+    root.update()
     if package == "diadoris":
         import_module("diadoris.widgets").theme(root)
     elif package == "transcora":

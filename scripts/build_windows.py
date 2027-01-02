@@ -19,6 +19,7 @@ def main():
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
                     '--onedir', '--paths', str(root/'src'), '--name', 'TransCora', '--collect-all=customtkinter',
                     '--hidden-import=PIL._tkinter_finder', *icon_args,
+                    *(['--exclude-module=PIL._imagingft'] if sys.platform == 'win32' else []),
                     str(root/'run_transcora.py')], cwd=root, check=True)
     output = root/'dist/TransCora'
     for name in ('assets', 'presets', 'tools', 'licenses'):
