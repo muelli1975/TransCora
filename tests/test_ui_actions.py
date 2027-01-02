@@ -59,7 +59,7 @@ class OfflineReference(unittest.TestCase):
             self.assertIn(token, data.decode("utf-8"))
         module = (root / "src/transcora/gui/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(sha256(module).hexdigest(),
-                         "4c6aac387aa71f8e8a08b398242436139464b8911603040f8b04fd028b049641")
+                         "ebdeca46f590a073b877572e4b7b978e60b1ba512976f383d569860e4321d3b4")
 
 
 class RequiredActions(unittest.TestCase):

@@ -94,7 +94,7 @@ class StandardTests(unittest.TestCase):
                                      style.lookup(role, "fieldbackground", states))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '4c6aac387aa71f8e8a08b398242436139464b8911603040f8b04fd028b049641'}.items():
+        for name, digest in {'ui_standard.py': 'ebdeca46f590a073b877572e4b7b978e60b1ba512976f383d569860e4321d3b4'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -480,6 +480,20 @@ class StandardTests(unittest.TestCase):
                 button.event_generate("<KeyRelease-%s>" % key)
                 root.update()
                 self.assertEqual(len(hits) - count, int(not disabled))
+
+    def test_rendered_choice_edges(self):
+        import sys
+        if __package__:
+            from .choice_edges import run
+        else:
+            from choice_edges import run
+        if sys.platform == "darwin":
+            self.skipTest("Native Aqua menus and screen recording permissions")
+        root = self.window()
+        paths = sys.path[:]
+        self.addCleanup(sys.path.__setitem__, slice(None), paths)
+        sys.path[:0] = [str(ROOT / "src"), str(ADAPTER)]
+        run(self, root, "transcora")
 
     def test_menu_edges_on_both_levels(self):
         self.assertEqual(self.ui.MENU_EDGE, "#555555")

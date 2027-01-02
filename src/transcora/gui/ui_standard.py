@@ -250,7 +250,9 @@ def _mark_list(root, event):
         return
     box = lb.removesuffix(".popdown.f.l")
     values = root.tk.splitlist(call(box, "cget", "-values"))
-    index = int(call(box, "current"))
+    # Some Tk versions return an empty Tcl string before the first selection.
+    current = call(box, "current")
+    index = -1 if current == "" else int(current)
     variable = call(lb, "cget", "-listvariable")
     if not variable or not values:
         return
